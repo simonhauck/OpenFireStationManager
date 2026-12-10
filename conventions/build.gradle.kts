@@ -1,4 +1,4 @@
-plugins { id("com.diffplug.spotless") version "8.11.0" }
+plugins { id("com.diffplug.spotless") version "8.12.0" }
 
 repositories { mavenCentral() }
 
