@@ -9,7 +9,7 @@ services:
       - "13841:8080"
 
   db:
-    image: postgres:18
+    image: postgres:19
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
