@@ -1,7 +1,7 @@
 pluginManagement {
     includeBuild("conventions")
     plugins {
-        kotlin("plugin.spring") version "2.4.21"
+        kotlin("plugin.spring") version "2.5.0"
     }
 }
 
