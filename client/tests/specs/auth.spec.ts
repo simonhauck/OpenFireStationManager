@@ -91,6 +91,15 @@ test.describe("Auth", () => {
     await expect(page).toHaveURL(/\/dashboard$/)
   })
 
+  test("the error page offers to sign in again", async ({ page }) => {
+    await page.goto("/login?error")
+
+    await page.getByRole("link", { name: "Erneut anmelden" }).click()
+    await signInAtKeycloak(page)
+
+    await expect(page).toHaveURL(/\/dashboard$/)
+  })
+
   test("a user without an OFSM role sees the no-access page and can sign out", async ({
     page,
   }) => {
