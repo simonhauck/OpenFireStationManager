@@ -18,9 +18,9 @@ OpenCode.
 | Client type                   | Public clients (`token_endpoint_auth_method: none`), authorization code + PKCE (S256), loopback redirect URIs.                                                                   |
 | Registration policies         | Anonymous policies in the realm export: trusted hosts `localhost`/`127.0.0.1` for redirect URIs, no check of the sending host, consent required, max 200 clients.                |
 | Allowed scopes                | "Allowed Client Scopes" policy: realm default scopes plus `ofsm-mcp`. Clients that ask for other scopes at registration time are rejected.                                       |
-| Audience                      | Client scope `ofsm-mcp` with an audience mapper (custom audience `ofsm`, access token only), in the realm's **default default client scopes**, so every new client gets it.      |
+| Audience                      | Client scope `ofsm-mcp` with an audience mapper (custom audience `ofsm-mcp`, access token only), in the realm's **default default client scopes**, so every new client gets it.  |
 | Roles in the token            | The built-in `roles` scope puts realm roles into `realm_access.roles`. DCR clients get "full scope disabled", so `ofsm-mcp` carries **scope mappings** for the OFSM realm roles. |
-| Resource server check         | OFSM accepts tokens from the configured issuer only when `aud` contains one of `app.auth.mcp.accepted-audiences` (default `ofsm`).                                               |
+| Resource server check         | OFSM accepts tokens from the configured issuer only when `aud` contains one of `app.auth.mcp.accepted-audiences` (default `ofsm-mcp`).                                           |
 | Resource indicator (RFC 8707) | MCP clients send `resource=<base>/mcp`. Keycloak 26.4 does not implement resource indicators and is expected to ignore the parameter; the audience comes from the scope.         |
 
 ## Flow
@@ -33,7 +33,7 @@ OpenCode.
    variants it tries first), registers itself anonymously (DCR) with a loopback redirect URI,
    and opens the browser for authorization code + PKCE.
 4. Keycloak shows the login page and the consent screen (consent is required for anonymously
-   registered clients). The access token carries `aud: ofsm` and `realm_access.roles`.
+   registered clients). The access token carries `aud: ofsm-mcp` and `realm_access.roles`.
 5. The agent calls `/mcp` with `Authorization: Bearer <access token>`; OFSM maps the roles with the
    same role mapper as the browser login.
 

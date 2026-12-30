@@ -37,7 +37,9 @@ data class SessionProperties(
 data class McpAuthProperties(
     /**
      * Audiences OFSM accepts in the `aud` claim of an access token. A token whose `aud` contains
-     * none of them was issued for another application and is rejected. Must not be empty.
+     * none of them was issued for another application and is rejected. Must not be empty, and must
+     * not contain the browser client's ID: that is the audience of its ID tokens, which would then
+     * pass as access tokens.
      */
     val acceptedAudiences: List<String> = listOf(DEFAULT_AUDIENCE),
 ) {
@@ -49,7 +51,7 @@ data class McpAuthProperties(
     }
 
     companion object {
-        const val DEFAULT_AUDIENCE = "ofsm"
+        const val DEFAULT_AUDIENCE = "ofsm-mcp"
     }
 }
 

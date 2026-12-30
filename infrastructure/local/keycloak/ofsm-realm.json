@@ -269,7 +269,7 @@
 		},
 		{
 			"name": "ofsm-mcp",
-			"description": "Access to the OFSM MCP endpoint: adds the audience ofsm and makes the OFSM realm roles available to dynamically registered clients (full scope disabled)",
+			"description": "Access to the OFSM MCP endpoint: adds the audience ofsm-mcp and makes the OFSM realm roles available to dynamically registered clients (full scope disabled)",
 			"protocol": "openid-connect",
 			"attributes": {
 				"include.in.token.scope": "true",
@@ -278,12 +278,12 @@
 			},
 			"protocolMappers": [
 				{
-					"name": "ofsm audience",
+					"name": "ofsm-mcp audience",
 					"protocol": "openid-connect",
 					"protocolMapper": "oidc-audience-mapper",
 					"consentRequired": false,
 					"config": {
-						"included.custom.audience": "ofsm",
+						"included.custom.audience": "ofsm-mcp",
 						"id.token.claim": "false",
 						"access.token.claim": "true",
 						"introspection.token.claim": "true",

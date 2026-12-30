@@ -323,7 +323,7 @@ one JSON response (`McpController`). Supported methods are `initialize`, `ping`,
 
 - It accepts `Authorization: Bearer <access token>` (JWT) issued by
   `spring.security.oauth2.client.provider.ofsm.issuer-uri`, and only when `aud` contains one of
-  `app.auth.mcp.accepted-audiences` (env `MCP_ACCEPTED_AUDIENCES`, default `ofsm`).
+  `app.auth.mcp.accepted-audiences` (env `MCP_ACCEPTED_AUDIENCES`, default `ofsm-mcp`).
 - Without a valid token it answers `401` with
   `WWW-Authenticate: Bearer resource_metadata="<base>/.well-known/oauth-protected-resource/mcp"`.
   That RFC 9728 metadata (also served at `/.well-known/oauth-protected-resource`) names the

@@ -42,7 +42,7 @@ class McpEndpointIT : IntegrationTest() {
             CreateOrUpdateClothingTypeRequest(name = typeName),
             authCookie = validCookieHeader,
         )
-        val token = accessToken(audience = "ofsm", roles = listOf("ofsm-user"))
+        val token = accessToken(audience = "ofsm-mcp", roles = listOf("ofsm-user"))
 
         val initialize =
             mcp(
@@ -103,6 +103,15 @@ class McpEndpointIT : IntegrationTest() {
         assertThat(body["resource"]).isEqualTo("http://localhost:$port/mcp")
         assertThat(body["authorization_servers"]).isEqualTo(listOf(oidcProvider.issuerUri()))
         assertThat(metadata.headers().allValues("Set-Cookie")).isEmpty()
+    }
+
+    @Test
+    fun `a token with the audience of the browser login's ID token is rejected`() {
+        val token = accessToken(audience = "ofsm", roles = listOf("ofsm-admin"))
+
+        val response = mcp("""{"jsonrpc":"2.0","id":1,"method":"tools/list"}""", token)
+
+        assertThat(response.statusCode()).isEqualTo(401)
     }
 
     @Test
