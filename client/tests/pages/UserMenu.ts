@@ -5,7 +5,7 @@ export class UserMenu {
   constructor(private readonly page: Page) {}
 
   signInButton() {
-    return this.page.getByText("Anmelden", { exact: true })
+    return this.page.getByRole("link", { name: "Anmelden", exact: true })
   }
 
   async logout() {
