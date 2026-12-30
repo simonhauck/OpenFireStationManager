@@ -14,6 +14,7 @@ data class AuthProperties(
     val usernameClaim: String = "preferred_username",
     val roles: RoleProperties = RoleProperties(),
     val session: SessionProperties = SessionProperties(),
+    val mcp: McpAuthProperties = McpAuthProperties(),
 )
 
 /** How long a signed-in session lasts. */
@@ -29,6 +30,26 @@ data class SessionProperties(
     init {
         require(idleTimeout.isPositive) { "app.auth.session.idle-timeout must be positive" }
         require(maxAge.isPositive) { "app.auth.session.max-age must be positive" }
+    }
+}
+
+/** Bearer token rules of the MCP endpoint (`/mcp`), which is an OAuth2 resource server. */
+data class McpAuthProperties(
+    /**
+     * Audiences OFSM accepts in the `aud` claim of an access token. A token whose `aud` contains
+     * none of them was issued for another application and is rejected. Must not be empty.
+     */
+    val acceptedAudiences: List<String> = listOf(DEFAULT_AUDIENCE),
+) {
+    init {
+        require(acceptedAudiences.any { it.isNotBlank() }) {
+            "app.auth.mcp.accepted-audiences must contain at least one audience " +
+                "(default: $DEFAULT_AUDIENCE)"
+        }
+    }
+
+    companion object {
+        const val DEFAULT_AUDIENCE = "ofsm"
     }
 }
 
