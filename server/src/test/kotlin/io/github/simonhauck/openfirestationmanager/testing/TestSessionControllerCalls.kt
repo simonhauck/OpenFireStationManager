@@ -14,7 +14,6 @@ class TestSessionControllerCalls(private val testRestTemplate: TestRestTemplate)
         return testRestTemplate.postForEntity<Void>("/api/test/session", request)
     }
 
-    /** Creates a session for the given identity and returns it as a `Cookie` header value. */
     fun createSessionCookie(
         roles: List<UserRole>,
         username: String = "test-session-user",

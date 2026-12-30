@@ -13,20 +13,22 @@
 		"clientRole": false
 	},
 	"roles": {
-		"realm": [
-			{
-				"name": "ofsm-admin",
-				"description": "OFSM administrator (maps to ADMIN)"
-			},
-			{
-				"name": "ofsm-kleiderwart",
-				"description": "OFSM clothing warden (maps to KLEIDERWART)"
-			},
-			{
-				"name": "ofsm-user",
-				"description": "OFSM regular user (maps to USER)"
-			}
-		]
+		"client": {
+			"ofsm": [
+				{
+					"name": "ofsm-admin",
+					"description": "OFSM administrator (maps to ADMIN)"
+				},
+				{
+					"name": "ofsm-kleiderwart",
+					"description": "OFSM clothing warden (maps to KLEIDERWART)"
+				},
+				{
+					"name": "ofsm-user",
+					"description": "OFSM regular user (maps to USER)"
+				}
+			]
+		}
 	},
 	"users": [
 		{
@@ -43,7 +45,8 @@
 					"temporary": false
 				}
 			],
-			"realmRoles": ["default-roles-ofsm", "ofsm-admin"]
+			"realmRoles": ["default-roles-ofsm"],
+			"clientRoles": { "ofsm": ["ofsm-admin"] }
 		},
 		{
 			"username": "kleiderwart",
@@ -59,7 +62,8 @@
 					"temporary": false
 				}
 			],
-			"realmRoles": ["default-roles-ofsm", "ofsm-kleiderwart"]
+			"realmRoles": ["default-roles-ofsm"],
+			"clientRoles": { "ofsm": ["ofsm-kleiderwart"] }
 		},
 		{
 			"username": "user",
@@ -75,7 +79,8 @@
 					"temporary": false
 				}
 			],
-			"realmRoles": ["default-roles-ofsm", "ofsm-user"]
+			"realmRoles": ["default-roles-ofsm"],
+			"clientRoles": { "ofsm": ["ofsm-user"] }
 		},
 		{
 			"username": "norole",
@@ -116,13 +121,14 @@
 			},
 			"protocolMappers": [
 				{
-					"name": "ofsm-realm-roles",
+					"name": "ofsm-client-roles",
 					"protocol": "openid-connect",
-					"protocolMapper": "oidc-usermodel-realm-role-mapper",
+					"protocolMapper": "oidc-usermodel-client-role-mapper",
 					"consentRequired": false,
 					"config": {
+						"usermodel.clientRoleMapping.clientId": "ofsm",
 						"multivalued": "true",
-						"claim.name": "realm_access.roles",
+						"claim.name": "resource_access.ofsm.roles",
 						"jsonType.label": "String",
 						"id.token.claim": "true",
 						"access.token.claim": "true",

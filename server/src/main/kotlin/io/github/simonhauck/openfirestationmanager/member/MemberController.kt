@@ -36,10 +36,7 @@ class MemberController(private val service: MemberService) {
         summary = "List every member",
         description =
             "Returns the whole roster of people in the brigade (*Mitglied*), in the order they " +
-                "were added. The list is unpaginated.\n\n" +
-                "A member is a **person**, not a login. Sign-in is handled by the OpenID Connect " +
-                "provider, and the roster is not linked to those logins — someone can be on the " +
-                "roster without ever signing in.",
+                "were added. The list is unpaginated.",
     )
     @ApiResponses(ApiResponse(responseCode = "200", description = "Every member on the roster."))
     fun getAllMembers(): List<Member> = service.getAllMembers()
@@ -77,9 +74,7 @@ class MemberController(private val service: MemberService) {
         summary = "Add a person to the roster",
         description =
             "Creates a new member. Names are not required to be unique, so check the existing " +
-                "roster first if you want to avoid a duplicate entry for the same person.\n\n" +
-                "This creates a person, not a login. Signing in is handled by the OpenID Connect " +
-                "provider and is not affected.",
+                "roster first if you want to avoid a duplicate entry for the same person.",
     )
     @ApiResponses(ApiResponse(responseCode = "200", description = "The newly created member."))
     @PreAuthorize("hasRole('ROLE_KLEIDERWART')")

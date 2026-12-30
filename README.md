@@ -105,49 +105,43 @@ roles from the tokens at sign-in and maps them to `USER`, `KLEIDERWART` and `ADM
 ### Setting up Keycloak
 
 1. **Realm and users.** Use an existing realm or create one, and create the users of your station.
-2. **Roles.** Create realm roles (for example `ofsm-admin`, `ofsm-kleiderwart`, `ofsm-user`) and
-   assign them to users. A user without any mapped role can sign in but has no access.
-3. **Client.** Create an OpenID Connect client with *Client authentication* **on** (confidential)
+2. **Client.** Create an OpenID Connect client with *Client authentication* **on** (confidential)
    and the *Standard flow* enabled. Copy the client ID and the secret (tab *Credentials*).
+3. **Roles.** Create roles on that client (for example `ofsm-admin`, `ofsm-kleiderwart`, `ofsm-user`)
+   and assign them to users or groups. A user without any mapped role can sign in but has no access.
 4. **URLs.** Set the valid redirect URI to `https://<your-host>/login/oauth2/code/ofsm` (or
    `https://<your-host>/*`) and the valid post logout redirect URI to `https://<your-host>/*`.
    `<your-host>` is the public address under which users open OFSM.
-5. **Roles in the token.** Keycloak does not put roles into the ID token or UserInfo by default.
-   Add a mapper (*Clients > your client > Client scopes > dedicated scope > Add mapper*), for
-   example *User Realm Role*, with **Add to ID token** and/or **Add to userinfo** enabled. The
-   claim name `realm_access.roles` matches the default configuration. Groups and client roles
-   work as well; see [`docs/role-mapping.md`](docs/role-mapping.md) for each variant.
+5. **Roles in the token.** Keycloak does not put client roles into the ID token by default. Add a *User
+   Client Role* mapper as described in [`docs/role-mapping.md`](docs/role-mapping.md).
 
 ### Configuration
 
 The server is configured through environment variables:
 
-|                Variable                |                                Meaning                                 |
-|----------------------------------------|------------------------------------------------------------------------|
-| `OIDC_ISSUER_URI`                      | Issuer URL, for Keycloak `https://<keycloak>/realms/<realm>`           |
-| `OIDC_CLIENT_ID`                       | Client ID of the client created above                                  |
-| `OIDC_CLIENT_SECRET`                   | Client secret of that client                                           |
-| `APP_AUTH_ROLES_CLAIMPATHS_0`          | Claim path with the provider roles, default `realm_access.roles`       |
-| `APP_AUTH_ROLES_MAPPING_ADMIN_0`       | Provider role that grants `ADMIN` (`_1`, `_2`, ... add further roles)  |
-| `APP_AUTH_ROLES_MAPPING_KLEIDERWART_0` | Provider role that grants `KLEIDERWART`                                |
-| `APP_AUTH_ROLES_MAPPING_USER_0`        | Provider role that grants `USER`                                       |
-| `SESSION_TIMEOUT`                      | Idle timeout of an OFSM session, default `12h`                         |
-| `SESSION_MAX_AGE`                      | Time after which even an active session is renewed, default `24h`      |
-| `SESSION_CLEANUP_CRON`                 | Cron expression for removing expired sessions, default nightly at 3:00 |
+|        Variable         |                                Meaning                                 |
+|-------------------------|------------------------------------------------------------------------|
+| `OIDC_ISSUER_URI`       | Issuer URL, for Keycloak `https://<keycloak>/realms/<realm>`           |
+| `OIDC_CLIENT_ID`        | Client ID of the client created above                                  |
+| `OIDC_CLIENT_SECRET`    | Client secret of that client                                           |
+| `OIDC_ROLE_ADMIN`       | Client roles that grant `ADMIN`, comma-separated, default `ofsm-admin` |
+| `OIDC_ROLE_KLEIDERWART` | Client roles that grant `KLEIDERWART`, default `ofsm-kleiderwart`      |
+| `OIDC_ROLE_USER`        | Client roles that grant `USER`, default `ofsm-user`                    |
+| `SESSION_TIMEOUT`       | Idle timeout of an OFSM session, default `12h`                         |
+| `SESSION_MAX_AGE`       | Time after which even an active session is renewed, default `24h`      |
 
-Example for a station that uses realm roles named `Admin`, `Kleiderkammer` and `Mitglied`:
+Example for a station that uses client roles named `Admin`, `Kleiderkammer` and `Mitglied`:
 
 ```bash
 OIDC_ISSUER_URI=https://login.example.org/realms/feuerwehr
 OIDC_CLIENT_ID=ofsm
 OIDC_CLIENT_SECRET=...
-APP_AUTH_ROLES_MAPPING_ADMIN_0=Admin
-APP_AUTH_ROLES_MAPPING_KLEIDERWART_0=Kleiderkammer
-APP_AUTH_ROLES_MAPPING_USER_0=Mitglied
+OIDC_ROLE_ADMIN=Admin
+OIDC_ROLE_KLEIDERWART=Kleiderkammer
+OIDC_ROLE_USER=Mitglied
 ```
 
-Role names are matched exactly and case-sensitively. More mapping examples (client roles, groups,
-several roles per OFSM role) are in [`docs/role-mapping.md`](docs/role-mapping.md). The files in
+Role names are matched exactly and case-sensitively. The files in
 [`infrastructure/ofsm-dev`](infrastructure/ofsm-dev) show a complete compose deployment.
 
 > **The app does not start while the provider is unreachable.** At startup the server fetches the

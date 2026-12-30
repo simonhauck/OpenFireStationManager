@@ -3,10 +3,7 @@ package io.github.simonhauck.openfirestationmanager.migration
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 
-/**
- * Creates the tables of Spring Session JDBC (PostgreSQL schema, default table names). Spring
- * Session's own schema initialisation is disabled (`spring.session.jdbc.initialize-schema=never`).
- */
+/** Schema of Spring Session JDBC for PostgreSQL. */
 @Component
 class V026CreateSpringSessionTables : DatabaseMigration {
     override val id = "V026__create_spring_session_tables"

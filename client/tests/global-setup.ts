@@ -4,8 +4,6 @@ import path from "node:path"
 import { request } from "@playwright/test"
 import { backupDatabase } from "./db-backup.js"
 
-// Personas get their browser session from the test-only session endpoint, without a sign-in at
-// the OpenID Connect provider. auth.spec.ts covers the real provider sign-in separately.
 const BASE_URL = "http://localhost:8080"
 const CLIENT_URL = "http://localhost:3000"
 
@@ -100,8 +98,7 @@ export default async function globalSetup() {
     },
   ]
 
-  // One request context per persona: a shared context would send the previous persona's cookie
-  // along and the personas would end up sharing one session.
+  // A shared context would send the previous persona's cookie along.
   for (const persona of personas) {
     const apiContext = await request.newContext()
     await saveSession(apiContext, persona)

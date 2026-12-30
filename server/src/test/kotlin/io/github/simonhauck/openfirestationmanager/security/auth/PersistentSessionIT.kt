@@ -20,7 +20,6 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository
 import org.springframework.session.FindByIndexNameSessionRepository
 
-/** Sessions are stored in PostgreSQL (Spring Session JDBC), not in server memory. */
 class PersistentSessionIT : IntegrationTest() {
     @Autowired private lateinit var authControllerCalls: AuthControllerCalls
     @Autowired private lateinit var sessionRepository: FindByIndexNameSessionRepository<*>
@@ -43,7 +42,7 @@ class PersistentSessionIT : IntegrationTest() {
             )
         assertThat(rowCount).isEqualTo(1)
 
-        // The repository has no in-memory cache: this reads and deserialises the stored row.
+        // Reads and deserialises the stored row.
         val stored = sessionRepository.findById(sessionId)
         assertThat(stored).isNotNull
         val securityContext =
@@ -96,7 +95,7 @@ class PersistentSessionIT : IntegrationTest() {
                 .attributes { it["registration_id"] = "ofsm" }
                 .additionalParameters { it["code_challenge"] = "challenge" }
                 .build()
-        // Spring Session JDBC stores attributes with exactly these converters (JDK serialisation).
+        // The converters Spring Session JDBC uses.
         val serialize = SerializingConverter()
         val deserialize = DeserializingConverter()
 
@@ -107,7 +106,6 @@ class PersistentSessionIT : IntegrationTest() {
         assertThat(loadedRedirect).isEqualTo("/dashboard")
     }
 
-    /** The cookie value is the Base64 encoded session id (Spring Session's default). */
     private fun sessionIdOf(cookie: String): String =
         String(Base64.getDecoder().decode(cookie.removePrefix("OFSM_AUTH=")))
 }

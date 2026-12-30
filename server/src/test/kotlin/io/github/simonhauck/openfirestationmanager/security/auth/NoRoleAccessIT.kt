@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 
-/** A signed-in user without any OFSM role is authenticated but may not use the API. */
 class NoRoleAccessIT : IntegrationTest() {
     @Autowired private lateinit var authControllerCalls: AuthControllerCalls
 

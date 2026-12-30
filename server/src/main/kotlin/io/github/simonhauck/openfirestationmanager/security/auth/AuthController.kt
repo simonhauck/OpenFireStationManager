@@ -125,7 +125,6 @@ class AuthController(
     }
 
     companion object {
-        /** Spring Security's authorization request endpoint for the `ofsm` registration. */
         const val AUTHORIZATION_REQUEST_PATH = "/oauth2/authorization/ofsm"
     }
 }

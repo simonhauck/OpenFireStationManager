@@ -22,11 +22,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.queryForObject
 import org.springframework.web.util.UriComponentsBuilder
 
-/**
- * Drives the authorization code flow against the mock OpenID Connect provider, following every
- * redirect by hand so each hop can be asserted. The provider's login form accepts any username plus
- * extra claims; `sub` becomes the username.
- */
+/** Follows every redirect of the real login flow against [MockOAuth2ServerContainer]. */
 class OidcLoginIT : IntegrationTest() {
 
     @Value("\${local.server.port}") private var port: Int = 0
@@ -48,7 +44,7 @@ class OidcLoginIT : IntegrationTest() {
           "given_name": "Alice",
           "family_name": "Admin",
           "email": "alice@example.org",
-          "realm_access": { "roles": ["ofsm-admin", "offline_access"] }
+          "resource_access": { "ofsm": { "roles": ["ofsm-admin", "offline_access"] } }
         }
         """
             .trimIndent()
@@ -79,7 +75,7 @@ class OidcLoginIT : IntegrationTest() {
             """
             {
               "preferred_username": "kim.kleiderwart",
-              "realm_access": { "roles": ["ofsm-kleiderwart", "offline_access"] }
+              "resource_access": { "ofsm": { "roles": ["ofsm-kleiderwart", "offline_access"] } }
             }
             """
                 .trimIndent()
@@ -96,7 +92,7 @@ class OidcLoginIT : IntegrationTest() {
             """
             {
               "preferred_username": "uli.unmapped",
-              "realm_access": { "roles": ["KLEIDERWART", "ADMIN", "USER"] }
+              "resource_access": { "ofsm": { "roles": ["KLEIDERWART", "ADMIN", "USER"] } }
             }
             """
                 .trimIndent()
@@ -226,7 +222,6 @@ class OidcLoginIT : IntegrationTest() {
         return SignInResult(finalLocation = callback.location().withoutAppOrigin(), cookie = cookie)
     }
 
-    /** Builds a request against the application; [pathOrUrl] may be absolute or relative. */
     private fun appRequest(pathOrUrl: String, cookie: String? = null): HttpRequest.Builder {
         val uri = URI.create("http://localhost:$port/").resolve(pathOrUrl)
         val builder = HttpRequest.newBuilder(uri)
@@ -242,13 +237,9 @@ class OidcLoginIT : IntegrationTest() {
     private fun HttpResponse<*>.location(): String =
         headers().firstValue("Location").orElseThrow { AssertionError("No Location header") }
 
-    /**
-     * Strips this application's own origin, so absolute and relative redirects to the app compare
-     * equal. Any other origin (an open redirect) is kept and makes the assertion fail.
-     */
+    /** Other origins are kept, so that an open redirect fails the assertion. */
     private fun String.withoutAppOrigin(): String = removePrefix("http://localhost:$port")
 
-    /** Returns the session cookie set by this response as a `Cookie` header value. */
     private fun HttpResponse<*>.sessionCookie(): String? =
         headers()
             .allValues("Set-Cookie")

@@ -6,10 +6,6 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 
-/**
- * Session behaviour that does not need the provider. The OpenID Connect login and logout flow is
- * covered by [OidcLoginIT].
- */
 class AuthControllerIT : IntegrationTest() {
     @Autowired private lateinit var authControllerCalls: AuthControllerCalls
 

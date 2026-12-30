@@ -13,10 +13,7 @@ export const meQuery = () =>
     },
   })
 
-/**
- * Asks the server for the current session state, ignoring any cached answer. Use it before work
- * starts that must not fail halfway because the session expired in the meantime.
- */
+/** Asks the server for the session state, ignoring the cached answer. */
 export function fetchFreshSession(
   queryClient: QueryClient,
 ): Promise<AuthStateResponse> {

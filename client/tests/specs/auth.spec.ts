@@ -3,15 +3,10 @@ import { KeycloakLoginPage } from "../pages/KeycloakLoginPage"
 import { PoolKlamottenPage } from "../pages/PoolKlamottenPage"
 import { UserMenu } from "../pages/UserMenu"
 
-// These tests sign in at the real local Keycloak (realm `ofsm`, demo user admin/admin), so they
-// start without a stored session. Every other spec uses the personas from global-setup.ts.
-//
-// Removed with the switch to OpenID Connect: "shows error message on invalid credentials" is
-// consciously dropped, because the provider owns the login form and its error messages.
+// These tests sign in at the local Keycloak instead of using the personas from global-setup.ts.
 
 const KEYCLOAK_URL = /^http:\/\/localhost:8180\/realms\/ofsm\//
 const LOGIN_PAGE = /^http:\/\/localhost:3000\/login(\?|$)/
-// /pool-clothing/checkout is guarded by RoleGuard with allowedRoles=["USER"]; ADMIN holds it.
 const protectedRoute = "/pool-clothing/checkout"
 
 async function signInAtKeycloak(page: Page, username = "admin") {
@@ -50,7 +45,6 @@ test.describe("Auth", () => {
     await expect(page).toHaveURL("http://localhost:3000/")
     await expect(new UserMenu(page).signInButton()).toBeVisible()
 
-    // The provider session is gone too, so the login form shows again.
     await page.goto(protectedRoute)
     await expect(page).toHaveURL(KEYCLOAK_URL)
     await expect(new KeycloakLoginPage(page).usernameInput()).toBeVisible()
@@ -66,12 +60,11 @@ test.describe("Auth", () => {
     await expect(page).toHaveURL(/\/pool-clothing$/)
     await expect(overview.checkoutButton()).toBeVisible()
 
-    // Expire the OFSM session while the overview stays open; the Keycloak session stays valid.
+    // The Keycloak session stays valid.
     await context.clearCookies({ name: "OFSM_AUTH" })
 
     await overview.checkoutButton().click()
 
-    // The renewal goes through the provider without a password prompt.
     await expect(page).toHaveURL(/\/pool-clothing\/checkout$/)
     await expect(page.getByRole("button", { name: "Abbrechen" })).toBeVisible()
   })
@@ -86,7 +79,6 @@ test.describe("Auth", () => {
     await signInAtKeycloak(page)
     await expect(page).toHaveURL(/\/dashboard$/)
 
-    // With a session, a stale login error is not shown at all.
     await page.goto("/login?error")
     await expect(page).toHaveURL(/\/dashboard$/)
   })

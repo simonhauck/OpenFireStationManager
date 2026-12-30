@@ -73,13 +73,12 @@ reviewed by the maintainer on 2026-11-19.
   `email`, `roles`) instead of a `UserAccount`. There is no id, because no row exists.
 - **Username:** `app.auth.username-claim`, default `preferred_username`, falling back to `sub`.
   It is what lands in `createdBy`, `lastModifiedBy` and `/me`.
-- **Role mapping** is `OFSM role -> list of provider role names` under `app.auth.roles.mapping`.
+- **Role mapping** is `OFSM role -> list of client role names` under `app.auth.roles.mapping`.
   The keys are the closed `UserRole` enum, so typos fail at startup. Matching is exact and
   case-sensitive. Without a `mapping` the identity mapping applies; with one, it is authoritative.
-- **Role claims:** a list of dot-separated claim paths (`app.auth.roles.claim-paths`, default
-  `realm_access.roles`), unioned, each an array or a single string. Only the ID token and the
-  UserInfo response are read. Decoding an access token the client is not the audience of is
-  fragile across providers.
+- **Client roles only.** Roles are read from `resource_access.<client id>.roles`. Realm roles and groups
+  are not supported; a group gets access by assigning it the client role in Keycloak. Only the ID token
+  and the UserInfo response are read.
 - **`ADMIN` implies every role**, expanded once in the role mapper, so `/me`, `@PreAuthorize` and
   `checkCurrentUserHasRole` agree without a Spring `RoleHierarchy`.
 - **A user without a mapped role may sign in but gets no API access.** Everything under `/api/**`

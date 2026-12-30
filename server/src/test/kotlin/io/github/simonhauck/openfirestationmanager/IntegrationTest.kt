@@ -38,7 +38,6 @@ open class IntegrationTest {
         validCookieHeader = staticCookieHeader
     }
 
-    /** Returns a session cookie for a test user holding exactly the given roles. */
     protected fun cookieWithRoles(vararg roles: UserRole): String =
         TestSessionControllerCalls(http).createSessionCookie(roles = roles.toList())
 
@@ -53,10 +52,7 @@ open class IntegrationTest {
                 .withPassword("secret")
                 .apply { start() }
 
-        /**
-         * Shared OpenID Connect provider. The application discovers the provider metadata at
-         * startup, so every context needs a reachable issuer, not only the login flow tests.
-         */
+        /** The application reads the provider metadata at startup, so every context needs one. */
         val oidcProvider = MockOAuth2ServerContainer().apply { start() }
 
         @DynamicPropertySource
