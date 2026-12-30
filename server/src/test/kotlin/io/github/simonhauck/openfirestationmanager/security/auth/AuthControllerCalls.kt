@@ -1,16 +1,16 @@
 package io.github.simonhauck.openfirestationmanager.security.auth
 
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.exchange
-import org.springframework.boot.resttestclient.postForEntity
+import io.github.simonhauck.openfirestationmanager.testutil.exchange
+import io.github.simonhauck.openfirestationmanager.testutil.postForEntity
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
+import org.springframework.test.web.servlet.client.RestTestClient
 
 @Component
-class AuthControllerCalls(private val testRestTemplate: TestRestTemplate) {
+class AuthControllerCalls(private val restTestClient: RestTestClient) {
 
     fun login(
         username: String = "chief",
@@ -19,11 +19,11 @@ class AuthControllerCalls(private val testRestTemplate: TestRestTemplate) {
     ): ResponseEntity<Void> {
         val request =
             LoginRequest(username = username, password = password, rememberMe = rememberMe)
-        return testRestTemplate.postForEntity<Void>("/api/public/auth/login", request)
+        return restTestClient.postForEntity<Void>("/api/public/auth/login", request)
     }
 
     fun logout(authCookie: String? = null): ResponseEntity<Void> {
-        return testRestTemplate.exchange<Void>(
+        return restTestClient.exchange<Void>(
             "/api/public/auth/logout",
             HttpMethod.POST,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -31,7 +31,7 @@ class AuthControllerCalls(private val testRestTemplate: TestRestTemplate) {
     }
 
     fun me(authCookie: String? = null): ResponseEntity<AuthStateResponse> {
-        return testRestTemplate.exchange<AuthStateResponse>(
+        return restTestClient.exchange<AuthStateResponse>(
             "/api/public/auth/me",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),

@@ -1,20 +1,20 @@
 package io.github.simonhauck.openfirestationmanager.clothing.type
 
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.exchange
-import org.springframework.boot.resttestclient.postForEntity
+import io.github.simonhauck.openfirestationmanager.testutil.exchange
+import io.github.simonhauck.openfirestationmanager.testutil.postForEntity
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
+import org.springframework.test.web.servlet.client.RestTestClient
 
 @Component
-class ProtectiveClothingTypeControllerCalls(private val testRestTemplate: TestRestTemplate) {
+class ProtectiveClothingTypeControllerCalls(private val restTestClient: RestTestClient) {
 
     fun getAllTypes(authCookie: String? = null): ResponseEntity<Array<ClothingType>> {
-        return testRestTemplate.exchange<Array<ClothingType>>(
+        return restTestClient.exchange<Array<ClothingType>>(
             "/api/clothing/types",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -22,7 +22,7 @@ class ProtectiveClothingTypeControllerCalls(private val testRestTemplate: TestRe
     }
 
     fun getAllTypesExpectingError(authCookie: String? = null): ResponseEntity<ProblemDetail> {
-        return testRestTemplate.exchange<ProblemDetail>(
+        return restTestClient.exchange<ProblemDetail>(
             "/api/clothing/types",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -30,7 +30,7 @@ class ProtectiveClothingTypeControllerCalls(private val testRestTemplate: TestRe
     }
 
     fun getTypeById(id: Long, authCookie: String? = null): ResponseEntity<ClothingType> {
-        return testRestTemplate.exchange<ClothingType>(
+        return restTestClient.exchange<ClothingType>(
             "/api/clothing/types/$id",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -41,7 +41,7 @@ class ProtectiveClothingTypeControllerCalls(private val testRestTemplate: TestRe
         id: Long,
         authCookie: String? = null,
     ): ResponseEntity<ProblemDetail> {
-        return testRestTemplate.exchange<ProblemDetail>(
+        return restTestClient.exchange<ProblemDetail>(
             "/api/clothing/types/$id",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -52,7 +52,7 @@ class ProtectiveClothingTypeControllerCalls(private val testRestTemplate: TestRe
         request: CreateOrUpdateClothingTypeRequest,
         authCookie: String? = null,
     ): ResponseEntity<ClothingType> {
-        return testRestTemplate.postForEntity<ClothingType>(
+        return restTestClient.postForEntity<ClothingType>(
             "/api/clothing/types",
             HttpEntity(request, headersWithCookie(authCookie)),
         )
@@ -62,7 +62,7 @@ class ProtectiveClothingTypeControllerCalls(private val testRestTemplate: TestRe
         request: CreateOrUpdateClothingTypeRequest,
         authCookie: String? = null,
     ): ResponseEntity<ProblemDetail> {
-        return testRestTemplate.postForEntity<ProblemDetail>(
+        return restTestClient.postForEntity<ProblemDetail>(
             "/api/clothing/types",
             HttpEntity(request, headersWithCookie(authCookie)),
         )
@@ -73,7 +73,7 @@ class ProtectiveClothingTypeControllerCalls(private val testRestTemplate: TestRe
         request: CreateOrUpdateClothingTypeRequest,
         authCookie: String? = null,
     ): ResponseEntity<ClothingType> {
-        return testRestTemplate.exchange<ClothingType>(
+        return restTestClient.exchange<ClothingType>(
             "/api/clothing/types/$id",
             HttpMethod.PATCH,
             HttpEntity(request, headersWithCookie(authCookie)),
@@ -85,7 +85,7 @@ class ProtectiveClothingTypeControllerCalls(private val testRestTemplate: TestRe
         request: CreateOrUpdateClothingTypeRequest,
         authCookie: String? = null,
     ): ResponseEntity<ProblemDetail> {
-        return testRestTemplate.exchange<ProblemDetail>(
+        return restTestClient.exchange<ProblemDetail>(
             "/api/clothing/types/$id",
             HttpMethod.PATCH,
             HttpEntity(request, headersWithCookie(authCookie)),
@@ -93,7 +93,7 @@ class ProtectiveClothingTypeControllerCalls(private val testRestTemplate: TestRe
     }
 
     fun deleteType(id: Long, authCookie: String? = null): ResponseEntity<Void> {
-        return testRestTemplate.exchange<Void>(
+        return restTestClient.exchange<Void>(
             "/api/clothing/types/$id",
             HttpMethod.DELETE,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -104,7 +104,7 @@ class ProtectiveClothingTypeControllerCalls(private val testRestTemplate: TestRe
         id: Long,
         authCookie: String? = null,
     ): ResponseEntity<ProblemDetail> {
-        return testRestTemplate.exchange<ProblemDetail>(
+        return restTestClient.exchange<ProblemDetail>(
             "/api/clothing/types/$id",
             HttpMethod.DELETE,
             HttpEntity<Unit>(headersWithCookie(authCookie)),

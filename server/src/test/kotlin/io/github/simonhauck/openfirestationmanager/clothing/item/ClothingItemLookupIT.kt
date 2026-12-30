@@ -11,14 +11,13 @@ import io.github.simonhauck.openfirestationmanager.clothing.type.ProtectiveCloth
 import io.github.simonhauck.openfirestationmanager.member.CreateOrUpdateMemberRequest
 import io.github.simonhauck.openfirestationmanager.member.MemberControllerCalls
 import io.github.simonhauck.openfirestationmanager.security.auth.AuthControllerCalls
+import io.github.simonhauck.openfirestationmanager.testutil.exchange
 import io.github.simonhauck.openfirestationmanager.usermanagement.AdminUserControllerCalls
 import io.github.simonhauck.openfirestationmanager.usermanagement.CreateUserRequest
 import io.github.simonhauck.openfirestationmanager.usermanagement.UserRole
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.exchange
 import org.springframework.data.jdbc.core.mapping.AggregateReference
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
@@ -26,6 +25,7 @@ import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
+import org.springframework.test.web.servlet.client.RestTestClient
 
 class ClothingItemLookupIT : IntegrationTest() {
 
@@ -34,7 +34,7 @@ class ClothingItemLookupIT : IntegrationTest() {
     @Autowired private lateinit var locationCalls: ClothingLocationControllerCalls
     @Autowired private lateinit var memberCalls: MemberControllerCalls
     @Autowired private lateinit var adminUserCalls: AdminUserControllerCalls
-    @Autowired private lateinit var testRestTemplate: TestRestTemplate
+    @Autowired private lateinit var restTestClient: RestTestClient
 
     // --- by-barcode ---
 
@@ -324,7 +324,7 @@ class ClothingItemLookupIT : IntegrationTest() {
         barcode: String,
         authCookie: String?,
     ): ResponseEntity<ResolvedClothingItem> {
-        return testRestTemplate.exchange<ResolvedClothingItem>(
+        return restTestClient.exchange<ResolvedClothingItem>(
             "/api/clothing/items/by-barcode/$barcode",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -335,7 +335,7 @@ class ClothingItemLookupIT : IntegrationTest() {
         barcode: String,
         authCookie: String?,
     ): ResponseEntity<ProblemDetail> {
-        return testRestTemplate.exchange<ProblemDetail>(
+        return restTestClient.exchange<ProblemDetail>(
             "/api/clothing/items/by-barcode/$barcode",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -347,7 +347,7 @@ class ClothingItemLookupIT : IntegrationTest() {
         authCookie: String?,
         limit: Int = 50,
     ): ResponseEntity<Array<ResolvedClothingItem>> {
-        return testRestTemplate.exchange<Array<ResolvedClothingItem>>(
+        return restTestClient.exchange<Array<ResolvedClothingItem>>(
             "/api/clothing/items/search?q=$q&limit=$limit",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -367,7 +367,7 @@ class ClothingItemLookupIT : IntegrationTest() {
             ),
             authCookie = validCookieHeader,
         )
-        val authCalls = AuthControllerCalls(testRestTemplate)
+        val authCalls = AuthControllerCalls(restTestClient)
         val loginResponse = authCalls.login(username = username, password = password)
         return authCalls.extractAuthCookie(loginResponse) ?: error("Login failed for $username")
     }

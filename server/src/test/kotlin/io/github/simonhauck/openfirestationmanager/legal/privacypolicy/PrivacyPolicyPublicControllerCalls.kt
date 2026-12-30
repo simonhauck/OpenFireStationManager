@@ -1,14 +1,14 @@
 package io.github.simonhauck.openfirestationmanager.legal.privacypolicy
 
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.getForEntity
+import io.github.simonhauck.openfirestationmanager.testutil.getForEntity
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
+import org.springframework.test.web.servlet.client.RestTestClient
 
 @Component
-class PrivacyPolicyPublicControllerCalls(private val testRestTemplate: TestRestTemplate) {
+class PrivacyPolicyPublicControllerCalls(private val restTestClient: RestTestClient) {
 
     fun getPrivacyPolicy(): ResponseEntity<ByteArray> {
-        return testRestTemplate.getForEntity<ByteArray>("/privacy-policy")
+        return restTestClient.getForEntity<ByteArray>("/privacy-policy")
     }
 }

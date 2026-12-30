@@ -20,14 +20,14 @@ class ClothingTypeImageService(
         val contentType = file.contentType
         if (contentType == null || contentType !in ACCEPTED_CONTENT_TYPES) {
             throw PublicApiException(
-                status = HttpStatus.UNPROCESSABLE_ENTITY,
+                status = HttpStatus.UNPROCESSABLE_CONTENT,
                 publicMessage =
                     "Unsupported image type. Allowed types are: ${ACCEPTED_CONTENT_TYPES.joinToString(", ")}",
             )
         }
         if (file.size > MAX_IMAGE_SIZE_BYTES) {
             throw PublicApiException(
-                status = HttpStatus.UNPROCESSABLE_ENTITY,
+                status = HttpStatus.UNPROCESSABLE_CONTENT,
                 publicMessage = "Image is too large. Maximum size is 5 MB.",
             )
         }

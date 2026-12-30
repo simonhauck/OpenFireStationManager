@@ -15,7 +15,7 @@ class PrivacyPolicyService(private val repository: PrivacyPolicyRepository) {
         val contentType = file.contentType
         if (contentType == null || contentType !in ACCEPTED_CONTENT_TYPES) {
             throw PublicApiException(
-                status = HttpStatus.UNPROCESSABLE_ENTITY,
+                status = HttpStatus.UNPROCESSABLE_CONTENT,
                 publicMessage =
                     "Unsupported file type. Allowed types are: ${ACCEPTED_CONTENT_TYPES.joinToString(", ")}",
             )
