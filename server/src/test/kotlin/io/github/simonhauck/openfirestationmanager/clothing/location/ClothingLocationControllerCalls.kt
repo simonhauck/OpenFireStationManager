@@ -1,21 +1,21 @@
 package io.github.simonhauck.openfirestationmanager.clothing.location
 
 import io.github.simonhauck.openfirestationmanager.clothing.item.ResolvedClothingItem
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.exchange
-import org.springframework.boot.resttestclient.postForEntity
+import io.github.simonhauck.openfirestationmanager.testutil.exchange
+import io.github.simonhauck.openfirestationmanager.testutil.postForEntity
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
+import org.springframework.test.web.servlet.client.RestTestClient
 
 @Component
-class ClothingLocationControllerCalls(private val testRestTemplate: TestRestTemplate) {
+class ClothingLocationControllerCalls(private val restTestClient: RestTestClient) {
 
     fun getAllLocations(authCookie: String? = null): ResponseEntity<Array<ClothingLocation>> {
-        return testRestTemplate.exchange<Array<ClothingLocation>>(
+        return restTestClient.exchange<Array<ClothingLocation>>(
             "/api/clothing/locations",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -23,7 +23,7 @@ class ClothingLocationControllerCalls(private val testRestTemplate: TestRestTemp
     }
 
     fun getLocationById(id: Long, authCookie: String? = null): ResponseEntity<ClothingLocation> {
-        return testRestTemplate.exchange<ClothingLocation>(
+        return restTestClient.exchange<ClothingLocation>(
             "/api/clothing/locations/$id",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -34,7 +34,7 @@ class ClothingLocationControllerCalls(private val testRestTemplate: TestRestTemp
         id: Long,
         authCookie: String? = null,
     ): ResponseEntity<Array<ResolvedClothingItem>> {
-        return testRestTemplate.exchange<Array<ResolvedClothingItem>>(
+        return restTestClient.exchange<Array<ResolvedClothingItem>>(
             "/api/clothing/locations/$id/items",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -45,7 +45,7 @@ class ClothingLocationControllerCalls(private val testRestTemplate: TestRestTemp
         id: Long,
         authCookie: String? = null,
     ): ResponseEntity<ProblemDetail> {
-        return testRestTemplate.exchange<ProblemDetail>(
+        return restTestClient.exchange<ProblemDetail>(
             "/api/clothing/locations/$id/items",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -56,7 +56,7 @@ class ClothingLocationControllerCalls(private val testRestTemplate: TestRestTemp
         request: CreateClothingLocationRequest,
         authCookie: String? = null,
     ): ResponseEntity<ClothingLocation> {
-        return testRestTemplate.postForEntity<ClothingLocation>(
+        return restTestClient.postForEntity<ClothingLocation>(
             "/api/clothing/locations",
             HttpEntity(request, headersWithCookie(authCookie)),
         )
@@ -66,7 +66,7 @@ class ClothingLocationControllerCalls(private val testRestTemplate: TestRestTemp
         request: CreateClothingLocationRequest,
         authCookie: String? = null,
     ): ResponseEntity<ProblemDetail> {
-        return testRestTemplate.postForEntity<ProblemDetail>(
+        return restTestClient.postForEntity<ProblemDetail>(
             "/api/clothing/locations",
             HttpEntity(request, headersWithCookie(authCookie)),
         )
@@ -76,7 +76,7 @@ class ClothingLocationControllerCalls(private val testRestTemplate: TestRestTemp
         request: BatchCreateClothingLocationsRequest,
         authCookie: String? = null,
     ): ResponseEntity<Array<ClothingLocation>> {
-        return testRestTemplate.postForEntity<Array<ClothingLocation>>(
+        return restTestClient.postForEntity<Array<ClothingLocation>>(
             "/api/clothing/locations/batch",
             HttpEntity(request, headersWithCookie(authCookie)),
         )
@@ -87,7 +87,7 @@ class ClothingLocationControllerCalls(private val testRestTemplate: TestRestTemp
         request: CreateClothingLocationRequest,
         authCookie: String? = null,
     ): ResponseEntity<ClothingLocation> {
-        return testRestTemplate.exchange<ClothingLocation>(
+        return restTestClient.exchange<ClothingLocation>(
             "/api/clothing/locations/$id",
             HttpMethod.PATCH,
             HttpEntity(request, headersWithCookie(authCookie)),
@@ -99,7 +99,7 @@ class ClothingLocationControllerCalls(private val testRestTemplate: TestRestTemp
         request: CreateClothingLocationRequest,
         authCookie: String? = null,
     ): ResponseEntity<ProblemDetail> {
-        return testRestTemplate.exchange<ProblemDetail>(
+        return restTestClient.exchange<ProblemDetail>(
             "/api/clothing/locations/$id",
             HttpMethod.PATCH,
             HttpEntity(request, headersWithCookie(authCookie)),
@@ -107,7 +107,7 @@ class ClothingLocationControllerCalls(private val testRestTemplate: TestRestTemp
     }
 
     fun deleteLocation(id: Long, authCookie: String? = null): ResponseEntity<Void> {
-        return testRestTemplate.exchange<Void>(
+        return restTestClient.exchange<Void>(
             "/api/clothing/locations/$id",
             HttpMethod.DELETE,
             HttpEntity<Unit>(headersWithCookie(authCookie)),

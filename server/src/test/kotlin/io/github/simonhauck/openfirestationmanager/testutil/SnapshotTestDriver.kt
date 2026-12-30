@@ -34,7 +34,7 @@ class SnapshotTestDriver(val resourceLoader: ResourceLoader) {
             val usingRecursiveComparison = assertThat(this).usingRecursiveComparison()
             modifier(usingRecursiveComparison).isEqualTo(expected)
         }
-            .recover { printErrorOrUpdateSnapshot(this, fileName, it) }
+            .onFailure { printErrorOrUpdateSnapshot(this, fileName, it) }
     }
 
     fun <T : Any> List<T>?.shouldEqualSnapshots(vararg fileName: String) {
@@ -55,7 +55,7 @@ class SnapshotTestDriver(val resourceLoader: ResourceLoader) {
             val usingRecursiveComparison = assertThat(this).usingRecursiveComparison()
             modifier(usingRecursiveComparison).isEqualTo(expected)
         }
-            .recover { printErrorOrUpdateSnapshot(this, fileName, it) }
+            .onFailure { printErrorOrUpdateSnapshot(this, fileName, it) }
     }
 
     private fun printErrorOrUpdateSnapshot(actual: Any?, fileName: String, t: Throwable) {

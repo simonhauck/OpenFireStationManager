@@ -1,22 +1,22 @@
 package io.github.simonhauck.openfirestationmanager.clothing.relocation
 
 import io.github.simonhauck.openfirestationmanager.clothing.item.ClothingItem
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.postForEntity
+import io.github.simonhauck.openfirestationmanager.testutil.postForEntity
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
+import org.springframework.test.web.servlet.client.RestTestClient
 
 @Component
-class RelocationControllerCalls(private val testRestTemplate: TestRestTemplate) {
+class RelocationControllerCalls(private val restTestClient: RestTestClient) {
 
     fun relocate(
         request: RelocationRequest,
         authCookie: String? = null,
     ): ResponseEntity<List<ClothingItem>> {
-        return testRestTemplate.postForEntity<List<ClothingItem>>(
+        return restTestClient.postForEntity<List<ClothingItem>>(
             "/api/clothing/relocation",
             HttpEntity(request, headersWithCookie(authCookie)),
         )
@@ -26,7 +26,7 @@ class RelocationControllerCalls(private val testRestTemplate: TestRestTemplate) 
         request: RelocationRequest,
         authCookie: String? = null,
     ): ResponseEntity<ProblemDetail> {
-        return testRestTemplate.postForEntity<ProblemDetail>(
+        return restTestClient.postForEntity<ProblemDetail>(
             "/api/clothing/relocation",
             HttpEntity(request, headersWithCookie(authCookie)),
         )

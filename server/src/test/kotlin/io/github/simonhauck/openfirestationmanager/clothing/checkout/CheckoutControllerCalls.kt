@@ -1,21 +1,21 @@
 package io.github.simonhauck.openfirestationmanager.clothing.checkout
 
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.postForEntity
+import io.github.simonhauck.openfirestationmanager.testutil.postForEntity
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
+import org.springframework.test.web.servlet.client.RestTestClient
 
 @Component
-class CheckoutControllerCalls(private val testRestTemplate: TestRestTemplate) {
+class CheckoutControllerCalls(private val restTestClient: RestTestClient) {
 
     fun checkout(
         request: CheckoutRequest,
         authCookie: String? = null,
     ): ResponseEntity<CheckoutResponse> {
-        return testRestTemplate.postForEntity<CheckoutResponse>(
+        return restTestClient.postForEntity<CheckoutResponse>(
             "/api/clothing/checkouts",
             HttpEntity(request, headersWithCookie(authCookie)),
         )
@@ -25,7 +25,7 @@ class CheckoutControllerCalls(private val testRestTemplate: TestRestTemplate) {
         request: CheckoutRequest,
         authCookie: String? = null,
     ): ResponseEntity<ProblemDetail> {
-        return testRestTemplate.postForEntity<ProblemDetail>(
+        return restTestClient.postForEntity<ProblemDetail>(
             "/api/clothing/checkouts",
             HttpEntity(request, headersWithCookie(authCookie)),
         )
