@@ -32,7 +32,10 @@ spring:
           ofsm:
             issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8180/realms/ofsm}
 server:
-  forward-headers-strategy: framework
+  request:
+    header:
+      forwarded:
+        strategy: framework
   servlet:
     session:
       # Only for a login in progress; see app.auth.session for signed-in users.

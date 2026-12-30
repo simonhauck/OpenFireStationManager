@@ -5,20 +5,20 @@ import io.github.simonhauck.openfirestationmanager.testutil.MockOAuth2ServerCont
 import io.github.simonhauck.openfirestationmanager.usermanagement.UserRole
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import org.springframework.test.web.servlet.client.RestTestClient
 import org.testcontainers.containers.PostgreSQLContainer
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 @ActiveProfiles("test")
 open class IntegrationTest {
 
-    @Autowired protected lateinit var http: TestRestTemplate
+    @Autowired protected lateinit var http: RestTestClient
 
     protected lateinit var validCookieHeader: String
 

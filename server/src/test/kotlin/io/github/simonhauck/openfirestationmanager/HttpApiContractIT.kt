@@ -1,19 +1,19 @@
 package io.github.simonhauck.openfirestationmanager
 
 import io.github.simonhauck.openfirestationmanager.testutil.ResourceLoader
+import io.github.simonhauck.openfirestationmanager.testutil.getForEntity
 import java.io.File
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.getForObject
+import org.springframework.test.web.servlet.client.RestTestClient
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ObjectNode
 
 class HttpApiContractIT : IntegrationTest() {
 
-    @Autowired private lateinit var restTemplate: TestRestTemplate
+    @Autowired private lateinit var restTestClient: RestTestClient
 
     @Autowired private lateinit var objectMapper: JsonMapper
 
@@ -21,7 +21,7 @@ class HttpApiContractIT : IntegrationTest() {
 
     @Test
     fun `should match the http api definition specified in the API file`() {
-        val actual = restTemplate.getForObject<String>("/schema.json")
+        val actual = restTestClient.getForEntity<String>("/schema.json").body
         val expected = resourceLoader.readFromClassLoader("open-api-contract.json")
 
         val actualJson = objectMapper.readTree(actual) as ObjectNode
@@ -31,8 +31,7 @@ class HttpApiContractIT : IntegrationTest() {
         expectedJson.remove("servers")
 
         runCatching { assertThat(actualJson.toString()).isEqualTo(expectedJson.toString()) }
-            .recoverCatching { checkIfApiShouldBeUpdated(actualJson, it) }
-            .getOrThrow()
+            .onFailure { checkIfApiShouldBeUpdated(actualJson, it) }
     }
 
     private fun checkIfApiShouldBeUpdated(actual: JsonNode, throwable: Throwable) {

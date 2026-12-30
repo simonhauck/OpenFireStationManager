@@ -1,22 +1,22 @@
 package io.github.simonhauck.openfirestationmanager.clothing.inventoryreconciliation
 
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.postForEntity
+import io.github.simonhauck.openfirestationmanager.testutil.postForEntity
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
+import org.springframework.test.web.servlet.client.RestTestClient
 
 @Component
-class InventoryReconciliationControllerCalls(private val testRestTemplate: TestRestTemplate) {
+class InventoryReconciliationControllerCalls(private val restTestClient: RestTestClient) {
 
     fun preview(
         locationId: Long,
         request: InventoryReconciliationPreviewRequest,
         authCookie: String? = null,
     ): ResponseEntity<InventoryReconciliationPreviewResponse> {
-        return testRestTemplate.postForEntity(
+        return restTestClient.postForEntity(
             "/api/clothing/inventory-reconciliation/$locationId/preview",
             HttpEntity(request, headersWithCookie(authCookie)),
         )
@@ -27,7 +27,7 @@ class InventoryReconciliationControllerCalls(private val testRestTemplate: TestR
         request: InventoryReconciliationPreviewRequest,
         authCookie: String? = null,
     ): ResponseEntity<ProblemDetail> {
-        return testRestTemplate.postForEntity(
+        return restTestClient.postForEntity(
             "/api/clothing/inventory-reconciliation/$locationId/preview",
             HttpEntity(request, headersWithCookie(authCookie)),
         )
@@ -38,7 +38,7 @@ class InventoryReconciliationControllerCalls(private val testRestTemplate: TestR
         request: InventoryReconciliationPreviewResponse,
         authCookie: String? = null,
     ): ResponseEntity<InventoryReconciliationExecuteResponse> {
-        return testRestTemplate.postForEntity(
+        return restTestClient.postForEntity(
             "/api/clothing/inventory-reconciliation/$locationId/execute",
             HttpEntity(request, headersWithCookie(authCookie)),
         )
@@ -49,7 +49,7 @@ class InventoryReconciliationControllerCalls(private val testRestTemplate: TestR
         request: InventoryReconciliationPreviewResponse,
         authCookie: String? = null,
     ): ResponseEntity<ProblemDetail> {
-        return testRestTemplate.postForEntity(
+        return restTestClient.postForEntity(
             "/api/clothing/inventory-reconciliation/$locationId/execute",
             HttpEntity(request, headersWithCookie(authCookie)),
         )

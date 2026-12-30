@@ -10,9 +10,9 @@ import io.github.simonhauck.openfirestationmanager.clothing.type.ClothingType
 import io.github.simonhauck.openfirestationmanager.clothing.type.CreateOrUpdateClothingTypeRequest
 import io.github.simonhauck.openfirestationmanager.member.CreateOrUpdateMemberRequest
 import io.github.simonhauck.openfirestationmanager.member.Member
+import io.github.simonhauck.openfirestationmanager.testutil.postForEntity
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import org.springframework.boot.resttestclient.postForEntity
 import org.springframework.data.jdbc.core.mapping.AggregateReference
 import org.springframework.http.HttpStatus
 

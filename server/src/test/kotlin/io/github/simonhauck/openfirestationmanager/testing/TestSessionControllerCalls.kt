@@ -1,17 +1,17 @@
 package io.github.simonhauck.openfirestationmanager.testing
 
+import io.github.simonhauck.openfirestationmanager.testutil.postForEntity
 import io.github.simonhauck.openfirestationmanager.usermanagement.UserRole
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.postForEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
+import org.springframework.test.web.servlet.client.RestTestClient
 
 @Component
-class TestSessionControllerCalls(private val testRestTemplate: TestRestTemplate) {
+class TestSessionControllerCalls(private val restTestClient: RestTestClient) {
 
     fun createSession(request: TestSessionRequest): ResponseEntity<Void> {
-        return testRestTemplate.postForEntity<Void>("/api/test/session", request)
+        return restTestClient.postForEntity<Void>("/api/test/session", request)
     }
 
     fun createSessionCookie(
