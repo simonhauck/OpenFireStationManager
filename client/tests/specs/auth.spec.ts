@@ -76,6 +76,21 @@ test.describe("Auth", () => {
     await expect(page.getByRole("button", { name: "Abbrechen" })).toBeVisible()
   })
 
+  test("signing in from the error page leads to the dashboard", async ({
+    page,
+  }) => {
+    await page.goto("/login?error")
+    await expect(page.getByText("Anmeldung fehlgeschlagen")).toBeVisible()
+
+    await new UserMenu(page).signInButton().click()
+    await signInAtKeycloak(page)
+    await expect(page).toHaveURL(/\/dashboard$/)
+
+    // With a session, a stale login error is not shown at all.
+    await page.goto("/login?error")
+    await expect(page).toHaveURL(/\/dashboard$/)
+  })
+
   test("a user without an OFSM role sees the no-access page and can sign out", async ({
     page,
   }) => {

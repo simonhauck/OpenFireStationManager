@@ -22,8 +22,11 @@ export default function AuthButton() {
   }
 
   if (!isAuthenticated) {
-    // Return to the current page after signing in, unless that is the public start page.
-    const returnTo = location.pathname === "/" ? "/dashboard" : location.href
+    // Return to the current page after signing in, unless that is the public start page or the
+    // sign-in error page.
+    const returnTo = ["/", "/login"].includes(location.pathname)
+      ? "/dashboard"
+      : location.href
     return (
       <Button
         label="Anmelden"

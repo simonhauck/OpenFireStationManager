@@ -4,7 +4,7 @@ import { Heading } from "@astryxdesign/core/Heading"
 import { Text } from "@astryxdesign/core/Text"
 import { createFileRoute, redirect } from "@tanstack/react-router"
 
-import { meQuery } from "#/api/auth.queries"
+import { fetchFreshSession } from "#/api/auth.queries"
 import { loginUrl } from "#/api/auth.utils"
 import { redirectToLogin } from "#/api/session"
 
@@ -16,7 +16,8 @@ interface LoginSearch {
 /**
  * Sign-in happens at the OpenID Connect provider. Without `?error` this route forwards straight
  * to the server's login entry point; with `?error` (a failed or cancelled sign-in) it explains
- * what happened and offers to try again.
+ * what happened and offers to try again, unless a session exists anyway (for example because the
+ * sign-in succeeded in another tab).
  */
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): LoginSearch => ({
@@ -24,12 +25,13 @@ export const Route = createFileRoute("/login")({
     error: search.error !== undefined ? true : undefined,
   }),
   beforeLoad: async ({ context, search, preload }) => {
-    if (search.error || preload) return
+    if (preload) return
 
-    const data = await context.queryClient.ensureQueryData(meQuery())
-    if (data.authenticated) {
+    const session = await fetchFreshSession(context.queryClient)
+    if (session.authenticated) {
       throw redirect({ to: "/dashboard" })
     }
+    if (search.error) return
     await redirectToLogin(search.redirect ?? "/dashboard")
   },
   component: Login,
