@@ -51,7 +51,11 @@ object ApiTags {
     const val SESSION_COOKIE_SCHEME = "sessionCookie"
 }
 
-private fun buildApiDescription(sessionCookieName: String, sessionTimeout: String) =
+private fun buildApiDescription(
+    sessionCookieName: String,
+    sessionTimeout: String,
+    sessionMaxAge: String,
+) =
     """
     REST API for **OpenFireStationManager**, an open-source platform for managing a volunteer fire
     station. The current scope is **protective clothing management** (German: *Kleiderverwaltung*):
@@ -106,8 +110,9 @@ private fun buildApiDescription(sessionCookieName: String, sessionTimeout: Strin
     A browser signs in by navigating to `GET /api/public/auth/login?redirect=<path>`. The server
     sends it to the provider's login page and, after a successful sign-in, back to `<path>` with a
     `$sessionCookieName` session cookie. Send the cookie on every subsequent request. The session
-    ends after $sessionTimeout without a request; every request extends it. A new sign-in through
-    the provider needs no password while the provider's own session is still valid.
+    ends after $sessionTimeout without a request, and $sessionMaxAge after sign-in even while it is
+    in use. A new sign-in through the provider needs no password while the provider's own session is
+    still valid.
     `POST /api/public/auth/logout` ends both the session and the provider session.
 
     Endpoints under `/api/public/**` need no authentication. Everything else under `/api/**`
@@ -132,7 +137,8 @@ private fun buildApiDescription(sessionCookieName: String, sessionTimeout: Strin
 @Configuration
 class OpenApiConfiguration(
     @param:Value("\${server.servlet.session.cookie.name}") private val sessionCookieName: String,
-    @param:Value("\${server.servlet.session.timeout}") private val sessionTimeout: Duration,
+    @param:Value("\${app.auth.session.idle-timeout}") private val sessionTimeout: Duration,
+    @param:Value("\${app.auth.session.max-age}") private val sessionMaxAge: Duration,
 ) {
 
     @Bean
@@ -388,22 +394,23 @@ class OpenApiConfiguration(
             path == "/privacy-policy"
 
     /**
-     * Builds the document description with the cookie name and session timeout this instance
+     * Builds the document description with the cookie name and session limits this instance
      * actually uses.
      *
-     * Both are configurable, so interpolating them keeps the documentation correct rather than
+     * They are configurable, so interpolating them keeps the documentation correct rather than
      * repeating a literal that can quietly go stale.
      */
     private fun apiDescription(): String =
         buildApiDescription(
             sessionCookieName = sessionCookieName,
-            sessionTimeout = humanTimeout(),
+            sessionTimeout = humanDuration(sessionTimeout),
+            sessionMaxAge = humanDuration(sessionMaxAge),
         )
 
-    private fun humanTimeout(): String {
-        val hours = sessionTimeout.toHours()
-        return if (hours > 0 && sessionTimeout == Duration.ofHours(hours)) "$hours hours"
-        else "${sessionTimeout.toMinutes()} minutes"
+    private fun humanDuration(duration: Duration): String {
+        val hours = duration.toHours()
+        return if (hours > 0 && duration == Duration.ofHours(hours)) "$hours hours"
+        else "${duration.toMinutes()} minutes"
     }
 
     /** Resolves the shared error payload schemas so the customizer's `$ref`s always resolve. */

@@ -26,6 +26,7 @@ class DatabaseMigrationRunnerIT : IntegrationTest() {
         assertThat(appliedIds).contains("V022__migrate_clothing_location_comments_to_members")
         assertThat(appliedIds).contains("V025__drop_users_table")
         assertThat(appliedIds).contains("V026__create_spring_session_tables")
+        assertThat(appliedIds).contains("V027__widen_username_columns")
     }
 
     @Test

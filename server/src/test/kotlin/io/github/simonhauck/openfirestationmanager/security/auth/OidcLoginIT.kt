@@ -11,11 +11,15 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.charset.StandardCharsets
+import java.time.Duration
+import java.util.Base64
 import java.util.UUID
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.queryForObject
 import org.springframework.web.util.UriComponentsBuilder
 
 /**
@@ -28,6 +32,7 @@ class OidcLoginIT : IntegrationTest() {
     @Value("\${local.server.port}") private var port: Int = 0
 
     @Autowired private lateinit var authControllerCalls: AuthControllerCalls
+    @Autowired private lateinit var jdbcTemplate: JdbcTemplate
     @Autowired private lateinit var typeCalls: ProtectiveClothingTypeControllerCalls
 
     private val client: HttpClient =
@@ -142,12 +147,49 @@ class OidcLoginIT : IntegrationTest() {
     }
 
     @Test
+    fun `a session is kept only briefly until the user has signed in`() {
+        val entry = send(appRequest("/api/public/auth/login").build())
+        val pendingCookie = entry.sessionCookie() ?: error("No session was started")
+        val signedInCookie = signIn(redirect = "/dashboard", claims = adminClaims).cookie
+
+        assertThat(idleTimeoutOf(pendingCookie)).isEqualTo(Duration.ofMinutes(30))
+        assertThat(idleTimeoutOf(signedInCookie)).isEqualTo(Duration.ofHours(12))
+    }
+
+    @Test
+    fun `a user with a long username can sign in and save`() {
+        val username = "u".repeat(255)
+        val claims = adminClaims.replace("alice.admin", username)
+        val cookie = signIn(redirect = "/dashboard", claims = claims).cookie
+
+        val created =
+            typeCalls
+                .createType(
+                    CreateOrUpdateClothingTypeRequest(name = "Audit-${UUID.randomUUID()}"),
+                    authCookie = cookie,
+                )
+                .body
+
+        assertThat(created?.metaData?.createdBy).isEqualTo(username)
+    }
+
+    @Test
     fun `a failed login redirects to the login error page`() {
         val callback =
             send(appRequest("/login/oauth2/code/ofsm?code=unknown&state=unknown").build())
 
         assertThat(callback.statusCode()).isEqualTo(302)
         assertThat(callback.location().withoutAppOrigin()).isEqualTo("/login?error")
+    }
+
+    private fun idleTimeoutOf(cookie: String): Duration {
+        val sessionId = String(Base64.getDecoder().decode(cookie.removePrefix("OFSM_AUTH=")))
+        val seconds =
+            jdbcTemplate.queryForObject<Long>(
+                "SELECT max_inactive_interval FROM spring_session WHERE session_id = ?",
+                sessionId,
+            )
+        return Duration.ofSeconds(checkNotNull(seconds))
     }
 
     private data class SignInResult(val finalLocation: String, val cookie: String)

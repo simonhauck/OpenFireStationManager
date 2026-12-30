@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { createFileRoute, Outlet } from "@tanstack/react-router"
 
 import { meQuery } from "#/api/auth.queries"
-import { redirectToLogin, useSessionRecheckOnVisible } from "#/api/session"
+import { redirectToLogin, useSessionRecheck } from "#/api/session"
 import NoAccessPage from "#/components/NoAccessPage"
 
 export const Route = createFileRoute("/_authenticated")({
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated")({
 })
 
 function AuthenticatedLayout() {
-  useSessionRecheckOnVisible()
+  useSessionRecheck()
   const { data } = useQuery(meQuery())
   const user = data?.user
 

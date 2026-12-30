@@ -122,17 +122,18 @@ roles from the tokens at sign-in and maps them to `USER`, `KLEIDERWART` and `ADM
 
 The server is configured through environment variables:
 
-|                Variable                |                                 Meaning                                 |
-|----------------------------------------|-------------------------------------------------------------------------|
-| `OIDC_ISSUER_URI`                      | Issuer URL, for Keycloak `https://<keycloak>/realms/<realm>`            |
-| `OIDC_CLIENT_ID`                       | Client ID of the client created above                                   |
-| `OIDC_CLIENT_SECRET`                   | Client secret of that client                                            |
-| `APP_AUTH_ROLES_CLAIMPATHS_0`          | Claim path with the provider roles, default `realm_access.roles`        |
-| `APP_AUTH_ROLES_MAPPING_ADMIN_0`       | Provider role that grants `ADMIN` (`_1`, `_2`, ... add further roles)   |
-| `APP_AUTH_ROLES_MAPPING_KLEIDERWART_0` | Provider role that grants `KLEIDERWART`                                 |
-| `APP_AUTH_ROLES_MAPPING_USER_0`        | Provider role that grants `USER`                                        |
-| `SESSION_TIMEOUT`                      | Idle timeout of an OFSM session, default `12h`                          |
-| `SESSION_CLEANUP_CRON`                 | Cron expression for removing expired sessions, default every 10 minutes |
+|                Variable                |                                Meaning                                 |
+|----------------------------------------|------------------------------------------------------------------------|
+| `OIDC_ISSUER_URI`                      | Issuer URL, for Keycloak `https://<keycloak>/realms/<realm>`           |
+| `OIDC_CLIENT_ID`                       | Client ID of the client created above                                  |
+| `OIDC_CLIENT_SECRET`                   | Client secret of that client                                           |
+| `APP_AUTH_ROLES_CLAIMPATHS_0`          | Claim path with the provider roles, default `realm_access.roles`       |
+| `APP_AUTH_ROLES_MAPPING_ADMIN_0`       | Provider role that grants `ADMIN` (`_1`, `_2`, ... add further roles)  |
+| `APP_AUTH_ROLES_MAPPING_KLEIDERWART_0` | Provider role that grants `KLEIDERWART`                                |
+| `APP_AUTH_ROLES_MAPPING_USER_0`        | Provider role that grants `USER`                                       |
+| `SESSION_TIMEOUT`                      | Idle timeout of an OFSM session, default `12h`                         |
+| `SESSION_MAX_AGE`                      | Time after which even an active session is renewed, default `24h`      |
+| `SESSION_CLEANUP_CRON`                 | Cron expression for removing expired sessions, default nightly at 3:00 |
 
 Example for a station that uses realm roles named `Admin`, `Kleiderkammer` and `Mitglied`:
 
@@ -147,7 +148,7 @@ APP_AUTH_ROLES_MAPPING_USER_0=Mitglied
 
 Role names are matched exactly and case-sensitively. More mapping examples (client roles, groups,
 several roles per OFSM role) are in [`docs/role-mapping.md`](docs/role-mapping.md). The files in
-[`infrastructure/ofsm-prod`](infrastructure/ofsm-prod) show a complete compose deployment.
+[`infrastructure/ofsm-dev`](infrastructure/ofsm-dev) show a complete compose deployment.
 
 > **The app does not start while the provider is unreachable.** At startup the server fetches the
 > provider's metadata from `OIDC_ISSUER_URI`. If Keycloak is down or the URL is wrong, the server
@@ -166,13 +167,16 @@ touchscreen settings that make it behave like a kiosk.
 
 #### Staying signed in on a tablet
 
-An OFSM session ends after `SESSION_TIMEOUT` (12 hours) without activity. Sessions are stored in the
+An OFSM session ends after `SESSION_TIMEOUT` (12 hours) without activity, and `SESSION_MAX_AGE` (24
+hours) after sign-in even while it is in use. The second limit makes sure that a disabled account or
+a removed role takes effect within a day. Sessions are stored in the
 database, so they survive server restarts and updates. When an OFSM session has expired, the app
 sends the browser to Keycloak. If the Keycloak session is still valid, Keycloak signs the user in
 again without asking for a password and the tablet carries on after a short redirect.
 
-To get a tablet that rarely asks for a password, make Keycloak's session **longer** than OFSM's idle
-timeout (*Realm settings > Sessions*):
+To get a tablet that rarely asks for a password, make Keycloak's session **longer** than both OFSM
+limits (*Realm settings > Sessions*). With Keycloak's defaults (30 minutes idle, 10 hours maximum) the
+tablet would ask for a password every day:
 
 - **SSO Session Idle** and **SSO Session Max**: for example 30 days.
 - Optionally enable **Remember me** on the login page (*Realm settings > Login*) and raise

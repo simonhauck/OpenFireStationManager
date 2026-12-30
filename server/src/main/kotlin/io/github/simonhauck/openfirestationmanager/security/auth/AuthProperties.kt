@@ -1,6 +1,7 @@
 package io.github.simonhauck.openfirestationmanager.security.auth
 
 import io.github.simonhauck.openfirestationmanager.usermanagement.UserRole
+import java.time.Duration
 import org.springframework.boot.context.properties.ConfigurationProperties
 
 /** How OFSM reads identity and roles from the OpenID Connect provider's claims. */
@@ -12,7 +13,24 @@ data class AuthProperties(
      */
     val usernameClaim: String = "preferred_username",
     val roles: RoleProperties = RoleProperties(),
+    val session: SessionProperties = SessionProperties(),
 )
+
+/** How long a signed-in session lasts. */
+data class SessionProperties(
+    /** The session ends after this time without a request. */
+    val idleTimeout: Duration = Duration.ofHours(12),
+    /**
+     * The session ends this long after sign-in, even while it is in use, so that disabled accounts
+     * and changed roles take effect. See [SessionMaxAgeFilter].
+     */
+    val maxAge: Duration = Duration.ofHours(24),
+) {
+    init {
+        require(idleTimeout.isPositive) { "app.auth.session.idle-timeout must be positive" }
+        require(maxAge.isPositive) { "app.auth.session.max-age must be positive" }
+    }
+}
 
 /**
  * Where provider roles are found and how they translate to OFSM roles. Invalid values fail

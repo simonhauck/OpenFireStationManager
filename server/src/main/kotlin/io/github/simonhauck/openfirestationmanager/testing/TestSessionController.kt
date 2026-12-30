@@ -1,6 +1,7 @@
 package io.github.simonhauck.openfirestationmanager.testing
 
 import io.github.simonhauck.openfirestationmanager.common.ApiTags
+import io.github.simonhauck.openfirestationmanager.security.auth.AuthProperties
 import io.github.simonhauck.openfirestationmanager.security.auth.OfsmUserFactory
 import io.github.simonhauck.openfirestationmanager.usermanagement.UserRole
 import io.swagger.v3.oas.annotations.Operation
@@ -56,6 +57,7 @@ data class TestSessionRequest(
 class TestSessionController(
     private val securityContextRepository: SecurityContextRepository,
     private val ofsmUserFactory: OfsmUserFactory,
+    private val authProperties: AuthProperties,
 ) {
 
     @PostMapping("/session")
@@ -102,6 +104,7 @@ class TestSessionController(
         securityContext.authentication = authentication
         SecurityContextHolder.setContext(securityContext)
         securityContextRepository.saveContext(securityContext, request, response)
+        request.session.maxInactiveInterval = authProperties.session.idleTimeout.toSeconds().toInt()
 
         return ResponseEntity.noContent().build()
     }

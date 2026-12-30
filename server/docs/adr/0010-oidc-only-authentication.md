@@ -29,7 +29,7 @@ reviewed by the maintainer on 2026-11-19.
   is deliberately unlinked (ADR-0007). Just-in-time provisioning would recreate the role-drift
   problem, and dropping the table removes the password hashes. The `UserRole` enum stays.
 - **No SCIM and no role sync.** Roles are read from token claims at sign-in and change at the next
-  sign-in.
+  sign-in, which the maximum session age (see below) forces regularly.
 
 ### Sessions
 
@@ -53,6 +53,11 @@ reviewed by the maintainer on 2026-11-19.
   no longer sign anyone out. The provider's SSO session settings decide how long a tablet stays
   signed in, and an expired OFSM session renews silently through it. No offline or refresh tokens
   are used.
+- **Sessions have a maximum age.** The idle timeout alone would let a tablet in daily use keep the
+  access of a disabled account or a removed role forever. `app.auth.session.max-age` (24 hours) ends
+  the session regardless of use, and the renewal goes through the provider: silent for a valid
+  account, refused for a disabled one. Back-channel logout would act faster but needs provider
+  support and an endpoint the provider can reach.
 - **A redirect reloads the app**, so a session that expires mid-workflow loses frontend state.
   This is mitigated with a sliding idle timeout, provider session limits longer than OFSM's, and a
   re-check of `/me` when a wizard is entered and when the tab becomes visible. Popup re-login and
@@ -84,11 +89,11 @@ reviewed by the maintainer on 2026-11-19.
 
 ### Machine clients
 
-OFSM becomes a **remote MCP server** (`/mcp`) whose agents sign in through the provider themselves,
+OFSM will become a **remote MCP server** (`/mcp`) whose agents sign in through the provider themselves,
 following the MCP authorization specification. Bearer tokens are accepted only on `/mcp`, with an
 audience check and the same role mapper. Scripts and service accounts are out of scope. This
 revisits ADR-0001 in the repository root, which treats MCP as a secondary consumer of the cookie
-API.
+API. The endpoint is delivered separately (#423).
 
 ### Testing
 

@@ -4,7 +4,9 @@ import io.github.simonhauck.openfirestationmanager.security.auth.AuthProperties
 import io.github.simonhauck.openfirestationmanager.security.auth.LoginRedirect
 import io.github.simonhauck.openfirestationmanager.security.auth.OfsmUserFactory
 import io.github.simonhauck.openfirestationmanager.security.auth.ProviderLogoutUrlResolver
+import io.github.simonhauck.openfirestationmanager.security.auth.SessionMaxAgeFilter
 import io.github.simonhauck.openfirestationmanager.usermanagement.UserRole
+import java.time.Duration
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -28,6 +30,7 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 import org.springframework.security.web.authentication.HttpStatusEntryPoint
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository
+import org.springframework.security.web.context.SecurityContextHolderFilter
 import org.springframework.security.web.context.SecurityContextRepository
 
 /**
@@ -57,6 +60,7 @@ class SecurityConfiguration {
         securityContextRepository: SecurityContextRepository,
         clientRegistrationRepository: ClientRegistrationRepository,
         ofsmUserFactory: OfsmUserFactory,
+        authProperties: AuthProperties,
     ): SecurityFilterChain {
         return http
             .csrf { it.disable() }
@@ -83,7 +87,7 @@ class SecurityConfiguration {
                 it.userInfoEndpoint { userInfo ->
                     userInfo.oidcUserService(ofsmOidcUserService(ofsmUserFactory))
                 }
-                it.successHandler(loginSuccessHandler())
+                it.successHandler(loginSuccessHandler(authProperties.session.idleTimeout))
                 it.failureHandler(SimpleUrlAuthenticationFailureHandler(LOGIN_FAILURE_URL))
             }
             // API calls without a session get a plain 401; the redirect to the provider is always
@@ -100,6 +104,10 @@ class SecurityConfiguration {
                 it.anyRequest().permitAll()
             }
             .securityContext { it.securityContextRepository(securityContextRepository) }
+            .addFilterAfter(
+                SessionMaxAgeFilter(authProperties.session.maxAge),
+                SecurityContextHolderFilter::class.java,
+            )
             .build()
     }
 
@@ -125,13 +133,17 @@ class SecurityConfiguration {
         }
     }
 
-    /** Sends the browser to the return path stored by the login entry point. */
-    private fun loginSuccessHandler(): AuthenticationSuccessHandler {
+    /**
+     * Raises the short timeout of a pending login to [idleTimeout] and sends the browser to the
+     * return path stored by the login entry point.
+     */
+    private fun loginSuccessHandler(idleTimeout: Duration): AuthenticationSuccessHandler {
         val redirectStrategy = DefaultRedirectStrategy()
         return AuthenticationSuccessHandler { request, response, _ ->
             val session = request.getSession(false)
             val storedTarget = session?.getAttribute(LoginRedirect.SESSION_ATTRIBUTE) as? String
             session?.removeAttribute(LoginRedirect.SESSION_ATTRIBUTE)
+            session?.maxInactiveInterval = idleTimeout.toSeconds().toInt()
             redirectStrategy.sendRedirect(request, response, LoginRedirect.sanitize(storedTarget))
         }
     }

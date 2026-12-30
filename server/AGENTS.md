@@ -29,7 +29,7 @@ JDBC for persistence, PostgreSQL as the database, and SpringDoc OpenAPI for API 
 - Keep all endpoints under the `/api/**` namespace.
 - Use `/api/admin/**` for admin-only endpoints.
 - Keep protected API routes outside `/api/public/**` unless there is an explicit exception.
-- Authentication is delegated to an OpenID Connect provider (`spring.security.oauth2.client.*`, registration `ofsm`); the server keeps the result in a server-side session (`OFSM_AUTH` cookie). Sessions are persisted in PostgreSQL with Spring Session JDBC (tables `SPRING_SESSION*` from migration V026, `spring.session.jdbc.initialize-schema: never`; cleanup cron via `SESSION_CLEANUP_CRON`), so restarts do not sign anyone out; anything stored in the session must be `Serializable`. Cookie settings and timeout still come from `server.servlet.session.*`. The frontend uses cookie credentials, not browser token storage.
+- Authentication is delegated to an OpenID Connect provider (`spring.security.oauth2.client.*`, registration `ofsm`); the server keeps the result in a server-side session (`OFSM_AUTH` cookie). Sessions are persisted in PostgreSQL with Spring Session JDBC (tables `SPRING_SESSION*` from migration V026, `spring.session.jdbc.initialize-schema: never`; nightly cleanup, cron via `SESSION_CLEANUP_CRON`), so restarts do not sign anyone out; anything stored in the session must be `Serializable`. Cookie settings come from `server.servlet.session.*`; its short timeout only covers a login in progress. Signed-in sessions use `app.auth.session.idle-timeout` and end after `app.auth.session.max-age` even while in use (`SessionMaxAgeFilter`), which renews roles through the provider. The frontend uses cookie credentials, not browser token storage.
 - Roles come from the provider claims listed in `app.auth.roles.claim-paths` (default `realm_access.roles`), mapped to OFSM roles through `app.auth.roles.mapping` (see `docs/role-mapping.md`); `ADMIN` implies every role. Everything under `/api/**` except `/api/public/**` and `/api/test/**` requires at least one OFSM role (users without one get `403`; `/me` still reports `roles: []`). Integration tests get sessions from the test-only `POST /api/test/session` endpoint; `OidcLoginIT` drives the real flow against `navikt/mock-oauth2-server`.
 
 All commands below are run from the repository root using the Gradle wrapper — there is no
@@ -325,8 +325,8 @@ OpenCode:
 export OFSM_AUTH_COOKIE=<value of the OFSM_AUTH cookie>
 ```
 
-The session expires after the idle timeout (`server.servlet.session.timeout`, 12 hours by default)
-and on server restart. Re-export and restart OpenCode when calls start returning `401`. The agent
+The session expires after the idle timeout (`app.auth.session.idle-timeout`, 12 hours by default)
+and at the latest 24 hours after sign-in. Re-export and restart OpenCode when calls start returning `401`. The agent
 inherits the full rights of whichever account you signed in with, and because `ADMIN` implicitly
 holds every role, an admin session grants reach over legal-document deletion.
 Pick the account accordingly.
@@ -358,7 +358,7 @@ Tag filtering is a tool-surface control, **not** authorisation — the server st
 - Repositories should expose only the concrete operations needed by the feature (for example `findByUsername`,
   `existsByUsername`, `save`, `count`) to keep behavior obvious.
 - Schema migrations use a **custom Kotlin migration runner** (not Flyway or Liquibase). Each migration is a `@Component` implementing the `DatabaseMigration` interface (`val id: String`, `fun execute(jdbcTemplate: JdbcTemplate)`). The runner fires automatically on startup, sorts migrations by `id`, and skips already-applied ones (tracked in the `schema_migrations` table).
-- Name migration classes `V<NNN><PascalCaseDescription>` (e.g. `V017CreatePrivacyPolicyTable`). Set the `id` to `V<NNN>__<snake_case_description>` with two underscores (e.g. `"V017__create_privacy_policy_table"`). **Check the highest number actually present in `migration/` before picking one** — this line has gone stale before, and V009 and V017 each ended up used by two different migrations as a result. The runner tolerates it (it sorts by `id`, which stays unique), but the ordering between same-numbered migrations is then alphabetical and not what you intended. The next available version number is **V027**.
+- Name migration classes `V<NNN><PascalCaseDescription>` (e.g. `V017CreatePrivacyPolicyTable`). Set the `id` to `V<NNN>__<snake_case_description>` with two underscores (e.g. `"V017__create_privacy_policy_table"`). **Check the highest number actually present in `migration/` before picking one** — this line has gone stale before, and V009 and V017 each ended up used by two different migrations as a result. The runner tolerates it (it sorts by `id`, which stays unique), but the ordering between same-numbered migrations is then alphabetical and not what you intended. The next available version number is **V028**.
 - The `compose.yml` spins up `postgres:latest` on a random host port; `application.yml` uses
   Docker Compose lifecycle `start_only` so the container persists across restarts.
 - Database credentials for local dev: `POSTGRES_USER=myuser`, `POSTGRES_PASSWORD=secret`,

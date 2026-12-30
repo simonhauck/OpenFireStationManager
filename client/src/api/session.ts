@@ -1,9 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query"
-import { useQueryClient } from "@tanstack/react-query"
+import { hashKey, useQueryClient } from "@tanstack/react-query"
 import { useEffect } from "react"
 
 import { fetchFreshSession } from "#/api/auth.queries"
 import { loginUrl } from "#/api/auth.utils"
+import { queryKeys } from "#/api/queryKeys"
 
 /**
  * Leaves the app for the login entry point, which returns to `redirect` after signing in. While
@@ -44,15 +45,15 @@ export async function requireFreshSession({
 }
 
 /**
- * Re-checks the session whenever the tab becomes visible again, e.g. when a station tablet wakes
- * up, and signs in again when it has expired in the meantime.
+ * Re-checks the session and signs in again when it has expired in the meantime:
+ * - whenever the tab becomes visible again, e.g. when a station tablet wakes up;
+ * - whenever loading data fails, for a terminal whose tab stays visible all the time.
  */
-export function useSessionRecheckOnVisible(): void {
+export function useSessionRecheck(): void {
   const queryClient = useQueryClient()
 
   useEffect(() => {
     async function recheck() {
-      if (document.visibilityState !== "visible") return
       try {
         const session = await fetchFreshSession(queryClient)
         if (!session.authenticated) {
@@ -64,9 +65,25 @@ export function useSessionRecheckOnVisible(): void {
       }
     }
 
-    const onVisibilityChange = () => void recheck()
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void recheck()
+    }
     document.addEventListener("visibilitychange", onVisibilityChange)
-    return () =>
+
+    const sessionQueryHash = hashKey(queryKeys.me())
+    const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
+      if (event.type !== "updated") return
+      if (event.query.queryHash === sessionQueryHash) return
+      // Check on the first failure instead of waiting for all retries.
+      const { action } = event
+      const isFirstFailure =
+        action.type === "failed" && action.failureCount === 1
+      if (isFirstFailure || action.type === "error") void recheck()
+    })
+
+    return () => {
       document.removeEventListener("visibilitychange", onVisibilityChange)
+      unsubscribe()
+    }
   }, [queryClient])
 }

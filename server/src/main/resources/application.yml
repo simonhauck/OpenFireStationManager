@@ -16,11 +16,13 @@ spring:
   session:
     # Sessions live in PostgreSQL (SPRING_SESSION*), so a restart or update keeps users signed in.
     # The tables come from migration V026, not from Spring Session's auto-init. Cookie settings
-    # and the idle timeout are still read from server.servlet.session.* below.
+    # and the initial timeout are still read from server.servlet.session.* below.
     jdbc:
       initialize-schema: never
-      # Spring cron (with seconds): remove expired sessions every 10 minutes by default.
-      cleanup-cron: ${SESSION_CLEANUP_CRON:0 */10 * * * *}
+      # Spring cron (with seconds): remove expired sessions every night. Expired sessions are never
+      # accepted, so this only frees space; running it often would keep a database that scales to
+      # zero awake.
+      cleanup-cron: ${SESSION_CLEANUP_CRON:0 0 3 * * *}
   security:
     oauth2:
       client:
@@ -41,8 +43,9 @@ server:
   forward-headers-strategy: framework
   servlet:
     session:
-      # Idle timeout: every request extends the session.
-      timeout: ${SESSION_TIMEOUT:12h}
+      # Applies until someone has signed in: anyone can start a login, so an abandoned one must
+      # not occupy the session table for long. Signing in raises it to app.auth.session.idle-timeout.
+      timeout: 30m
       cookie:
         name: OFSM_AUTH
         http-only: true
@@ -54,6 +57,13 @@ server:
 app:
   auth:
     username-claim: preferred_username
+    session:
+      # Idle timeout of a signed-in session: every request extends it.
+      idle-timeout: ${SESSION_TIMEOUT:12h}
+      # Time after sign-in at which the session ends even while it is in use. The browser then goes
+      # through the provider again, without a password prompt while the provider session is valid.
+      # This is how long a disabled account or a removed role can stay effective.
+      max-age: ${SESSION_MAX_AGE:24h}
     roles:
       # Claims that carry provider roles (dot-separated paths, unioned). Keycloak realm roles are
       # in realm_access.roles; client roles in resource_access.<client>.roles; groups in `groups`.
