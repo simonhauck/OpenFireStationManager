@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test"
 
-/** The login form of the local Keycloak (realm `ofsm`), outside the application. */
 export class KeycloakLoginPage {
   constructor(private readonly page: Page) {}
 

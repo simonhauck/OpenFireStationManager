@@ -52,14 +52,14 @@ All credentials below are for local development only and must never be used anyw
 The password equals the username. The role names deliberately differ from OFSM's own
 (`USER`, `KLEIDERWART`, `ADMIN`) so the role mapping is exercised.
 
-|   Username    |   Password    |     Realm role     |
+|   Username    |   Password    |    Client role     |
 |---------------|---------------|--------------------|
 | `admin`       | `admin`       | `ofsm-admin`       |
 | `kleiderwart` | `kleiderwart` | `ofsm-kleiderwart` |
 | `user`        | `user`        | `ofsm-user`        |
 | `norole`      | `norole`      | none               |
 
-The client carries a realm-roles mapper that writes the roles to `realm_access.roles` in the access
+The client carries a mapper that writes its roles to `resource_access.ofsm.roles` in the access
 token, the ID token and the UserInfo response.
 
 ### Fetch a token with curl
@@ -71,7 +71,7 @@ curl -s http://localhost:8180/realms/ofsm/protocol/openid-connect/token \
 ```
 
 The response contains `access_token` and `id_token`; decode the payload to see
-`realm_access.roles` (e.g. with `jq -R 'split(".")[1] | @base64d | fromjson'`). UserInfo:
+`resource_access.ofsm.roles` (e.g. with `jq -R 'split(".")[1] | @base64d | fromjson'`). UserInfo:
 
 ```bash
 curl -s -H "Authorization: Bearer $ACCESS_TOKEN" \
@@ -82,8 +82,8 @@ curl -s -H "Authorization: Bearer $ACCESS_TOKEN" \
 
 The devcontainer compose file starts the same Keycloak (same realm file, port 8180 forwarded). Keycloak
 shares the app container's network, so the server and the browser both use the issuer
-`http://localhost:8180/realms/ofsm`. The CI `e2e` job starts it with
-`docker compose ... up -d keycloak --wait` before Playwright.
+`http://localhost:8180/realms/ofsm`. The CI `e2e` job starts
+this compose file too.
 
 ## Import Development Data
 

@@ -94,10 +94,8 @@ private fun buildApiDescription(
     Because `ADMIN` implies `KLEIDERWART`, an admin account can call every endpoint in this API.
 
     Roles are not stored in OFSM and cannot be changed through this API. They come from the
-    OpenID Connect provider: on every sign-in the server reads the roles from the configured claims
-    of the user's tokens (for example Keycloak realm roles, client roles or groups) and translates
-    them through the role mapping in `app.auth.roles` (`claim-paths` and `mapping`). Provider roles
-    that are not mapped are ignored, and a role change at the provider takes effect at the user's
+    OpenID Connect provider: on every sign-in the server reads the user's roles on the OFSM client
+    and translates them through `app.auth.roles.mapping`. Client roles that are not mapped are ignored, and a role change at the provider takes effect at the user's
     next sign-in. A signed-in user without any mapped role holds no OFSM role and is refused with `403`
     on every endpoint outside `/api/public/**`.
 
@@ -308,7 +306,6 @@ class OpenApiConfiguration(
                 "401",
                 problemResponse("Not authenticated — no valid session cookie was supplied."),
             )
-            // Every non-public endpoint needs at least one OFSM role, so 403 is always possible.
             responses.putIfAbsent(
                 "403",
                 problemResponse("Authenticated, but the account lacks the required role."),

@@ -14,10 +14,7 @@ import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 
-/**
- * Rejects access tokens that were not issued for OFSM: the `aud` claim must contain at least one of
- * [acceptedAudiences] (`app.auth.mcp.accepted-audiences`).
- */
+/** Rejects access tokens issued for other applications. */
 class McpAudienceValidator(private val acceptedAudiences: Collection<String>) :
     OAuth2TokenValidator<Jwt> {
 
@@ -35,17 +32,11 @@ class McpAudienceValidator(private val acceptedAudiences: Collection<String>) :
     }
 }
 
-/**
- * Turns a validated access token into the authentication of an MCP request. Roles come from the
- * token's claims through the same [RoleMapper] rules as the browser login, so `ROLE_<NAME>`
- * authorities, `ADMIN` expansion and `CurrentUserProvider` behave identically. The name is the
- * configured username claim, falling back to `sub`.
- */
-class McpJwtAuthenticationConverter(private val authProperties: AuthProperties) :
+/** Reads username and roles from the access token by the same rules as the browser login. */
+class McpJwtAuthenticationConverter(private val authProperties: AuthProperties, clientId: String) :
     Converter<Jwt, AbstractAuthenticationToken> {
 
-    private val roleMapper =
-        RoleMapper(authProperties.roles.claimPaths, authProperties.roles.ofsmMapping)
+    private val roleMapper = RoleMapper(clientId, authProperties.roles.ofsmMapping)
 
     override fun convert(source: Jwt): AbstractAuthenticationToken {
         val authorities =

@@ -5,16 +5,13 @@ import { LOGOUT_ENDPOINT } from "#/api/auth.utils"
 import PageSection from "#/components/base/PageSection"
 
 interface NoAccessPageProps {
-  /** Display name of the signed-in user. */
   fullName: string
 }
 
-/** Shown instead of any page when the signed-in user holds no OFSM role. */
+/** Shown when the signed-in user holds no OFSM role. */
 export default function NoAccessPage({ fullName }: NoAccessPageProps) {
   const logoutForm = useRef<HTMLFormElement>(null)
 
-  // Same mechanism as AuthButton: a top-level form POST, so the browser can follow the redirect
-  // to the provider's logout page.
   function handleLogout() {
     logoutForm.current?.submit()
   }

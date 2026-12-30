@@ -15,15 +15,12 @@ export default function AuthButton() {
   const isAuthenticated = data?.authenticated === true && !isError
   const user = data?.user
 
-  // Logout is a top-level form POST, not a fetch call: the server answers with a redirect to the
-  // provider's logout page, which a fetch cannot follow across origins.
+  // A form POST, because fetch cannot follow the redirect to the provider's logout page.
   function handleLogout() {
     logoutForm.current?.submit()
   }
 
   if (!isAuthenticated) {
-    // Return to the current page after signing in, unless that is the public start page or the
-    // sign-in error page.
     const returnTo = ["/", "/login"].includes(location.pathname)
       ? "/dashboard"
       : location.href

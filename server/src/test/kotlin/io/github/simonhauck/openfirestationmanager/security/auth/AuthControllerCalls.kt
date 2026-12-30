@@ -20,7 +20,6 @@ class AuthControllerCalls(private val testRestTemplate: TestRestTemplate) {
         )
     }
 
-    /** Calls an arbitrary protected endpoint, to observe how missing authentication is handled. */
     fun protectedEndpoint(authCookie: String? = null): ResponseEntity<ProblemDetail> {
         return testRestTemplate.exchange<ProblemDetail>(
             "/api/clothing/types",

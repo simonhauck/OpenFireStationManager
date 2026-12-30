@@ -13,12 +13,7 @@ interface LoginSearch {
   error?: boolean
 }
 
-/**
- * Sign-in happens at the OpenID Connect provider. Without `?error` this route forwards straight
- * to the server's login entry point; with `?error` (a failed or cancelled sign-in) it explains
- * what happened and offers to try again, unless a session exists anyway (for example because the
- * sign-in succeeded in another tab).
- */
+/** Forwards to the provider's sign-in. With `?error` it shows that the last attempt failed. */
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): LoginSearch => ({
     redirect: typeof search.redirect === "string" ? search.redirect : undefined,

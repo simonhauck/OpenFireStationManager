@@ -187,8 +187,6 @@ export interface paths {
      * List every member
      * @description Returns the whole roster of people in the brigade (*Mitglied*), in the order they were added. The list is unpaginated.
      *
-     *     A member is a **person**, not a login. Sign-in is handled by the OpenID Connect provider, and the roster is not linked to those logins — someone can be on the roster without ever signing in.
-     *
      *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
      */
     get: operations["listMembers"]
@@ -196,8 +194,6 @@ export interface paths {
     /**
      * Add a person to the roster
      * @description Creates a new member. Names are not required to be unique, so check the existing roster first if you want to avoid a duplicate entry for the same person.
-     *
-     *     This creates a person, not a login. Signing in is handled by the OpenID Connect provider and is not affected.
      *
      *     **Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.
      */
@@ -1170,7 +1166,7 @@ export interface components {
        */
       lastModifiedBy: string
     }
-    /** @description A person in the brigade (*Mitglied*). Deliberately distinct from a login: a member is a person on the roster, sign-in is handled by the OpenID Connect provider, and the two are not linked. */
+    /** @description A person in the brigade (*Mitglied*). */
     Member: {
       /**
        * @description Full name of the person.

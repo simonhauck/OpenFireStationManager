@@ -1,10 +1,9 @@
+import type { paths } from "#/api/schema"
 import type { UserRole } from "#/users/model/user.ts"
 
-/** Server endpoint that starts the OpenID Connect sign-in (a top-level navigation). */
-export const LOGIN_ENTRY_POINT = "/api/public/auth/login"
+export const LOGIN_ENTRY_POINT = "/api/public/auth/login" satisfies keyof paths
 
-/** Server endpoint that ends the session; submit it as a top-level form `POST`. */
-export const LOGOUT_ENDPOINT = "/api/public/auth/logout"
+export const LOGOUT_ENDPOINT = "/api/public/auth/logout" satisfies keyof paths
 
 /**
  * Returns true if the user has at least one of the required roles.
@@ -18,10 +17,6 @@ export function hasRequiredRole(
   return requiredRoles.some((role) => userRoles.includes(role))
 }
 
-/**
- * Builds the URL of the login entry point that returns to `redirect` after signing in.
- * The server only accepts relative paths and falls back to the dashboard otherwise.
- */
 export function loginUrl(redirect?: string): string {
   if (!redirect) return LOGIN_ENTRY_POINT
   return `${LOGIN_ENTRY_POINT}?redirect=${encodeURIComponent(redirect)}`

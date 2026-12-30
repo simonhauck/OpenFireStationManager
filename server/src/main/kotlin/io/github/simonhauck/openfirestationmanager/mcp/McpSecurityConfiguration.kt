@@ -23,46 +23,36 @@ import org.springframework.security.web.AuthenticationEntryPoint
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 
-/** Paths and URLs of the MCP endpoint and its OAuth 2.0 protected-resource metadata. */
 object McpPaths {
     const val ENDPOINT = "/mcp"
 
-    /** RFC 9728 well-known prefix; the metadata of `/mcp` lives at this prefix plus `/mcp`. */
+    /** RFC 9728 */
     const val METADATA = "/.well-known/oauth-protected-resource"
 
     const val METADATA_CHAIN_ORDER = 2
     const val ENDPOINT_CHAIN_ORDER = 3
 
-    /** The resource identifier of the MCP endpoint, e.g. `https://ofsm.example.org/mcp`. */
     fun resourceUrl(request: HttpServletRequest): String = baseUrl(request) + ENDPOINT
 
-    /** Where the metadata of [resourceUrl] is published (RFC 9728 path insertion). */
     fun metadataUrl(request: HttpServletRequest): String = baseUrl(request) + METADATA + ENDPOINT
 
-    /** Public base URL; honours `X-Forwarded-*` through `server.forward-headers-strategy`. */
     private fun baseUrl(request: HttpServletRequest): String =
         ServletUriComponentsBuilder.fromContextPath(request).build().toUriString().trimEnd('/')
 }
 
 /**
- * Security for the MCP endpoint, separate from the cookie-based browser chain in
- * `SecurityConfiguration`.
- *
- * `/mcp` is a stateless OAuth2 resource server: it accepts only `Authorization: Bearer` access
- * tokens (JWT) from the configured OpenID Connect provider whose `aud` contains one of
- * `app.auth.mcp.accepted-audiences`, never reads or creates a session and never sets a cookie.
- * Unauthenticated requests get `401` with a `WWW-Authenticate` header pointing at the
- * protected-resource metadata, which is how MCP clients discover the provider and start the browser
- * login (MCP authorization spec).
+ * `/mcp` accepts only bearer access tokens and never a session. The `401` points MCP clients to the
+ * metadata from which they start the browser login.
  */
 @Configuration
 class McpSecurityConfiguration(
     private val authProperties: AuthProperties,
     @param:Value("\${spring.security.oauth2.client.provider.ofsm.issuer-uri}")
     private val issuerUri: String,
+    @param:Value("\${spring.security.oauth2.client.registration.ofsm.client-id}")
+    private val clientId: String,
 ) {
 
-    /** The metadata is public and must not create a session either. */
     @Bean
     @Order(McpPaths.METADATA_CHAIN_ORDER)
     fun mcpMetadataSecurityFilterChain(http: HttpSecurity): SecurityFilterChain =
@@ -89,21 +79,18 @@ class McpSecurityConfiguration(
                 it.authenticationEntryPoint(entryPoint)
                 it.jwt { jwt ->
                     jwt.decoder(mcpJwtDecoder())
-                    jwt.jwtAuthenticationConverter(McpJwtAuthenticationConverter(authProperties))
+                    jwt.jwtAuthenticationConverter(
+                        McpJwtAuthenticationConverter(authProperties, clientId),
+                    )
                 }
             }
             .exceptionHandling { it.authenticationEntryPoint(entryPoint) }
-            // Signing in is enough for the transport; every tool checks the OFSM roles of the
-            // matching REST endpoint itself.
+            // Each tool checks the OFSM roles itself.
             .authorizeHttpRequests { it.anyRequest().authenticated() }
             .build()
     }
 
-    /**
-     * Validates signature (keys from the provider's JWKS), expiry, issuer and audience. The
-     * provider metadata is fetched on first use, so this adds no startup dependency beyond the one
-     * the browser login already has.
-     */
+    /** Fetches the provider metadata on first use, not at startup. */
     private fun mcpJwtDecoder(): JwtDecoder = SupplierJwtDecoder {
         val decoder = JwtDecoders.fromIssuerLocation<NimbusJwtDecoder>(issuerUri)
         decoder.setJwtValidator(
@@ -116,11 +103,7 @@ class McpSecurityConfiguration(
     }
 }
 
-/**
- * Answers every unauthenticated or rejected MCP request with `401` and `WWW-Authenticate: Bearer
- * resource_metadata="…"` (RFC 9728), adding `error` and `error_description` when a token was
- * presented but rejected (RFC 6750).
- */
+/** Adds the metadata URL (RFC 9728) and the token error (RFC 6750) to every `401`. */
 class McpAuthenticationEntryPoint : AuthenticationEntryPoint {
 
     override fun commence(

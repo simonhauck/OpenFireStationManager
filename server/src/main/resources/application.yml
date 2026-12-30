@@ -14,21 +14,13 @@ spring:
       connection-timeout: 30000 # wait up to 30 s for a connection (handles cold starts)
       initialization-fail-timeout: -1 # don't fail on startup if DB is scaled to 0
   session:
-    # Sessions live in PostgreSQL (SPRING_SESSION*), so a restart or update keeps users signed in.
-    # The tables come from migration V026, not from Spring Session's auto-init. Cookie settings
-    # and the initial timeout are still read from server.servlet.session.* below.
     jdbc:
       initialize-schema: never
-      # Spring cron (with seconds): remove expired sessions every night. Expired sessions are never
-      # accepted, so this only frees space; running it often would keep a database that scales to
-      # zero awake.
-      cleanup-cron: ${SESSION_CLEANUP_CRON:0 0 3 * * *}
+      # Nightly, so that a database that scales to zero can sleep.
+      cleanup-cron: 0 0 3 * * *
   security:
     oauth2:
       client:
-        # Exactly one OpenID Connect provider. The defaults point at the local Keycloak from
-        # infrastructure/local/docker-compose.yml. With issuer-uri, the provider metadata is
-        # fetched at startup, so the server does not start while the provider is unreachable.
         registration:
           ofsm:
             provider: ofsm
@@ -43,45 +35,30 @@ server:
   forward-headers-strategy: framework
   servlet:
     session:
-      # Applies until someone has signed in: anyone can start a login, so an abandoned one must
-      # not occupy the session table for long. Signing in raises it to app.auth.session.idle-timeout.
+      # Only for a login in progress; see app.auth.session for signed-in users.
       timeout: 30m
       cookie:
         name: OFSM_AUTH
         http-only: true
         secure: true
-        # lax, not strict: the browser must send the cookie on the redirect back from the
-        # provider, or the stored authorization request is lost and every login fails.
+        # With strict, the cookie is missing on the redirect back from the provider.
         same-site: lax
 
 app:
   auth:
     username-claim: preferred_username
     session:
-      # Idle timeout of a signed-in session: every request extends it.
       idle-timeout: ${SESSION_TIMEOUT:12h}
-      # Time after sign-in at which the session ends even while it is in use. The browser then goes
-      # through the provider again, without a password prompt while the provider session is valid.
-      # This is how long a disabled account or a removed role can stay effective.
+      # Ends the session even while in use, so that disabled accounts and changed roles take effect.
       max-age: ${SESSION_MAX_AGE:24h}
     roles:
-      # Claims that carry provider roles (dot-separated paths, unioned). Keycloak realm roles are
-      # in realm_access.roles; client roles in resource_access.<client>.roles; groups in `groups`.
-      claim-paths:
-        - realm_access.roles
-      # OFSM role -> provider role names (exact, case-sensitive). Matches the realm roles of the
-      # local Keycloak realm. Without a mapping, each OFSM role maps to the provider role of the
-      # same name. See docs/role-mapping.md.
+      # OFSM role -> roles on the OIDC client, comma-separated. See docs/role-mapping.md.
       mapping:
-        ADMIN: [ofsm-admin]
-        KLEIDERWART: [ofsm-kleiderwart]
-        USER: [ofsm-user]
+        ADMIN: ${OIDC_ROLE_ADMIN:ofsm-admin}
+        KLEIDERWART: ${OIDC_ROLE_KLEIDERWART:ofsm-kleiderwart}
+        USER: ${OIDC_ROLE_USER:ofsm-user}
     mcp:
-      # The MCP endpoint (/mcp) accepts bearer access tokens from the provider configured above
-      # (spring.security.oauth2.client.provider.ofsm.issuer-uri) only when their `aud` claim
-      # contains one of these audiences. The local Keycloak adds `ofsm-mcp` through the client scope
-      # of the same name. Never list the client ID here: it is the audience of the browser login's ID
-      # tokens. Comma-separated in the environment variable.
+      # Comma-separated. Never the client ID: its ID tokens would then pass as access tokens.
       accepted-audiences: ${MCP_ACCEPTED_AUDIENCES:ofsm-mcp}
 
 springdoc:

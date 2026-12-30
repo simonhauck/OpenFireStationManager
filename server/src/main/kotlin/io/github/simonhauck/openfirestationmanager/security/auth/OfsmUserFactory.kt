@@ -1,6 +1,7 @@
 package io.github.simonhauck.openfirestationmanager.security.auth
 
 import io.github.simonhauck.openfirestationmanager.usermanagement.UserRole
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.oauth2.core.oidc.IdTokenClaimNames
 import org.springframework.security.oauth2.core.oidc.OidcIdToken
@@ -9,24 +10,18 @@ import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser
 import org.springframework.security.oauth2.core.oidc.user.OidcUser
 import org.springframework.stereotype.Component
 
-/**
- * Builds the principal of every OFSM session: a [DefaultOidcUser] whose authorities are the
- * effective OFSM roles as `ROLE_<NAME>` and whose name is the configured username claim.
- *
- * Both the OIDC login and the test-only session endpoint go through this factory, so `/me`,
- * `CurrentUserProvider` and the audit fields behave identically for both.
- */
+/** Builds the principal of a session, for the OIDC login and the test-only session endpoint. */
 @Component
-class OfsmUserFactory(private val authProperties: AuthProperties) {
+class OfsmUserFactory(
+    private val authProperties: AuthProperties,
+    @Value("\${spring.security.oauth2.client.registration.ofsm.client-id}") clientId: String,
+) {
 
-    private val roleMapper =
-        RoleMapper(authProperties.roles.claimPaths, authProperties.roles.ofsmMapping)
+    private val roleMapper = RoleMapper(clientId, authProperties.roles.ofsmMapping)
 
-    /** Re-creates a user loaded from the provider with the mapped OFSM roles. */
     fun fromProviderUser(providerUser: OidcUser): OidcUser =
         create(providerUser.idToken, providerUser.userInfo, roleMapper.map(providerUser.claims))
 
-    /** Creates a user holding [roles] (before `ADMIN` expansion). */
     fun create(
         idToken: OidcIdToken,
         userInfo: OidcUserInfo?,

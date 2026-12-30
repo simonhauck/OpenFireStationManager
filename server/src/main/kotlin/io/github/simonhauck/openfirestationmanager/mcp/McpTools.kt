@@ -10,10 +10,9 @@ import io.github.simonhauck.openfirestationmanager.usermanagement.UserRole
 import org.springframework.stereotype.Component
 import tools.jackson.databind.json.JsonMapper
 
-/** A JSON-RPC `-32602 Invalid params` failure, e.g. a missing tool argument or unknown tool. */
+/** JSON-RPC `-32602`. */
 class McpInvalidParamsException(message: String) : RuntimeException(message)
 
-/** The arguments of one `tools/call` request. */
 class McpToolArguments(private val arguments: Map<String, Any?>) {
 
     fun requireString(name: String): String {
@@ -31,10 +30,7 @@ class McpToolArguments(private val arguments: Map<String, Any?>) {
     }
 }
 
-/**
- * One read-only MCP tool. [requiredRoles] lists the OFSM roles of which the caller needs at least
- * one, mirroring the matching REST endpoint; [handler] calls the same service as that endpoint.
- */
+/** [requiredRoles] must match the REST endpoint that offers the same data. */
 class McpTool(
     val name: String,
     val title: String,
@@ -55,11 +51,8 @@ class McpTool(
 }
 
 /**
- * The tools of the MCP endpoint. The initial set is a deliberate, read-only selection of lookups
- * (`docs/adr/0002-first-party-mcp-endpoint.md`); write tools are added in follow-ups.
- *
- * Tool names reuse the `operationId` of the matching REST endpoint, so agents that used the
- * contract-generated tools find the same names.
+ * Hand-picked read-only tools (`docs/adr/0002`), named after the `operationId` of the REST
+ * endpoint.
  */
 @Component
 class McpToolRegistry(
@@ -180,8 +173,7 @@ class McpToolRegistry(
     private val toolsByName = tools.associateBy { it.name }
 
     /**
-     * Runs [name] for the current caller. Failures the caller can act on (missing role, not found,
-     * invalid value) become a tool result with `isError: true`, as the MCP spec asks.
+     * Failures the caller can act on become a result with `isError: true`, as the MCP spec asks.
      */
     fun call(name: String, arguments: McpToolArguments): Map<String, Any> {
         val tool = toolsByName[name] ?: throw McpInvalidParamsException("Unknown tool: $name")
@@ -215,7 +207,6 @@ class McpToolRegistry(
     private companion object {
         const val SEARCH_LIMIT = 50
 
-        /** Every read endpoint under `/api` requires at least one OFSM role. */
         val ANY_OFSM_ROLE: Set<UserRole> = UserRole.entries.toSet()
 
         val NO_ARGUMENTS: Map<String, Any> = objectSchema(properties = emptyMap())

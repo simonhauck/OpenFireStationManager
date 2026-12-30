@@ -18,10 +18,8 @@ const config = defineConfig({
     ],
   },
   server: {
-    // The OpenID Connect flow runs through the backend: /api/public/auth/login hands over to
-    // /oauth2/authorization/*, and the provider returns to /login/oauth2/code/*. The Host header is
-    // kept (no changeOrigin) so the backend builds its redirect URIs for this dev server, and the
-    // browser stays on port 3000 throughout the sign-in and logout redirects.
+    // Development only; in production the server serves the client itself. The Host header is kept so
+    // that the server builds its OpenID Connect redirect URIs for port 3000.
     proxy: {
       "/api": {
         target: "http://localhost:8080",

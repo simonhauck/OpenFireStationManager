@@ -4,10 +4,6 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.queryForObject
 import org.springframework.stereotype.Component
 
-/**
- * Usernames come from the OpenID Connect provider, which allows longer names than the 100
- * characters of the former local accounts. Without this, signing in or saving fails for such users.
- */
 @Component
 class V027WidenUsernameColumns : DatabaseMigration {
     override val id = "V027__widen_username_columns"

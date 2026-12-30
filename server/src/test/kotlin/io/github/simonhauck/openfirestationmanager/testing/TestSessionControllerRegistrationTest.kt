@@ -17,7 +17,7 @@ class TestSessionControllerRegistrationTest {
                 { mock(SecurityContextRepository::class.java) },
             )
             .withBean(AuthProperties::class.java, { AuthProperties() })
-            .withBean(OfsmUserFactory::class.java, { OfsmUserFactory(AuthProperties()) })
+            .withBean(OfsmUserFactory::class.java, { OfsmUserFactory(AuthProperties(), "ofsm") })
             .withUserConfiguration(TestSessionController::class.java)
 
     @Test

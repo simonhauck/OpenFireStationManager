@@ -17,11 +17,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.web.util.UriComponentsBuilder
 import tools.jackson.databind.json.JsonMapper
 
-/**
- * Calls `/mcp` with access tokens issued by the mock OpenID Connect provider. The tokens come from
- * a real authorization code flow against the provider (its login form accepts extra claims, which
- * end up in the access token), so signature, issuer and audience are validated for real.
- */
+/** Uses access tokens from a real authorization code flow against the mock provider. */
 class McpEndpointIT : IntegrationTest() {
 
     @Value("\${local.server.port}") private var port: Int = 0
@@ -142,17 +138,13 @@ class McpEndpointIT : IntegrationTest() {
         return message["result"] as Map<*, *>
     }
 
-    /**
-     * Runs the authorization code flow against the mock provider as an MCP client would, with the
-     * given `aud` and realm roles as extra claims, and returns the access token.
-     */
     private fun accessToken(audience: String, roles: List<String>): String {
         val claims =
             jsonMapper.writeValueAsString(
                 mapOf(
                     "aud" to listOf(audience),
                     "preferred_username" to "mcp.agent",
-                    "realm_access" to mapOf("roles" to roles),
+                    "resource_access" to mapOf("ofsm" to mapOf("roles" to roles)),
                 ),
             )
         val authorizeUrl =

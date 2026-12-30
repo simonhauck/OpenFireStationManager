@@ -67,8 +67,7 @@ interface RouterLinkProps {
 
 function RouterLink({ to, href, ...rest }: RouterLinkProps) {
   const destination = to ?? href ?? "/"
-  // Server endpoints (e.g. the login entry point) are not routes of this app; they need a real
-  // navigation.
+  // Server endpoints are not routes of this app.
   if (destination.startsWith("/api/")) {
     return <a href={destination} {...rest} />
   }

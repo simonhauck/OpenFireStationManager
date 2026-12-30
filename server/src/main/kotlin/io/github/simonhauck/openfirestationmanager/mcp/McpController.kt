@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import tools.jackson.databind.json.JsonMapper
 
-/** One incoming JSON-RPC 2.0 message: a request, a notification (no `id`) or a response. */
+/** A JSON-RPC 2.0 request, notification (no `id`) or response. */
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class JsonRpcMessage(
     val jsonrpc: String? = null,
@@ -25,14 +25,7 @@ data class JsonRpcMessage(
 )
 
 /**
- * The MCP endpoint (Streamable HTTP transport, stateless): every JSON-RPC message is one `POST
- * /mcp`, answered with a single JSON response. There is no SSE stream and no `Mcp-Session-Id`;
- * every request carries its own bearer token (see [McpSecurityConfiguration]).
- *
- * Supported methods: `initialize`, `ping`, `tools/list`, `tools/call`. Notifications (such as
- * `notifications/initialized`) and client responses are acknowledged with `202 Accepted`.
- *
- * Not part of the REST API, so it is hidden from the OpenAPI contract.
+ * MCP Streamable HTTP transport, stateless: one JSON response per `POST`, no SSE, no MCP session.
  */
 @Hidden
 @RestController
@@ -77,7 +70,6 @@ class McpController(private val toolRegistry: McpToolRegistry, private val jsonM
         }
     }
 
-    /** The transport offers no server-initiated SSE stream and no sessions to delete. */
     @GetMapping fun openStream(): ResponseEntity<String> = methodNotAllowed()
 
     @DeleteMapping fun deleteSession(): ResponseEntity<String> = methodNotAllowed()

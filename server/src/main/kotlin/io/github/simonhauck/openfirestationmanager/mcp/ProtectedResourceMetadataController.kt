@@ -7,14 +7,7 @@ import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
 
-/**
- * OAuth 2.0 Protected Resource Metadata (RFC 9728) of the MCP endpoint. It names the OpenID Connect
- * provider as the authorization server, so an MCP client can register itself there and sign the
- * user in. Published at the path-inserted location for `/mcp` and, for clients that only try the
- * root location, at the well-known prefix itself.
- *
- * Not part of the REST API, so it is hidden from the OpenAPI contract.
- */
+/** RFC 9728 metadata. Also served at the root location, which some clients try only. */
 @Hidden
 @RestController
 class ProtectedResourceMetadataController(

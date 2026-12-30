@@ -10,17 +10,12 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser
 import org.springframework.web.filter.OncePerRequestFilter
 
 /**
- * Ends sessions whose sign-in is older than [maxAge], even when they are in constant use. The
- * request continues unauthenticated, so the client sends the browser through the provider again.
- * That is where a disabled account is refused and current roles are read; everyone else returns
- * without a password prompt while the provider session is valid.
+ * Ends sessions [maxAge] after sign-in, even while in use. The client then signs in again through
+ * the provider, which refuses disabled accounts and returns the current roles.
  */
 class SessionMaxAgeFilter(private val maxAge: Duration) : OncePerRequestFilter() {
 
-    /**
-     * Only API calls are checked, so static files do not load the session. Logout is exempt because
-     * it needs the ID token to end the provider session as well.
-     */
+    /** Skips static files. Logout still needs the ID token to end the provider session. */
     override fun shouldNotFilter(request: HttpServletRequest): Boolean =
         !request.requestURI.startsWith("/api/") || request.requestURI == LOGOUT_PATH
 

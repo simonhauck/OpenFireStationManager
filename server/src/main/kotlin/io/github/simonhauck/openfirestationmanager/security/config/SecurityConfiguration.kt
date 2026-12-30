@@ -33,12 +33,6 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.context.SecurityContextHolderFilter
 import org.springframework.security.web.context.SecurityContextRepository
 
-/**
- * Authentication is delegated to a single OpenID Connect provider (registration `ofsm`, see
- * `spring.security.oauth2.client.*`). The server is a confidential client: it runs the
- * authorization code flow with PKCE and keeps the result in the server-side session, so the browser
- * only ever holds the `OFSM_AUTH` session cookie.
- */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -68,16 +62,13 @@ class SecurityConfiguration {
                 it.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                 it.sessionFixation().changeSessionId()
             }
-            // The SPA never relies on a saved request; the return path travels through the login
-            // entry point instead. Without this, every 401 would create a session.
+            // Otherwise every 401 would create a session.
             .requestCache { it.disable() }
-            // Logout is the documented `POST /api/public/auth/logout` endpoint only.
+            // Replaced by POST /api/public/auth/logout.
             .logout { it.disable() }
             .oauth2Login {
-                // A custom login page disables Spring's generated one; `/login` is the client
-                // route that shows sign-in errors.
+                // Client route that shows sign-in errors.
                 it.loginPage("/login")
-                // Keep the provider's tokens in the session only, so they disappear with it.
                 it.authorizedClientRepository(HttpSessionOAuth2AuthorizedClientRepository())
                 it.authorizationEndpoint { endpoint ->
                     endpoint.authorizationRequestResolver(
@@ -90,15 +81,12 @@ class SecurityConfiguration {
                 it.successHandler(loginSuccessHandler(authProperties.session.idleTimeout))
                 it.failureHandler(SimpleUrlAuthenticationFailureHandler(LOGIN_FAILURE_URL))
             }
-            // API calls without a session get a plain 401; the redirect to the provider is always
-            // a deliberate top-level navigation to the login entry point.
             .exceptionHandling {
                 it.authenticationEntryPoint(HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
             }
             .authorizeHttpRequests {
                 it.requestMatchers("/privacy-policy").permitAll()
                 it.requestMatchers("/api/public/**").permitAll()
-                // Signing in is not enough: a user without any OFSM role is refused with 403.
                 it.requestMatchers("/api/**")
                     .hasAnyRole(*UserRole.entries.map { role -> role.name }.toTypedArray())
                 it.anyRequest().permitAll()
@@ -123,7 +111,6 @@ class SecurityConfiguration {
         return resolver
     }
 
-    /** Loads the user from the provider and replaces its authorities with the mapped roles. */
     private fun ofsmOidcUserService(
         ofsmUserFactory: OfsmUserFactory,
     ): OAuth2UserService<OidcUserRequest, OidcUser> {
@@ -133,10 +120,6 @@ class SecurityConfiguration {
         }
     }
 
-    /**
-     * Raises the short timeout of a pending login to [idleTimeout] and sends the browser to the
-     * return path stored by the login entry point.
-     */
     private fun loginSuccessHandler(idleTimeout: Duration): AuthenticationSuccessHandler {
         val redirectStrategy = DefaultRedirectStrategy()
         return AuthenticationSuccessHandler { request, response, _ ->

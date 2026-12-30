@@ -24,28 +24,23 @@
    your users.
 2. **Create the users** of your station in Keycloak. If you want the audit trail to stay
    continuous, use the same usernames as in the old OFSM (see below).
-3. **Create roles and assign them** to the users, for example the realm roles `ofsm-admin`,
-   `ofsm-kleiderwart` and `ofsm-user`. Make sure at least one person is an administrator.
-4. **Create a confidential client** (*Client authentication* on, *Standard flow* on) and note its ID
+3. **Create a confidential client** (*Client authentication* on, *Standard flow* on) and note its ID
    and secret. Set the valid redirect URI to `https://<your-host>/login/oauth2/code/ofsm` (or
    `https://<your-host>/*`) and the valid post logout redirect URI to `https://<your-host>/*`.
+4. **Create roles on that client and assign them** to the users, for example `ofsm-admin`,
+   `ofsm-kleiderwart` and `ofsm-user`. Make sure at least one person is an administrator.
 5. **Add a roles mapper** to the client with **Add to ID token** and/or **Add to userinfo**
    enabled, otherwise users sign in without roles. See [`role-mapping.md`](role-mapping.md).
 6. **Set the environment variables** of the OFSM container and remove the old remember-me key variable:
 
-   |                Variable                |                          Required                           |
-   |----------------------------------------|-------------------------------------------------------------|
-   | `OIDC_ISSUER_URI`                      | yes, e.g. `https://login.example.org/realms/feuerwehr`      |
-   | `OIDC_CLIENT_ID`                       | yes                                                         |
-   | `OIDC_CLIENT_SECRET`                   | yes                                                         |
-   | `APP_AUTH_ROLES_CLAIMPATHS_0`          | only if the roles are not in `realm_access.roles`           |
-   | `APP_AUTH_ROLES_MAPPING_ADMIN_0`       | provider role for `ADMIN`, default `ofsm-admin`             |
-   | `APP_AUTH_ROLES_MAPPING_KLEIDERWART_0` | provider role for `KLEIDERWART`, default `ofsm-kleiderwart` |
-   | `APP_AUTH_ROLES_MAPPING_USER_0`        | provider role for `USER`, default `ofsm-user`               |
-
-   Compose deployments based on `infrastructure/ofsm-dev` use the
-   variables `OIDC_ISSUER_URI`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_ROLES_CLAIM_PATH`,
-   `OIDC_ROLE_ADMIN`, `OIDC_ROLE_KLEIDERWART` and `OIDC_ROLE_USER` in their `.env` file.
+   |        Variable         |                          Required                          |
+   |-------------------------|------------------------------------------------------------|
+   | `OIDC_ISSUER_URI`       | yes, e.g. `https://login.example.org/realms/feuerwehr`     |
+   | `OIDC_CLIENT_ID`        | yes                                                        |
+   | `OIDC_CLIENT_SECRET`    | yes                                                        |
+   | `OIDC_ROLE_ADMIN`       | client roles for `ADMIN`, default `ofsm-admin`             |
+   | `OIDC_ROLE_KLEIDERWART` | client roles for `KLEIDERWART`, default `ofsm-kleiderwart` |
+   | `OIDC_ROLE_USER`        | client roles for `USER`, default `ofsm-user`               |
 
 7. **Optionally tune long-lived sign-in** for tablets in Keycloak (SSO Session Idle/Max, Remember
    me). See the README section "Staying signed in on a tablet".

@@ -23,10 +23,7 @@ data class CreateOrUpdateMemberRequest(
 )
 
 @Schema(
-    description =
-        "A person in the brigade (*Mitglied*). Deliberately distinct from a login: a member is " +
-            "a person on the roster, sign-in is handled by the OpenID Connect provider, and the " +
-            "two are not linked.",
+    description = "A person in the brigade (*Mitglied*).",
 )
 @Table("members")
 data class Member(
