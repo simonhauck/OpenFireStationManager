@@ -1,7 +1,6 @@
 package io.github.simonhauck.openfirestationmanager.legal.privacypolicy
 
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.exchange
+import io.github.simonhauck.openfirestationmanager.testutil.exchange
 import org.springframework.core.io.ByteArrayResource
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
@@ -10,10 +9,11 @@ import org.springframework.http.MediaType
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
+import org.springframework.test.web.servlet.client.RestTestClient
 import org.springframework.util.LinkedMultiValueMap
 
 @Component
-class PrivacyPolicyAdminControllerCalls(private val testRestTemplate: TestRestTemplate) {
+class PrivacyPolicyAdminControllerCalls(private val restTestClient: RestTestClient) {
 
     fun upload(
         fileName: String,
@@ -35,7 +35,7 @@ class PrivacyPolicyAdminControllerCalls(private val testRestTemplate: TestRestTe
         val headers = headersWithCookie(authCookie)
         headers.contentType = MediaType.MULTIPART_FORM_DATA
 
-        return testRestTemplate.exchange<PrivacyPolicyMetadata>(
+        return restTestClient.exchange<PrivacyPolicyMetadata>(
             "/api/admin/privacy-policy",
             HttpMethod.POST,
             HttpEntity(body, headers),
@@ -43,7 +43,7 @@ class PrivacyPolicyAdminControllerCalls(private val testRestTemplate: TestRestTe
     }
 
     fun getMetadata(authCookie: String? = null): ResponseEntity<PrivacyPolicyMetadata> {
-        return testRestTemplate.exchange<PrivacyPolicyMetadata>(
+        return restTestClient.exchange<PrivacyPolicyMetadata>(
             "/api/admin/privacy-policy",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -51,7 +51,7 @@ class PrivacyPolicyAdminControllerCalls(private val testRestTemplate: TestRestTe
     }
 
     fun getMetadataExpectingError(authCookie: String? = null): ResponseEntity<ProblemDetail> {
-        return testRestTemplate.exchange<ProblemDetail>(
+        return restTestClient.exchange<ProblemDetail>(
             "/api/admin/privacy-policy",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -59,7 +59,7 @@ class PrivacyPolicyAdminControllerCalls(private val testRestTemplate: TestRestTe
     }
 
     fun delete(authCookie: String? = null): ResponseEntity<Void> {
-        return testRestTemplate.exchange<Void>(
+        return restTestClient.exchange<Void>(
             "/api/admin/privacy-policy",
             HttpMethod.DELETE,
             HttpEntity<Unit>(headersWithCookie(authCookie)),

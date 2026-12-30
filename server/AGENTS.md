@@ -141,7 +141,7 @@ Spotless is configured to format Kotlin code with `ktfmt`. Follow standard Intel
 
 - **`-Xjsr305=strict` is active** — Spring `@Nullable`/`@NonNull` annotations are enforced as
   Kotlin null-safety constraints. Respect them; never suppress with `@Suppress`.
-- **`-Xannotation-default-target=param-property`** — Spring validation annotations (e.g.
+- **Annotation default targets** (Kotlin 2.5 language default) — Spring validation annotations (e.g.
   `@NotBlank`) on constructor parameters apply to both the field and the constructor parameter,
   so you don't need explicit `@field:` use-site targets.
 - Use Kotlin **data classes** for DTOs and value objects.

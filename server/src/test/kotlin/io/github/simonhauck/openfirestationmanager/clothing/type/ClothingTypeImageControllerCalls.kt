@@ -1,7 +1,6 @@
 package io.github.simonhauck.openfirestationmanager.clothing.type
 
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.exchange
+import io.github.simonhauck.openfirestationmanager.testutil.exchange
 import org.springframework.core.io.ByteArrayResource
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
@@ -10,10 +9,11 @@ import org.springframework.http.MediaType
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
+import org.springframework.test.web.servlet.client.RestTestClient
 import org.springframework.util.LinkedMultiValueMap
 
 @Component
-class ClothingTypeImageControllerCalls(private val testRestTemplate: TestRestTemplate) {
+class ClothingTypeImageControllerCalls(private val restTestClient: RestTestClient) {
 
     fun uploadImage(
         typeId: Long,
@@ -34,7 +34,7 @@ class ClothingTypeImageControllerCalls(private val testRestTemplate: TestRestTem
         val headers = headersWithCookie(authCookie)
         headers.contentType = MediaType.MULTIPART_FORM_DATA
 
-        return testRestTemplate.exchange<ClothingTypeImageMetadata>(
+        return restTestClient.exchange<ClothingTypeImageMetadata>(
             "/api/clothing/types/$typeId/images",
             HttpMethod.POST,
             HttpEntity(body, headers),
@@ -46,7 +46,7 @@ class ClothingTypeImageControllerCalls(private val testRestTemplate: TestRestTem
         imageId: Long,
         authCookie: String? = null,
     ): ResponseEntity<ByteArray> {
-        return testRestTemplate.exchange<ByteArray>(
+        return restTestClient.exchange<ByteArray>(
             "/api/clothing/types/$typeId/images/$imageId",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -57,7 +57,7 @@ class ClothingTypeImageControllerCalls(private val testRestTemplate: TestRestTem
         typeId: Long,
         authCookie: String? = null,
     ): ResponseEntity<Array<ClothingTypeImageMetadata>> {
-        return testRestTemplate.exchange<Array<ClothingTypeImageMetadata>>(
+        return restTestClient.exchange<Array<ClothingTypeImageMetadata>>(
             "/api/clothing/types/$typeId/images",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -69,7 +69,7 @@ class ClothingTypeImageControllerCalls(private val testRestTemplate: TestRestTem
         imageId: Long,
         authCookie: String? = null,
     ): ResponseEntity<ProblemDetail> {
-        return testRestTemplate.exchange<ProblemDetail>(
+        return restTestClient.exchange<ProblemDetail>(
             "/api/clothing/types/$typeId/images/$imageId",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -81,7 +81,7 @@ class ClothingTypeImageControllerCalls(private val testRestTemplate: TestRestTem
         imageId: Long,
         authCookie: String? = null,
     ): ResponseEntity<Void> {
-        return testRestTemplate.exchange<Void>(
+        return restTestClient.exchange<Void>(
             "/api/clothing/types/$typeId/images/$imageId",
             HttpMethod.DELETE,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -91,7 +91,7 @@ class ClothingTypeImageControllerCalls(private val testRestTemplate: TestRestTem
     fun listBarcodeImages(
         authCookie: String? = null,
     ): ResponseEntity<Array<ClothingTypeBarcodeImages>> {
-        return testRestTemplate.exchange<Array<ClothingTypeBarcodeImages>>(
+        return restTestClient.exchange<Array<ClothingTypeBarcodeImages>>(
             "/api/clothing/types/barcode-images",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),

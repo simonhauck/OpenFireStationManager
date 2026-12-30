@@ -1,18 +1,18 @@
 package io.github.simonhauck.openfirestationmanager.clothing.overview
 
-import org.springframework.boot.resttestclient.TestRestTemplate
-import org.springframework.boot.resttestclient.exchange
+import io.github.simonhauck.openfirestationmanager.testutil.exchange
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
+import org.springframework.test.web.servlet.client.RestTestClient
 
 @Component
-class ClothingOverviewControllerCalls(private val testRestTemplate: TestRestTemplate) {
+class ClothingOverviewControllerCalls(private val restTestClient: RestTestClient) {
 
     fun getSummariesByType(authCookie: String? = null): ResponseEntity<Array<ClothingTypeSummary>> {
-        return testRestTemplate.exchange<Array<ClothingTypeSummary>>(
+        return restTestClient.exchange<Array<ClothingTypeSummary>>(
             "/api/clothing/overview/summary/type",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
@@ -22,7 +22,7 @@ class ClothingOverviewControllerCalls(private val testRestTemplate: TestRestTemp
     fun getDashboardLocationSummaries(
         authCookie: String? = null,
     ): ResponseEntity<Array<ClothingLocationSummary>> {
-        return testRestTemplate.exchange<Array<ClothingLocationSummary>>(
+        return restTestClient.exchange<Array<ClothingLocationSummary>>(
             "/api/clothing/overview/dashboard/location",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),
