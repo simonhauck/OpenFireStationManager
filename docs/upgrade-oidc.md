@@ -43,7 +43,7 @@
    | `APP_AUTH_ROLES_MAPPING_KLEIDERWART_0` | provider role for `KLEIDERWART`, default `ofsm-kleiderwart` |
    | `APP_AUTH_ROLES_MAPPING_USER_0`        | provider role for `USER`, default `ofsm-user`               |
 
-   Compose deployments based on `infrastructure/ofsm-prod` and `infrastructure/ofsm-dev` use the
+   Compose deployments based on `infrastructure/ofsm-dev` use the
    variables `OIDC_ISSUER_URI`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_ROLES_CLAIM_PATH`,
    `OIDC_ROLE_ADMIN`, `OIDC_ROLE_KLEIDERWART` and `OIDC_ROLE_USER` in their `.env` file.
 

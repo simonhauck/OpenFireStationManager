@@ -20,13 +20,3 @@ variable "oidc_dev" {
   })
   sensitive = true
 }
-
-variable "oidc_prod" {
-  description = "OpenID Connect client of the production deployment (issuer URI, client ID and secret)"
-  type = object({
-    issuer_uri    = string
-    client_id     = string
-    client_secret = string
-  })
-  sensitive = true
-}

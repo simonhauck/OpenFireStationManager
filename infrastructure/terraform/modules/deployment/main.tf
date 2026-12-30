@@ -26,38 +26,13 @@ resource "portainer_stack" "this" {
     value = var.db_url
   }
 
-  env {
-    name  = "OIDC_ISSUER_URI"
-    value = var.oidc_issuer_uri
-  }
+  # Only the values are secret. The names have to be readable for the for_each.
+  dynamic "env" {
+    for_each = nonsensitive(toset(keys(var.auth_env)))
 
-  env {
-    name  = "OIDC_CLIENT_ID"
-    value = var.oidc_client_id
-  }
-
-  env {
-    name  = "OIDC_CLIENT_SECRET"
-    value = var.oidc_client_secret
-  }
-
-  env {
-    name  = "OIDC_ROLES_CLAIM_PATH"
-    value = var.oidc_roles_claim_path
-  }
-
-  env {
-    name  = "OIDC_ROLE_ADMIN"
-    value = var.oidc_role_admin
-  }
-
-  env {
-    name  = "OIDC_ROLE_KLEIDERWART"
-    value = var.oidc_role_kleiderwart
-  }
-
-  env {
-    name  = "OIDC_ROLE_USER"
-    value = var.oidc_role_user
+    content {
+      name  = env.value
+      value = var.auth_env[env.value]
+    }
   }
 }

@@ -2,6 +2,12 @@ locals {
   portainer_endpoint_id = 1
 }
 
+# Signing key for the local login of releases before OpenID Connect. Remove it together with its last
+# use in ofsm_prod.
+resource "random_password" "remember_me_key" {
+  length = 64
+}
+
 module "ofsm_dev" {
   source = "./modules/deployment"
 
@@ -11,10 +17,12 @@ module "ofsm_dev" {
   git_branch        = "main"
   port              = 13433
 
-  db_url             = local.db_urls.develop.pooler
-  oidc_issuer_uri    = var.oidc_dev.issuer_uri
-  oidc_client_id     = var.oidc_dev.client_id
-  oidc_client_secret = var.oidc_dev.client_secret
+  db_url = local.db_urls.develop.pooler
+  auth_env = {
+    OIDC_ISSUER_URI    = var.oidc_dev.issuer_uri
+    OIDC_CLIENT_ID     = var.oidc_dev.client_id
+    OIDC_CLIENT_SECRET = var.oidc_dev.client_secret
+  }
 }
 
 module "ofsm_prod" {
@@ -26,8 +34,11 @@ module "ofsm_prod" {
   git_branch        = "main"
   port              = 13455
 
-  db_url             = local.db_urls.production.pooler
-  oidc_issuer_uri    = var.oidc_prod.issuer_uri
-  oidc_client_id     = var.oidc_prod.client_id
-  oidc_client_secret = var.oidc_prod.client_secret
+  db_url = local.db_urls.production.pooler
+
+  # Production still runs a release with local login. Switch to the OIDC_* variables (see ofsm_dev)
+  # in the same change that bumps the image in infrastructure/ofsm-prod/compose.yml.
+  auth_env = {
+    REMEMBER_ME_KEY = random_password.remember_me_key.result
+  }
 }
