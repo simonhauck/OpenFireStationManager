@@ -46,6 +46,15 @@ export const laufzettelTheme = defineTheme({
     "--size-element-lg": "52px",
   },
   components: {
-    button: { base: { fontWeight: "500" } },
+    button: {
+      base: { fontWeight: "500" },
+      "size:md": { paddingInline: "12px" },
+      "size:lg": { paddingInline: "20px" },
+    },
+    "checkbox-label": { base: { color: "var(--color-text-primary)" } },
+    // hairline track: the fill carries the information
+    "progress-bar-track": {
+      base: { backgroundColor: "var(--color-border)", height: "4px" },
+    },
   },
 })

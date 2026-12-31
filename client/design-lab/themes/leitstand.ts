@@ -71,6 +71,7 @@ export const leitstandTheme = defineTheme({
     ],
   },
   components: {
+    "checkbox-label": { base: { color: "var(--color-text-primary)" } },
     "table-header-cell": {
       base: {
         backgroundColor: "var(--color-background-muted)",

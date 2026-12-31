@@ -18,7 +18,6 @@ function ModeSync() {
   useEffect(() => {
     if (theme.mode !== mode) theme.toggleMode()
     // Only the switcher drives this direction.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   }, [mode])
   useEffect(() => {
     patchLabState({ mode: theme.mode })

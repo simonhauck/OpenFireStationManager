@@ -115,7 +115,7 @@ body,
     padding: 0 7px;
   }
   .lab select {
-    flex: 1;
+    flex: 1 0 130px;
     max-width: none;
   }
 }

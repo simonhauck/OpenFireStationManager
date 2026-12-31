@@ -66,12 +66,24 @@ export const schalterTheme = defineTheme({
       "oklch(0.48 0.045 258)",
     ],
     "--focus-outline-color": ["oklch(0.55 0.19 258)", STRIPE],
+    // Condensed type runs small, so the page title gets an extra step.
+    "--text-heading-1-size": "clamp(2rem, 1.6rem + 1.6vw, 2.75rem)",
+    "--text-heading-1-leading": "1.1",
+    "--color-neutral": [
+      "oklch(0.28 0.065 258 / 0.1)",
+      "oklch(0.8 0.06 258 / 0.16)",
+    ],
     "--size-element-sm": "40px",
     "--size-element-md": "48px",
     "--size-element-lg": "60px",
   },
   components: {
-    button: { base: { fontWeight: "600" } },
+    button: {
+      base: { fontWeight: "600" },
+      "size:md": { paddingInline: "14px" },
+      "size:lg": { paddingInline: "20px" },
+    },
+    "checkbox-label": { base: { color: "var(--color-text-primary)" } },
     "top-nav": {
       base: {
         backgroundColor: "var(--lab-navy)",
