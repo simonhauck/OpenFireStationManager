@@ -1,3 +1,4 @@
+import type { components } from "#/api/schema"
 import type { ResolvedClothingItem } from "#/clothing/model/clothingItems"
 import type { ClothingLocation } from "#/clothing/model/clothingLocations"
 import type { ClothingType } from "#/clothing/model/clothingType"
@@ -7,7 +8,6 @@ import type {
   SizeGroupSummary,
 } from "#/clothing/model/overview"
 import type { Member } from "#/members/model/member"
-import type { UserAccount } from "#/users/model/user"
 
 // mulberry32: deterministic, so every reload shows the same station
 let seed = 112
@@ -321,24 +321,12 @@ export const initialItems: ResolvedClothingItem[] = drafts.map((draft, i) => {
   }
 })
 
-export const users: UserAccount[] = (
-  [
-    ["jbrandt", "Jana", "Brandt", ["USER", "KLEIDERWART", "ADMIN"], true],
-    ["jmueller", "Jürgen", "Müller", ["USER", "KLEIDERWART"], true],
-    ["aschulze", "Anna-Katharina", "Schulze-Oberländer", ["USER"], true],
-    ["bkoehler", "Björn", "Köhler", ["USER"], true],
-    ["mhohenstein", "Maximilian", "von Hohenstein", ["USER", "ADMIN"], true],
-    ["sweiss", "Sören", "Weiß", ["USER"], false],
-  ] as const
-).map(([username, firstName, lastName, roles, enabled], i) => ({
-  id: i + 1,
-  username,
-  firstName,
-  lastName,
-  roles: [...roles],
-  enabled,
-  metaData: metaData(),
-}))
+export const currentUser: components["schemas"]["CurrentUser"] = {
+  username: "jbrandt",
+  firstName: "Jana",
+  lastName: "Brandt",
+  roles: ["KLEIDERWART", "ADMIN"],
+}
 
 // Mirrors the server's SizeGroupAggregator, including its prefix matching
 const sizeGroups: [name: string, alias?: string][] = [

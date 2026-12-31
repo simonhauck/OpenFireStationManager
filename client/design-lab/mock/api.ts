@@ -2,12 +2,12 @@ import type { ResolvedClothingItem } from "#/clothing/model/clothingItems"
 import type { ClothingTypeImageMetadata } from "#/clothing/model/clothingType"
 import {
   clothingTypes,
+  currentUser,
   initialItems,
   locations,
   members,
   summarizeByLocation,
   summarizeByType,
-  users,
 } from "./data"
 
 const LATENCY_MS = 80
@@ -130,7 +130,7 @@ async function handle(
   if (method === "GET") {
     switch (path) {
       case "/public/auth/me":
-        return json({ authenticated: true, user: users[0] })
+        return json({ authenticated: true, user: currentUser })
       case "/clothing/items":
         return json(all)
       case "/clothing/items/search": {
@@ -166,8 +166,6 @@ async function handle(
         return json(empty ? [] : summarizeByLocation(all))
       case "/clothing/overview/summary/type":
         return json(empty ? [] : summarizeByType(all))
-      case "/admin/users":
-        return json(users)
       case "/admin/impressum/exists":
       case "/public/impressum/exists":
       case "/admin/privacy-policy/exists":

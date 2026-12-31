@@ -9,9 +9,9 @@ import {
   SideNavItem,
   SideNavSection,
 } from "@astryxdesign/core/SideNav"
-import { patchLabState, useLabState } from "@lab/frame/labStore"
+import { labNavigate, patchLabState, useLabState } from "@lab/frame/labStore"
 import type { ScreenId } from "@lab/protocol"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import {
   ArrowLeftRight,
   Flame,
@@ -31,7 +31,7 @@ import {
   WashingMachine,
 } from "lucide-react"
 import { type ComponentType, type ReactNode, useState } from "react"
-import { logoutMutation, meQuery } from "#/api/auth.queries"
+import { meQuery } from "#/api/auth.queries"
 import { hasRequiredRole } from "#/api/auth.utils"
 import RenderIf from "#/components/base/RenderIf"
 import { impressumPublicQuery } from "#/legal/impressum/service/impressumQueries"
@@ -168,9 +168,7 @@ function LegalLinks() {
 }
 
 function UserMenu({ isCollapsed }: { isCollapsed: boolean }) {
-  const queryClient = useQueryClient()
   const { data } = useQuery(meQuery())
-  const { mutate: logout } = useMutation(logoutMutation(queryClient))
   const user = data?.user
   const isCompact = useLayout() !== "desktop" || isCollapsed
   const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ")
@@ -200,7 +198,7 @@ function UserMenu({ isCollapsed }: { isCollapsed: boolean }) {
               label: "Abmelden",
               icon: <LogOut className="size-4" />,
               variant: "destructive",
-              onClick: () => logout(),
+              onClick: () => labNavigate("/logout"),
             },
           ],
         },

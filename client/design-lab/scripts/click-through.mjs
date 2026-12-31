@@ -1,9 +1,12 @@
 // node design-lab/scripts/click-through.mjs [file]
 // Opens the built file over file:// once per window size and uses the switcher bar like a person would.
+
+import { fileURLToPath } from "node:url"
 import { chromium } from "playwright"
 
 const file =
-  process.argv[2] ?? "/opt/data/projects/ofsm-design-lab/design-lab.html"
+  process.argv[2] ??
+  fileURLToPath(new URL("../dist/design-lab.html", import.meta.url))
 const SIZES = { desktop: [1360, 900], phone: [390, 844], pane: [340, 600] }
 const browser = await chromium.launch()
 const problems = []

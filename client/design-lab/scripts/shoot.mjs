@@ -1,6 +1,7 @@
 // node design-lab/scripts/shoot.mjs --variants=a,b --screens=items --modes=light --widths=desktop,phone [--steps] [--out=dir]
 // Screenshots the built file over file://, several pages at a time. Exits 1 on console errors.
 import { mkdirSync } from "node:fs"
+import { fileURLToPath } from "node:url"
 import { chromium } from "playwright"
 import { walkFlow } from "./flows.mjs"
 
@@ -11,8 +12,11 @@ const args = Object.fromEntries(
   }),
 )
 const list = (value, fallback) => (value ?? fallback).split(",")
-const file = args.file ?? "/opt/data/projects/ofsm-design-lab/design-lab.html"
-const out = args.out ?? "/opt/data/projects/ofsm-design-lab/screenshots"
+const file =
+  args.file ??
+  fileURLToPath(new URL("../dist/design-lab.html", import.meta.url))
+const out =
+  args.out ?? fileURLToPath(new URL("../dist/screenshots", import.meta.url))
 const SIZES = { desktop: [1360, 860], tablet: [834, 1112], phone: [390, 844] }
 const HOST_BAR = { desktop: 38, tablet: 38, phone: 70 }
 const EMPTY = args.empty === "true"

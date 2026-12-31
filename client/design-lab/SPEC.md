@@ -75,7 +75,6 @@ From `client/`: `npm run -s astryx -- component <Name>` (read props before use),
 Build and shoot only your variant, without touching the shared output (replace X):
 
 ```sh
-export PLAYWRIGHT_BROWSERS_PATH=/opt/data/home/.cache/ms-playwright
 LAB_ONLY=X LAB_OUT_DIR=/tmp/lab-X/dist LAB_OUT_FILE=/tmp/lab-X/lab.html npx vite build --config design-lab/vite.config.ts
 node design-lab/scripts/shoot.mjs --file=/tmp/lab-X/lab.html --out=/tmp/lab-X/shots --variants=X --widths=desktop,phone --steps --parallel=2
 npx tsc --noEmit -p design-lab/tsconfig.json

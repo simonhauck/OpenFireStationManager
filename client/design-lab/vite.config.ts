@@ -8,10 +8,9 @@ import { defineConfig, type Plugin } from "vite"
 
 const labDir = fileURLToPath(new URL(".", import.meta.url))
 const clientDir = resolve(labDir, "..")
-const outDir = process.env.LAB_OUT_DIR ?? join(labDir, "dist")
+const outDir = process.env.LAB_OUT_DIR ?? join(labDir, "dist", "tmp")
 const outFile =
-  process.env.LAB_OUT_FILE ??
-  "/opt/data/projects/ofsm-design-lab/design-lab.html"
+  process.env.LAB_OUT_FILE ?? join(labDir, "dist", "design-lab.html")
 
 /**
  * Keeps production modules untouched while running them in the lab:
