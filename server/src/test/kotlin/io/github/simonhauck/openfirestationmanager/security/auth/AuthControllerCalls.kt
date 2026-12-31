@@ -1,7 +1,6 @@
 package io.github.simonhauck.openfirestationmanager.security.auth
 
 import io.github.simonhauck.openfirestationmanager.testutil.exchange
-import io.github.simonhauck.openfirestationmanager.testutil.postForEntity
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
@@ -12,24 +11,6 @@ import org.springframework.test.web.servlet.client.RestTestClient
 @Component
 class AuthControllerCalls(private val restTestClient: RestTestClient) {
 
-    fun login(
-        username: String = "chief",
-        password: String = "secret",
-        rememberMe: Boolean = false,
-    ): ResponseEntity<Void> {
-        val request =
-            LoginRequest(username = username, password = password, rememberMe = rememberMe)
-        return restTestClient.postForEntity<Void>("/api/public/auth/login", request)
-    }
-
-    fun logout(authCookie: String? = null): ResponseEntity<Void> {
-        return restTestClient.exchange<Void>(
-            "/api/public/auth/logout",
-            HttpMethod.POST,
-            HttpEntity<Unit>(headersWithCookie(authCookie)),
-        )
-    }
-
     fun me(authCookie: String? = null): ResponseEntity<AuthStateResponse> {
         return restTestClient.exchange<AuthStateResponse>(
             "/api/public/auth/me",
@@ -38,18 +19,12 @@ class AuthControllerCalls(private val restTestClient: RestTestClient) {
         )
     }
 
-    fun extractAuthCookie(response: ResponseEntity<*>): String? {
-        return extractCookie(response, "OFSM_AUTH")
-    }
-
-    fun extractRememberMeCookie(response: ResponseEntity<*>): String? {
-        return extractCookie(response, "OFSM_AUTH_REMEMBER_ME")
-    }
-
-    private fun extractCookie(response: ResponseEntity<*>, cookieName: String): String? {
-        return response.headers[HttpHeaders.SET_COOKIE]?.firstNotNullOfOrNull { setCookieHeader ->
-            setCookieHeader.split("; ").find { cookiePart -> cookiePart.startsWith("$cookieName=") }
-        }
+    fun protectedEndpoint(authCookie: String? = null): ResponseEntity<String> {
+        return restTestClient.exchange<String>(
+            "/api/clothing/types",
+            HttpMethod.GET,
+            HttpEntity<Unit>(headersWithCookie(authCookie)),
+        )
     }
 
     private fun headersWithCookie(authCookie: String?): HttpHeaders {

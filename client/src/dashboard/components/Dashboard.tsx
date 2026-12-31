@@ -5,7 +5,7 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { Settings, ShieldCheck, Shirt, UserRound, Users } from "lucide-react"
+import { Settings, ShieldCheck, Shirt, UserRound } from "lucide-react"
 import type React from "react"
 
 import { meQuery } from "#/api/auth.queries"
@@ -18,7 +18,7 @@ type DashboardItem = {
   description: string
   href: string
   icon: React.ElementType
-  allowedRoles: UserRole[]
+  allowedRoles?: UserRole[]
 }
 
 const DASHBOARD_ITEMS: DashboardItem[] = [
@@ -27,7 +27,6 @@ const DASHBOARD_ITEMS: DashboardItem[] = [
     description: "Klamotten im Pool einsehen, ausgeben und zurückgeben.",
     href: "/pool-clothing",
     icon: Shirt,
-    allowedRoles: ["USER"],
   },
   {
     title: "Klamotten Management",
@@ -44,13 +43,6 @@ const DASHBOARD_ITEMS: DashboardItem[] = [
     allowedRoles: ["KLEIDERWART"],
   },
   {
-    title: "Nutzer Management",
-    description: "Feuerwehr-Konten anlegen, bearbeiten und Rollen vergeben.",
-    href: "/user-management",
-    icon: Users,
-    allowedRoles: ["ADMIN"],
-  },
-  {
     title: "Admin Einstellungen",
     description: "Anwendungsweite Konfiguration und Datenschutzerklärung.",
     href: "/admin/settings",
@@ -65,8 +57,9 @@ export default function Dashboard() {
   const userRoles: UserRole[] = data?.user?.roles ?? []
   const userName = data?.user?.firstName ?? data?.user?.username ?? ""
 
-  const visibleItems = DASHBOARD_ITEMS.filter((item) =>
-    hasRequiredRole(userRoles, item.allowedRoles),
+  const visibleItems = DASHBOARD_ITEMS.filter(
+    (item) =>
+      !item.allowedRoles || hasRequiredRole(userRoles, item.allowedRoles),
   )
 
   const title = userName ? `Willkommen, ${userName}` : "Willkommen"

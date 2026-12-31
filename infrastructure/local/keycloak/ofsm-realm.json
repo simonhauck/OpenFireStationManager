@@ -1,0 +1,121 @@
+{
+	"realm": "ofsm",
+	"enabled": true,
+	"displayName": "OpenFireStationManager (dev)",
+	"sslRequired": "none",
+	"registrationAllowed": false,
+	"loginWithEmailAllowed": true,
+	"rememberMe": true,
+	"defaultRole": {
+		"name": "default-roles-ofsm",
+		"description": "${role_default-roles}",
+		"composite": true,
+		"clientRole": false
+	},
+	"roles": {
+		"client": {
+			"ofsm": [
+				{
+					"name": "ofsm-admin",
+					"description": "OFSM administrator (maps to ADMIN)"
+				},
+				{
+					"name": "ofsm-kleiderwart",
+					"description": "OFSM clothing warden (maps to KLEIDERWART)"
+				}
+			]
+		}
+	},
+	"users": [
+		{
+			"username": "admin",
+			"enabled": true,
+			"emailVerified": true,
+			"firstName": "Demo",
+			"lastName": "Admin",
+			"email": "admin@ofsm.local",
+			"credentials": [
+				{
+					"type": "password",
+					"value": "admin",
+					"temporary": false
+				}
+			],
+			"realmRoles": ["default-roles-ofsm"],
+			"clientRoles": { "ofsm": ["ofsm-admin"] }
+		},
+		{
+			"username": "kleiderwart",
+			"enabled": true,
+			"emailVerified": true,
+			"firstName": "Demo",
+			"lastName": "Kleiderwart",
+			"email": "kleiderwart@ofsm.local",
+			"credentials": [
+				{
+					"type": "password",
+					"value": "kleiderwart",
+					"temporary": false
+				}
+			],
+			"realmRoles": ["default-roles-ofsm"],
+			"clientRoles": { "ofsm": ["ofsm-kleiderwart"] }
+		},
+		{
+			"username": "user",
+			"enabled": true,
+			"emailVerified": true,
+			"firstName": "Demo",
+			"lastName": "User",
+			"email": "user@ofsm.local",
+			"credentials": [
+				{
+					"type": "password",
+					"value": "user",
+					"temporary": false
+				}
+			],
+			"realmRoles": ["default-roles-ofsm"]
+		}
+	],
+	"clients": [
+		{
+			"clientId": "ofsm",
+			"name": "OpenFireStationManager",
+			"enabled": true,
+			"protocol": "openid-connect",
+			"publicClient": false,
+			"clientAuthenticatorType": "client-secret",
+			"secret": "ofsm-dev-secret",
+			"standardFlowEnabled": true,
+			"directAccessGrantsEnabled": true,
+			"implicitFlowEnabled": false,
+			"serviceAccountsEnabled": false,
+			"rootUrl": "http://localhost:8080",
+			"baseUrl": "/",
+			"redirectUris": ["http://localhost:8080/*", "http://localhost:3000/*"],
+			"webOrigins": ["http://localhost:8080", "http://localhost:3000"],
+			"attributes": {
+				"post.logout.redirect.uris": "http://localhost:8080/*##http://localhost:3000/*"
+			},
+			"protocolMappers": [
+				{
+					"name": "ofsm-client-roles",
+					"protocol": "openid-connect",
+					"protocolMapper": "oidc-usermodel-client-role-mapper",
+					"consentRequired": false,
+					"config": {
+						"usermodel.clientRoleMapping.clientId": "ofsm",
+						"multivalued": "true",
+						"claim.name": "resource_access.ofsm.roles",
+						"jsonType.label": "String",
+						"id.token.claim": "true",
+						"access.token.claim": "true",
+						"userinfo.token.claim": "true",
+						"introspection.token.claim": "true"
+					}
+				}
+			]
+		}
+	]
+}

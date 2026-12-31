@@ -18,14 +18,21 @@ const config = defineConfig({
     ],
   },
   server: {
+    // Development only; in production the server serves the client itself. The Host header is kept so
+    // that the server builds its OpenID Connect redirect URIs for port 3000.
     proxy: {
       "/api": {
         target: "http://localhost:8080",
-        changeOrigin: true,
       },
       "/privacy-policy": {
         target: "http://localhost:8080",
         changeOrigin: true,
+      },
+      "/oauth2": {
+        target: "http://localhost:8080",
+      },
+      "/login/oauth2": {
+        target: "http://localhost:8080",
       },
     },
   },

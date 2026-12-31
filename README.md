@@ -43,7 +43,6 @@ quartermaster sees the current stock at a glance and runs a stock-take without a
 
 ### For administrators
 
-- **Manage accounts and roles** for everyone at the station.
 - **Publish the legal pages** German sites need — *Impressum* and *Datenschutzerklärung* — from the
   admin settings, with no redeploy.
 
@@ -57,13 +56,16 @@ quartermaster sees the current stock at a glance and runs a stock-take without a
 
 ## Who can do what
 
-Roles stack rather than compete — an administrator implicitly holds every role.
+Everyone who can sign in may use the basics. Roles add to that.
 
 |     Role      |                                         Can                                          |
 |---------------|--------------------------------------------------------------------------------------|
-| `USER`        | Look up gear, take it out, and hand it back                                          |
+| *(no role)*   | Look up gear, take it out, and hand it back                                          |
 | `KLEIDERWART` | Everything above, plus manage the catalogue, move stock in bulk, and run stock-takes |
-| `ADMIN`       | Everything above, plus manage accounts and the legal pages                           |
+| `ADMIN`       | Everything above, plus manage the legal pages                                        |
+
+Roles are assigned at your OpenID Connect provider (for example Keycloak) and mapped to these
+two in the server configuration, see [`docs/role-mapping.md`](docs/role-mapping.md).
 
 ---
 
@@ -72,42 +74,110 @@ Roles stack rather than compete — an administrator implicitly holds every role
 You need Docker. Everything else comes in the image, which is published for both `amd64` and
 `arm64` — so a Raspberry Pi works as well as a server.
 
+The example setup starts OpenFireStationManager, PostgreSQL and a Keycloak with a demo realm, so
+the login works right away. Run it from a clone of the repository (Keycloak imports the realm file
+from `infrastructure/local/keycloak/`):
+
 ```bash
-curl -O https://raw.githubusercontent.com/simonhauck/OpenFireStationManager/main/example/docker-compose.yml
+git clone https://github.com/simonhauck/OpenFireStationManager.git
+cd OpenFireStationManager/example
 docker compose up -d
 ```
 
-The app is then at **http://localhost:13841**.
+The app is then at **http://localhost:8080**. Sign in with one of the demo users (the password
+equals the username): `admin` (ADMIN), `kleiderwart` (KLEIDERWART), or `user` (no role). Keycloak's admin console is at http://localhost:8180/admin
+(`admin` / `admin`). Startup takes a little longer than before because the app waits for Keycloak
+to become healthy.
 
-> The example compose file uses throwaway database credentials. Change them before putting this
-> anywhere that matters.
+> The example compose file uses throwaway database credentials, a demo realm with well-known
+> passwords and a public client secret. Never expose it to the internet. For a real station, set up
+> your own provider as described under *Authentication*.
 
-### Create the first account
+---
 
-A fresh installation has no accounts, and there is no sign-up screen — the first administrator is
-created once via the API, after which everyone else is added from inside the app:
+## Authentication
+
+OpenFireStationManager has no accounts of its own. Everyone signs in through **one** OpenID Connect
+provider; this guide uses Keycloak. Users, passwords and roles are managed there. OFSM reads the
+roles from the tokens at sign-in and maps them to `KLEIDERWART` and `ADMIN`.
+
+### Setting up Keycloak
+
+1. **Realm and users.** Use an existing realm or create one, and create the users of your station.
+   **Everyone in the realm who can sign in can look up, take out and return gear.** If the realm also
+   holds other people, use a separate realm for the station or restrict who may use the client.
+2. **Client.** Create an OpenID Connect client with *Client authentication* **on** (confidential)
+   and the *Standard flow* enabled. Copy the client ID and the secret (tab *Credentials*).
+3. **Roles.** Create roles on that client (for example `ofsm-admin` and `ofsm-kleiderwart`) and
+   assign them to users or groups. Everyone else needs no role.
+4. **URLs.** Set the valid redirect URI to `https://<your-host>/login/oauth2/code/ofsm` (or
+   `https://<your-host>/*`) and the valid post logout redirect URI to `https://<your-host>/*`.
+   `<your-host>` is the public address under which users open OFSM.
+5. **Roles in the token.** Keycloak does not put client roles into the ID token by default. Add a *User
+   Client Role* mapper as described in [`docs/role-mapping.md`](docs/role-mapping.md).
+
+### Configuration
+
+The server is configured through environment variables:
+
+|        Variable         |                                Meaning                                 |
+|-------------------------|------------------------------------------------------------------------|
+| `OIDC_ISSUER_URI`       | Issuer URL, for Keycloak `https://<keycloak>/realms/<realm>`           |
+| `OIDC_CLIENT_ID`        | Client ID of the client created above                                  |
+| `OIDC_CLIENT_SECRET`    | Client secret of that client                                           |
+| `OIDC_ROLE_ADMIN`       | Client roles that grant `ADMIN`, comma-separated, default `ofsm-admin` |
+| `OIDC_ROLE_KLEIDERWART` | Client roles that grant `KLEIDERWART`, default `ofsm-kleiderwart`      |
+| `SESSION_TIMEOUT`       | Idle timeout of an OFSM session, default `12h`                         |
+| `SESSION_MAX_AGE`       | Time after which even an active session is renewed, default `24h`      |
+
+Example for a station that uses client roles named `Admin` and `Kleiderkammer`:
 
 ```bash
-curl -X POST http://localhost:13841/api/public/setup/initial-admin \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "username": "admin",
-    "password": "change-me",
-    "firstName": "Max",
-    "lastName": "Mustermann"
-  }'
+OIDC_ISSUER_URI=https://login.example.org/realms/feuerwehr
+OIDC_CLIENT_ID=ofsm
+OIDC_CLIENT_SECRET=...
+OIDC_ROLE_ADMIN=Admin
+OIDC_ROLE_KLEIDERWART=Kleiderkammer
 ```
 
-This works exactly once. Afterwards it refuses with `409 Conflict`, so it cannot be used to sneak in
-a second administrator later.
+Role names are matched exactly and case-sensitively. The files in
+[`infrastructure/ofsm-dev`](infrastructure/ofsm-dev) show a complete compose deployment.
 
-Now sign in at http://localhost:13841 and add the rest of the station under **Nutzer Management**.
+> **The app does not start while the provider is unreachable.** At startup the server fetches the
+> provider's metadata from `OIDC_ISSUER_URI`. If Keycloak is down or the URL is wrong, the server
+> logs a message and exits. When Keycloak runs next to OFSM, start it first and wait until it is
+> healthy (the example compose file does this with `depends_on` and a health check). A provider
+> outage later on only prevents new sign-ins; existing sessions keep working until they expire.
+
+Upgrading an installation that still uses local accounts? Read
+[`docs/upgrade-oidc.md`](docs/upgrade-oidc.md) first.
 
 ### On a tablet by the kit room door
 
 The everyday screens are built for exactly this. See
 [`infrastructure/raspberry-pi/README.md`](infrastructure/raspberry-pi/README.md) for the Raspberry Pi
 touchscreen settings that make it behave like a kiosk.
+
+#### Staying signed in on a tablet
+
+An OFSM session ends after `SESSION_TIMEOUT` (12 hours) without activity, and `SESSION_MAX_AGE` (24
+hours) after sign-in even while it is in use. The second limit makes sure that a disabled account or
+a removed role takes effect within a day. Sessions are stored in the
+database, so they survive server restarts and updates. When an OFSM session has expired, the app
+sends the browser to Keycloak. If the Keycloak session is still valid, Keycloak signs the user in
+again without asking for a password and the tablet carries on after a short redirect.
+
+To get a tablet that rarely asks for a password, make Keycloak's session **longer** than both OFSM
+limits (*Realm settings > Sessions*). With Keycloak's defaults (30 minutes idle, 10 hours maximum) the
+tablet would ask for a password every day:
+
+- **SSO Session Idle** and **SSO Session Max**: for example 30 days.
+- Optionally enable **Remember me** on the login page (*Realm settings > Login*) and raise
+  **SSO Session Idle Remember Me** and **SSO Session Max Remember Me**. Users who tick the box then
+  stay signed in at Keycloak for that longer time.
+
+When the Keycloak session itself expires, users simply sign in again. No offline tokens or refresh
+tokens are used or needed.
 
 ---
 

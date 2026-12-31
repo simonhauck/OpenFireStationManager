@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OpenFireStationManager API",
-    "description": "REST API for **OpenFireStationManager**, an open-source platform for managing a volunteer fire\nstation. The current scope is **protective clothing management** (German: *Kleiderverwaltung*):\ntracking individual garments, where they are stored, and who has taken them out.\n\n## Domain model\n\nThe clothing domain is built from four concepts:\n\n- **Clothing Type** (*Kleidungsart*) — a category of garment, e.g. \"Einsatzjacke\", \"Helm\".\n  Types have a name only; they carry no size or count of their own.\n- **Clothing Item** (*Kleidungsstück*, colloquially *Klamotte*) — one physical garment. It has a\n  type, a size, an optional barcode, and an optional current location. An item with no location\n  is considered unassigned.\n- **Clothing Location** (*Standort*) — anywhere an item can be. Each location has a `type`:\n  `POOL` (shared stock available to everyone), `WAESCHE` (at the laundry), `PERSONAL`\n  (assigned to one member, e.g. a named locker), or `OTHER`. Locations flagged\n  `onlyVisibleForKleiderwart` are hidden from ordinary users in lookup and search results.\n- **Clothing Movement** — an append-only log entry recording that an item moved from one\n  location to another, with a reason. Movements are never written directly; they are a\n  side effect of checkout, relocation, and inventory reconciliation.\n\nOperations that move several items at once return a `batchId`. All movements produced by a\nsingle request share that id, which is what makes a bulk action auditable and reversible.\n\n## Roles\n\nThree roles exist, and they are cumulative rather than exclusive:\n\n- `USER` — may read clothing data and perform checkouts and returns for themselves.\n- `KLEIDERWART` (*quartermaster*) — additionally may create, update, and delete clothing types,\n  items, and locations, and may run relocations and inventory reconciliation.\n- `ADMIN` — implicitly holds every other role, and additionally manages user accounts and the\n  legal documents (Impressum, privacy policy).\n\nBecause `ADMIN` implies `KLEIDERWART`, an admin account can call every endpoint in this API.\n\n## Authentication\n\nAuthentication is **cookie-based**, not token-based. Call `POST /api/public/auth/login`; on\nsuccess the server sets a `OFSM_AUTH` session cookie, plus a `OFSM_AUTH_REMEMBER_ME`\ncookie when `rememberMe` is `true`. Send the cookie on every subsequent request. There is no\n`Authorization` header and no bearer token.\n\nThe remember-me cookie authenticates on its own and is valid for 30 days, so a\nlong-lived client can log in once and keep using it rather than holding a session open.\n\nEndpoints under `/api/public/**` need no authentication. Everything else under `/api/**`\nrequires a valid session; `/api/admin/**` additionally requires the `ADMIN` role.\n\n## Error format\n\nAll errors return [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) `application/problem+json`.\nRequest-body validation failures (`400`) additionally carry an `errors` array naming each\noffending field, its message, and the value that was rejected.",
+    "description": "REST API for **OpenFireStationManager**, an open-source platform for managing a volunteer fire\nstation. The current scope is **protective clothing management** (German: *Kleiderverwaltung*):\ntracking individual garments, where they are stored, and who has taken them out.\n\n## Domain model\n\nThe clothing domain is built from four concepts:\n\n- **Clothing Type** (*Kleidungsart*) — a category of garment, e.g. \"Einsatzjacke\", \"Helm\".\n  Types have a name only; they carry no size or count of their own.\n- **Clothing Item** (*Kleidungsstück*, colloquially *Klamotte*) — one physical garment. It has a\n  type, a size, an optional barcode, and an optional current location. An item with no location\n  is considered unassigned.\n- **Clothing Location** (*Standort*) — anywhere an item can be. Each location has a `type`:\n  `POOL` (shared stock available to everyone), `WAESCHE` (at the laundry), `PERSONAL`\n  (assigned to one member, e.g. a named locker), or `OTHER`. Locations flagged\n  `onlyVisibleForKleiderwart` are hidden from ordinary users in lookup and search results.\n- **Clothing Movement** — an append-only log entry recording that an item moved from one\n  location to another, with a reason. Movements are never written directly; they are a\n  side effect of checkout, relocation, and inventory reconciliation.\n\nOperations that move several items at once return a `batchId`. All movements produced by a\nsingle request share that id, which is what makes a bulk action auditable and reversible.\n\n## Roles\n\nEvery signed-in user may read clothing data and perform checkouts and returns. Two roles allow\nmore:\n\n- `KLEIDERWART` (*quartermaster*) — may create, update, and delete clothing types,\n  items, and locations, and may run relocations and inventory reconciliation.\n- `ADMIN` — implicitly holds `KLEIDERWART`, and additionally manages the legal documents\n  (Impressum, privacy policy).\n\nBecause `ADMIN` implies `KLEIDERWART`, an admin account can call every endpoint in this API.\n\nRoles are not stored in OFSM and cannot be changed through this API. They come from the\nOpenID Connect provider: on every sign-in the server reads the user's roles on the OFSM client\nand translates them through `app.auth.roles.mapping`. Client roles that are not mapped are ignored, and a role change\nat the provider takes effect at the user's next sign-in.\n\n## Authentication\n\nAuthentication is **cookie-based** and delegated to an OpenID Connect provider (for example\nKeycloak). There is no username/password endpoint, no `Authorization` header and no bearer\ntoken.\n\nA browser signs in by navigating to `GET /api/public/auth/login?redirect=<path>`. The server\nsends it to the provider's login page and, after a successful sign-in, back to `<path>` with a\n`OFSM_AUTH` session cookie. Send the cookie on every subsequent request. The session\nends after 12 hours without a request, and 24 hours after sign-in even while it is\nin use. A new sign-in through the provider needs no password while the provider's own session is\nstill valid.\n`POST /api/public/auth/logout` ends both the session and the provider session.\n\nEndpoints under `/api/public/**` need no authentication. Everything else under `/api/**`\nrequires a valid session; `/api/admin/**` additionally requires the `ADMIN` role.\n\n## Error format\n\nAll errors return [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) `application/problem+json`.\nRequest-body validation failures (`400`) additionally carry an `errors` array naming each\noffending field, its message, and the value that was rejected.",
     "contact": {
       "name": "OpenFireStationManager",
       "url": "https://github.com/simonhauck/OpenFireStationManager"
@@ -14,10 +14,7 @@
   } ],
   "tags": [ {
     "name": "Authentication",
-    "description": "Log in, log out, and inspect the current session. Public — no session required."
-  }, {
-    "name": "Setup",
-    "description": "One-time bootstrap of the first administrator. Only usable while no user account exists."
+    "description": "Sign in and out through the OpenID Connect provider, and inspect the current session. Public — no session required."
   }, {
     "name": "Clothing Types",
     "description": "Categories of garment (*Kleidungsart*), e.g. \"Einsatzjacke\". Reading is open to any signed-in user; writing requires the KLEIDERWART role. Also carries the barcode guide images (`Barcode-Bild`) shown on the scanner screens, uploaded per type."
@@ -41,13 +38,10 @@
     "description": "Read-only aggregated counts of garments by type and by location, for dashboards."
   }, {
     "name": "Members",
-    "description": "People in the organisation (*Mitglied*) — the roster of who is in the brigade. Deliberately separate from user accounts: a member is a person, an account is a login, and the two are not linked. Requires the KLEIDERWART role to modify."
+    "description": "People in the organisation (*Mitglied*) — the roster of who is in the brigade. Deliberately separate from logins: a member is a person, sign-in is handled by the OpenID Connect provider, and the two are not linked. Requires the KLEIDERWART role to modify."
   }, {
     "name": "Legal",
     "description": "Publicly readable legal documents: Impressum and privacy policy."
-  }, {
-    "name": "Admin - Users",
-    "description": "User account administration. Requires the ADMIN role. Exclude this tag to keep account management out of automated tool surfaces."
   }, {
     "name": "Admin - Legal",
     "description": "Maintaining the Impressum and privacy policy documents. Requires the ADMIN role. Exclude this tag to keep legal-document mutation out of automated tool surfaces."
@@ -56,98 +50,6 @@
     "description": "Test-only seeding endpoints for end-to-end fixtures. Available only when `app.testing.enabled` is `true` (the test profile); they are absent from the production profile. Each endpoint delegates to the same domain service as its production counterpart, so seeded data behaves exactly like UI-created data."
   } ],
   "paths": {
-    "/api/admin/users/{id}/password": {
-      "put": {
-        "tags": [ "Admin - Users" ],
-        "summary": "Set a user's password",
-        "description": "Overwrites an account's password. This is an administrative reset: the account's current password is **not** required, and existing sessions are not invalidated.\n\nReturns the account, which as always omits the password hash.\n\n**Authorisation:** requires the `ADMIN` role. An `ADMIN` account implicitly holds every role and may also call this.",
-        "operationId": "changeUserPassword",
-        "parameters": [ {
-          "name": "id",
-          "in": "path",
-          "description": "Numeric id of the user account.",
-          "required": true,
-          "schema": {
-            "type": "integer",
-            "format": "int64",
-            "exclusiveMinimum": 0
-          },
-          "example": 5
-        } ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangePasswordRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "The account, with its password changed.",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserAccount"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No user exists with this id.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not authenticated — no valid session cookie was supplied.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the account lacks the required role.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected server error. The response body carries no details.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request failed validation. The `errors` array names each offending field.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetail"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/admin/impressum": {
       "get": {
         "tags": [ "Admin - Legal" ],
@@ -317,32 +219,26 @@
         }
       }
     },
-    "/api/test/users": {
+    "/api/test/session": {
       "post": {
         "tags": [ "Test" ],
-        "summary": "Seed a user account",
-        "description": "Test-only fixture endpoint. Creates a user account through the production user service so the Playwright global setup can create one persona per role. Available only with the test profile.\n\n**Authentication:** none — this endpoint is public.",
-        "operationId": "seedTestUser",
+        "summary": "Start a session without credentials",
+        "description": "Test-only fixture endpoint. Creates an authenticated session for the given identity and roles and returns it as an `OFSM_AUTH` cookie, without going through the OpenID Connect provider. The session is indistinguishable from one created by `login`. Use `getCurrentSession` afterwards to see who the session belongs to. Available only with the test profile.\n\n**Authentication:** none — this endpoint is public.",
+        "operationId": "createTestSession",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateUserRequest"
+                "$ref": "#/components/schemas/TestSessionRequest"
               }
             }
           },
           "required": true
         },
         "responses": {
-          "201": {
-            "description": "The newly created account.",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserAccount"
-                }
-              }
-            }
+          "204": {
+            "description": "The session was created. Its cookie is in the `Set-Cookie` header.",
+            "content": { }
           },
           "500": {
             "description": "Unexpected server error. The response body carries no details.",
@@ -572,132 +468,27 @@
         "security": [ ]
       }
     },
-    "/api/public/setup/initial-admin": {
-      "post": {
-        "tags": [ "Setup" ],
-        "summary": "Bootstrap the first administrator account",
-        "description": "Creates the very first user and grants it the `ADMIN` role. This exists to solve the chicken-and-egg problem of a fresh installation: it is the only way to create an account without already holding one.\n\nIt is therefore public, but usable **exactly once**. The moment any user account exists — including one created here — this endpoint refuses every further call with `409 Conflict`. Create subsequent accounts with `createUser` instead.\n\nA `409` is the normal response on an already-configured installation and should be treated as \"setup already done\", not as an error to retry.\n\n**Authentication:** none — this endpoint is public.",
-        "operationId": "createInitialAdmin",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InitialAdminSetupRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "The administrator account was created and is ready to sign in.",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserAccount"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "At least one user already exists, so setup has already been completed.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected server error. The response body carries no details.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request failed validation. The `errors` array names each offending field.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetail"
-                }
-              }
-            }
-          }
-        },
-        "security": [ ]
-      }
-    },
     "/api/public/auth/logout": {
       "post": {
         "tags": [ "Authentication" ],
         "summary": "End the current session",
-        "description": "Invalidates the server-side session and clears both the session and remember-me cookies.\n\nSafe to call when not signed in — it succeeds either way rather than failing, so it can be used unconditionally to guarantee a clean slate.\n\n**Authentication:** none — this endpoint is public.",
+        "description": "Invalidates the server-side session and redirects the browser to the provider's logout endpoint, which ends the provider session too and then returns to `redirect`. Submit it as a top-level form `POST`, not a fetch call, so the browser can follow the redirect to the provider.\n\nSafe to call when not signed in — it then redirects straight to `redirect` rather than failing, so it can be used unconditionally to guarantee a clean slate.\n\nOnly relative paths on this site are accepted as `redirect`. Anything else falls back to `/`. The provider must allow the resulting URL as a post logout redirect.\n\n**Authentication:** none — this endpoint is public.",
         "operationId": "logout",
+        "parameters": [ {
+          "name": "redirect",
+          "in": "query",
+          "description": "Relative path to return to after signing out. Must start with `/`; anything else is replaced by `/`.",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "default": "/"
+          },
+          "example": "/"
+        } ],
         "responses": {
-          "204": {
-            "description": "The session was ended.",
+          "302": {
+            "description": "The session was ended. Redirect to the provider's logout endpoint, or to `redirect` when there was no provider session.",
             "content": { }
-          },
-          "500": {
-            "description": "Unexpected server error. The response body carries no details.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request failed validation. The `errors` array names each offending field.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetail"
-                }
-              }
-            }
-          }
-        },
-        "security": [ ]
-      }
-    },
-    "/api/public/auth/login": {
-      "post": {
-        "tags": [ "Authentication" ],
-        "summary": "Start a session",
-        "description": "Exchanges a username and password for a session cookie. This API has no bearer tokens: on success the server sets an `OFSM_AUTH` cookie (plus `OFSM_AUTH_REMEMBER_ME` when `rememberMe` is true), and every subsequent request must carry it.\n\nThe response body is deliberately empty — call `getCurrentSession` afterwards to find out who you are signed in as and which roles you hold.\n\nWrong credentials and unknown usernames are reported identically, as `401`, so the response cannot be used to discover which accounts exist.\n\n**Authentication:** none — this endpoint is public.",
-        "operationId": "login",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "Signed in. The session cookie is in the `Set-Cookie` header.",
-            "content": { }
-          },
-          "401": {
-            "description": "The username does not exist, or the password is wrong.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
           },
           "500": {
             "description": "Unexpected server error. The response body carries no details.",
@@ -727,7 +518,7 @@
       "get": {
         "tags": [ "Members" ],
         "summary": "List every member",
-        "description": "Returns the whole roster of people in the brigade (*Mitglied*), in the order they were added. The list is unpaginated.\n\nA member is a **person**, not a login. User accounts are managed separately under `/api/admin/users`, and the two are not linked — someone can be on the roster without ever signing in. Use this endpoint when you need people; use `listUsers` when you need credentials.\n\n**Authorisation:** any signed-in user.",
+        "description": "Returns the whole roster of people in the brigade (*Mitglied*), in the order they were added. The list is unpaginated.\n\n**Authorisation:** any signed-in user.",
         "operationId": "listMembers",
         "responses": {
           "200": {
@@ -768,7 +559,7 @@
       "post": {
         "tags": [ "Members" ],
         "summary": "Add a person to the roster",
-        "description": "Creates a new member. Names are not required to be unique, so check the existing roster first if you want to avoid a duplicate entry for the same person.\n\nThis creates a person, not a login. If they also need to sign in, create a user account separately with `createUser`.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
+        "description": "Creates a new member. Names are not required to be unique, so check the existing roster first if you want to avoid a duplicate entry for the same person.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
         "operationId": "createMember",
         "requestBody": {
           "content": {
@@ -1860,137 +1651,6 @@
         }
       }
     },
-    "/api/admin/users": {
-      "get": {
-        "tags": [ "Admin - Users" ],
-        "summary": "List every user account",
-        "description": "Returns all accounts with their roles. Password hashes are never included.\n\nThis is the way to discover which account holds which role — useful before changing someone's permissions, or to find out who the quartermasters are.\n\n**Authorisation:** requires the `ADMIN` role. An `ADMIN` account implicitly holds every role and may also call this.",
-        "operationId": "listUsers",
-        "responses": {
-          "200": {
-            "description": "All user accounts.",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UserAccount"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not authenticated — no valid session cookie was supplied.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the account lacks the required role.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected server error. The response body carries no details.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [ "Admin - Users" ],
-        "summary": "Create a user account",
-        "description": "Registers a new account with an initial password and a set of roles. The password is hashed before storage and never returned.\n\nUsernames must be unique. Granting `ADMIN` implicitly grants every other role, so there is no need to list `KLEIDERWART` alongside it.\n\n**Authorisation:** requires the `ADMIN` role. An `ADMIN` account implicitly holds every role and may also call this.",
-        "operationId": "createUser",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateUserRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "The newly created account.",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserAccount"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "That username is already taken.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not authenticated — no valid session cookie was supplied.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the account lacks the required role.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected server error. The response body carries no details.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request failed validation. The `errors` array names each offending field.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetail"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/admin/privacy-policy": {
       "get": {
         "tags": [ "Admin - Legal" ],
@@ -2251,7 +1911,7 @@
       "delete": {
         "tags": [ "Members" ],
         "summary": "Remove a person from the roster",
-        "description": "Deletes a member. This removes the person from the roster only — it has no effect on any clothing or storage location beyond clearing their ownership from linked `PERSONAL` locations. Those locations remain present, and no user account is touched.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
+        "description": "Deletes a member. This removes the person from the roster only — it has no effect on any clothing or storage location beyond clearing their ownership from linked `PERSONAL` locations. Those locations remain present.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
         "operationId": "deleteMember",
         "parameters": [ {
           "name": "id",
@@ -3141,178 +2801,6 @@
         }
       }
     },
-    "/api/admin/users/{id}": {
-      "get": {
-        "tags": [ "Admin - Users" ],
-        "summary": "Get one user account by its numeric id",
-        "description": "Looks up a single account. The password hash is never included.\n\n**Authorisation:** requires the `ADMIN` role. An `ADMIN` account implicitly holds every role and may also call this.",
-        "operationId": "getUser",
-        "parameters": [ {
-          "name": "id",
-          "in": "path",
-          "description": "Numeric id of the user account.",
-          "required": true,
-          "schema": {
-            "type": "integer",
-            "format": "int64",
-            "exclusiveMinimum": 0
-          },
-          "example": 5
-        } ],
-        "responses": {
-          "200": {
-            "description": "The user account.",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserAccount"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No user exists with this id.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not authenticated — no valid session cookie was supplied.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the account lacks the required role.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected server error. The response body carries no details.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request failed validation. The `errors` array names each offending field.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetail"
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "tags": [ "Admin - Users" ],
-        "summary": "Replace a user's profile and roles",
-        "description": "Despite the `PATCH` verb this is a **full replacement** of the name and the role set. The `roles` list you send becomes the account's complete set of roles, so omitting a role revokes it — read the account first if you mean to add one.\n\nThe username cannot be changed here, and the password is changed through `changeUserPassword`.\n\n**Authorisation:** requires the `ADMIN` role. An `ADMIN` account implicitly holds every role and may also call this.",
-        "operationId": "updateUser",
-        "parameters": [ {
-          "name": "id",
-          "in": "path",
-          "description": "Numeric id of the user account to update.",
-          "required": true,
-          "schema": {
-            "type": "integer",
-            "format": "int64",
-            "exclusiveMinimum": 0
-          },
-          "example": 5
-        } ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateUserRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "The updated account.",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserAccount"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No user exists with this id.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not authenticated — no valid session cookie was supplied.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the account lacks the required role.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected server error. The response body carries no details.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request failed validation. The `errors` array names each offending field.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetail"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/privacy-policy": {
       "get": {
         "tags": [ "Legal" ],
@@ -3482,6 +2970,52 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [ ]
+      }
+    },
+    "/api/public/auth/login": {
+      "get": {
+        "tags": [ "Authentication" ],
+        "summary": "Sign in through the OpenID Connect provider",
+        "description": "Browser entry point for signing in. Navigate to it (a top-level navigation, not a fetch call): the server remembers `redirect` and sends the browser to the provider's login page. After a successful sign-in the provider returns to the server, which sets the `OFSM_AUTH` session cookie and redirects to `redirect`. While the provider session is still valid this happens without a password prompt.\n\nOnly relative paths on this site are accepted as `redirect`. Anything else (absolute URLs, `//host` paths) falls back to `/dashboard`, so this endpoint cannot be used as an open redirect. A failed or cancelled sign-in ends on `/login?error`.\n\nCall `getCurrentSession` afterwards to find out who is signed in.\n\n**Authentication:** none — this endpoint is public.",
+        "operationId": "login",
+        "parameters": [ {
+          "name": "redirect",
+          "in": "query",
+          "description": "Relative path to return to after signing in. Must start with `/`; anything else is replaced by `/dashboard`.",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "default": "/dashboard"
+          },
+          "example": "/pool-clothing/checkout"
+        } ],
+        "responses": {
+          "302": {
+            "description": "Redirect towards the provider's login page.",
+            "content": { }
+          },
+          "500": {
+            "description": "Unexpected server error. The response body carries no details.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation. The `errors` array names each offending field.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetail"
                 }
               }
             }
@@ -4191,93 +3725,6 @@
         },
         "required": [ "detail", "errors", "status", "title", "type" ]
       },
-      "ChangePasswordRequest": {
-        "type": "object",
-        "description": "A new password for an existing account.",
-        "properties": {
-          "newPassword": {
-            "type": "string",
-            "description": "New plaintext password, between 4 and 32 characters. The current password is not required, because only an administrator may call this.",
-            "example": "correct-horse",
-            "maxLength": 32,
-            "minLength": 4
-          }
-        },
-        "required": [ "newPassword" ]
-      },
-      "EntityMetaData": {
-        "type": "object",
-        "description": "Audit trail attached to every stored record. Maintained by the server on save — these fields are ignored if supplied in a request. `System` appears as the actor for changes made outside a user session, such as database migrations.",
-        "properties": {
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the record was first stored."
-          },
-          "createdBy": {
-            "type": "string",
-            "description": "Username of whoever created the record, or `System`.",
-            "example": "m.mustermann"
-          },
-          "lastModifiedAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the record was last changed."
-          },
-          "lastModifiedBy": {
-            "type": "string",
-            "description": "Username of whoever last changed the record, or `System`.",
-            "example": "m.mustermann"
-          }
-        },
-        "required": [ "createdAt", "createdBy", "lastModifiedAt", "lastModifiedBy" ]
-      },
-      "UserAccount": {
-        "type": "object",
-        "description": "A user account. The password hash is never serialised, so it is absent from every response.",
-        "properties": {
-          "username": {
-            "type": "string",
-            "description": "Login name.",
-            "example": "m.mustermann"
-          },
-          "firstName": {
-            "type": "string",
-            "description": "Given name.",
-            "example": "Max"
-          },
-          "lastName": {
-            "type": "string",
-            "description": "Family name.",
-            "example": "Mustermann"
-          },
-          "roles": {
-            "type": "array",
-            "description": "Roles held by this account, governing what it may call.",
-            "example": [ "USER", "KLEIDERWART" ],
-            "items": {
-              "type": "string",
-              "description": "\n        What an account is allowed to do. Roles are cumulative in effect, not exclusive:\n\n        - `USER` — read clothing data, and check garments out and back in.\n        - `KLEIDERWART` — the quartermaster. Additionally create, update, and delete clothing\n          types, items, and locations, run relocations and stock-takes, and see locations\n          flagged `onlyVisibleForKleiderwart`.\n        - `ADMIN` — implicitly granted every other role, so an admin can call every endpoint in\n          this API. Additionally manages user accounts and legal documents.\n        ",
-              "enum": [ "USER", "ADMIN", "KLEIDERWART" ]
-            }
-          },
-          "enabled": {
-            "type": "boolean",
-            "description": "Whether the account may sign in. Disabled accounts are rejected at login.",
-            "example": true
-          },
-          "id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Server-assigned identifier.",
-            "example": 5
-          },
-          "metaData": {
-            "$ref": "#/components/schemas/EntityMetaData"
-          }
-        },
-        "required": [ "enabled", "firstName", "id", "lastName", "metaData", "roles", "username" ]
-      },
       "ImpressumDto": {
         "type": "object",
         "description": "The legally required site notice (`Impressum`). At most one exists at a time — writing replaces the previous one rather than adding to it.",
@@ -4314,49 +3761,40 @@
         },
         "required": [ "address", "contactEmail", "name" ]
       },
-      "CreateUserRequest": {
+      "TestSessionRequest": {
         "type": "object",
-        "description": "Details of a new user account, including its initial password.",
+        "description": "The identity and roles of the session to create.",
         "properties": {
           "username": {
             "type": "string",
-            "description": "Login name. Must not already be taken.",
+            "description": "Login name of the session's user.",
             "example": "m.mustermann",
             "minLength": 1
-          },
-          "password": {
-            "type": "string",
-            "description": "Initial plaintext password, between 4 and 32 characters. Stored hashed.",
-            "example": "correct-horse",
-            "maxLength": 32,
-            "minLength": 4
           },
           "firstName": {
             "type": "string",
             "description": "Given name.",
             "example": "Max",
-            "maxLength": 100,
-            "minLength": 0
+            "minLength": 1
           },
           "lastName": {
             "type": "string",
             "description": "Family name.",
             "example": "Mustermann",
-            "maxLength": 100,
-            "minLength": 0
+            "minLength": 1
           },
           "roles": {
             "type": "array",
-            "description": "Roles to grant. An empty list creates an account that can sign in but has no permissions beyond the defaults.",
-            "example": [ "USER" ],
+            "description": "Roles the session holds. `ADMIN` implicitly grants every other role, exactly as for a normal login.",
+            "example": [ "KLEIDERWART" ],
             "items": {
               "type": "string",
-              "description": "\n        What an account is allowed to do. Roles are cumulative in effect, not exclusive:\n\n        - `USER` — read clothing data, and check garments out and back in.\n        - `KLEIDERWART` — the quartermaster. Additionally create, update, and delete clothing\n          types, items, and locations, run relocations and stock-takes, and see locations\n          flagged `onlyVisibleForKleiderwart`.\n        - `ADMIN` — implicitly granted every other role, so an admin can call every endpoint in\n          this API. Additionally manages user accounts and legal documents.\n        ",
-              "enum": [ "USER", "ADMIN", "KLEIDERWART" ]
+              "description": "\n        What a user may do beyond the basics. Every signed-in user, with or without a role, may\n        read clothing data and check garments out and back in.\n\n        - `KLEIDERWART` — the quartermaster. May create, update, and delete clothing\n          types, items, and locations, run relocations and stock-takes, and see locations\n          flagged `onlyVisibleForKleiderwart`.\n        - `ADMIN` — implicitly granted `KLEIDERWART`, so an admin can call every endpoint in\n          this API. Additionally manages legal documents.\n        ",
+              "enum": [ "ADMIN", "KLEIDERWART" ]
             }
           }
         },
-        "required": [ "firstName", "lastName", "password", "roles", "username" ]
+        "required": [ "firstName", "lastName", "roles", "username" ]
       },
       "CreateOrUpdateMemberRequest": {
         "type": "object",
@@ -4372,9 +3810,36 @@
         },
         "required": [ "name" ]
       },
+      "EntityMetaData": {
+        "type": "object",
+        "description": "Audit trail attached to every stored record. Maintained by the server on save — these fields are ignored if supplied in a request. `System` appears as the actor for changes made outside a user session, such as database migrations.",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the record was first stored."
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "Username of whoever created the record, or `System`.",
+            "example": "m.mustermann"
+          },
+          "lastModifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the record was last changed."
+          },
+          "lastModifiedBy": {
+            "type": "string",
+            "description": "Username of whoever last changed the record, or `System`.",
+            "example": "m.mustermann"
+          }
+        },
+        "required": [ "createdAt", "createdBy", "lastModifiedAt", "lastModifiedBy" ]
+      },
       "Member": {
         "type": "object",
-        "description": "A person in the brigade (*Mitglied*). Deliberately distinct from a user account: a member is a person on the roster, an account is a set of login credentials, and the two are not linked.",
+        "description": "A person in the brigade (*Mitglied*).",
         "properties": {
           "name": {
             "type": "string",
@@ -4589,64 +4054,6 @@
           }
         },
         "required": [ "id", "metaData", "size", "typeId" ]
-      },
-      "InitialAdminSetupRequest": {
-        "type": "object",
-        "description": "Details of the very first administrator account.",
-        "properties": {
-          "username": {
-            "type": "string",
-            "description": "Username for the new administrator.",
-            "example": "admin",
-            "minLength": 1
-          },
-          "password": {
-            "type": "string",
-            "description": "Plaintext password. Between 4 and 32 characters.",
-            "example": "correct-horse",
-            "maxLength": 32,
-            "minLength": 4
-          },
-          "firstName": {
-            "type": "string",
-            "description": "Given name of the administrator.",
-            "example": "Max",
-            "maxLength": 100,
-            "minLength": 0
-          },
-          "lastName": {
-            "type": "string",
-            "description": "Family name of the administrator.",
-            "example": "Mustermann",
-            "maxLength": 100,
-            "minLength": 0
-          }
-        },
-        "required": [ "firstName", "lastName", "password", "username" ]
-      },
-      "LoginRequest": {
-        "type": "object",
-        "description": "Credentials for starting a session.",
-        "properties": {
-          "username": {
-            "type": "string",
-            "description": "The account's username.",
-            "example": "m.mustermann",
-            "minLength": 1
-          },
-          "password": {
-            "type": "string",
-            "description": "The account's plaintext password.",
-            "example": "correct-horse",
-            "minLength": 1
-          },
-          "rememberMe": {
-            "type": "boolean",
-            "description": "When true, the server additionally issues a long-lived remember-me cookie (`OFSM_AUTH_REMEMBER_ME`) that authenticates on its own for 30 days. Prefer this for long-lived clients rather than holding a session open.",
-            "example": false
-          }
-        },
-        "required": [ "password", "rememberMe", "username" ]
       },
       "ClothingTypeImageMetadata": {
         "type": "object",
@@ -4895,37 +4302,6 @@
         },
         "required": [ "contentType", "fileName", "fileSize", "uploadedAt" ]
       },
-      "UpdateUserRequest": {
-        "type": "object",
-        "description": "Replacement values for an existing account's profile and roles. The username cannot be changed, and the password is changed through its own endpoint.",
-        "properties": {
-          "firstName": {
-            "type": "string",
-            "description": "Given name.",
-            "example": "Max",
-            "maxLength": 100,
-            "minLength": 0
-          },
-          "lastName": {
-            "type": "string",
-            "description": "Family name.",
-            "example": "Mustermann",
-            "maxLength": 100,
-            "minLength": 0
-          },
-          "roles": {
-            "type": "array",
-            "description": "The complete set of roles the account should have afterwards. This replaces the existing roles rather than adding to them, so omitting a role revokes it.",
-            "example": [ "USER", "KLEIDERWART" ],
-            "items": {
-              "type": "string",
-              "description": "\n        What an account is allowed to do. Roles are cumulative in effect, not exclusive:\n\n        - `USER` — read clothing data, and check garments out and back in.\n        - `KLEIDERWART` — the quartermaster. Additionally create, update, and delete clothing\n          types, items, and locations, run relocations and stock-takes, and see locations\n          flagged `onlyVisibleForKleiderwart`.\n        - `ADMIN` — implicitly granted every other role, so an admin can call every endpoint in\n          this API. Additionally manages user accounts and legal documents.\n        ",
-              "enum": [ "USER", "ADMIN", "KLEIDERWART" ]
-            }
-          }
-        },
-        "required": [ "firstName", "lastName", "roles" ]
-      },
       "PrivacyPolicyExists": {
         "type": "object",
         "description": "Whether a privacy policy document has been uploaded. Lets a caller check without downloading the file.",
@@ -4960,11 +4336,48 @@
             "example": true
           },
           "user": {
-            "$ref": "#/components/schemas/UserAccount",
-            "description": "The signed-in account, including the `roles` that govern access to every other endpoint. Null when `authenticated` is false."
+            "$ref": "#/components/schemas/CurrentUser",
+            "description": "The signed-in user, including the `roles` that govern access to every other endpoint. Null when `authenticated` is false."
           }
         },
         "required": [ "authenticated" ]
+      },
+      "CurrentUser": {
+        "type": "object",
+        "description": "The signed-in user as reported by the OpenID Connect provider. Nothing about the user is stored by this API; every value comes from the provider's tokens at sign-in.",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "Username from the provider (by default its `preferred_username` claim). This is the name recorded in `createdBy` and `lastModifiedBy`.",
+            "example": "m.mustermann"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Given name.",
+            "example": "Max"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Family name.",
+            "example": "Mustermann"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email address, when the provider supplies one.",
+            "example": "max.mustermann@example.org"
+          },
+          "roles": {
+            "type": "array",
+            "description": "Effective roles, derived from the provider's roles through the server's role mapping. Empty for a user with basic access only. `ADMIN` is always reported together with `KLEIDERWART`.",
+            "example": [ "KLEIDERWART" ],
+            "items": {
+              "type": "string",
+              "description": "\n        What a user may do beyond the basics. Every signed-in user, with or without a role, may\n        read clothing data and check garments out and back in.\n\n        - `KLEIDERWART` — the quartermaster. May create, update, and delete clothing\n          types, items, and locations, run relocations and stock-takes, and see locations\n          flagged `onlyVisibleForKleiderwart`.\n        - `ADMIN` — implicitly granted `KLEIDERWART`, so an admin can call every endpoint in\n          this API. Additionally manages legal documents.\n        ",
+              "enum": [ "ADMIN", "KLEIDERWART" ]
+            }
+          }
+        },
+        "required": [ "firstName", "lastName", "roles", "username" ]
       },
       "ClothingTypeBarcodeImages": {
         "type": "object",
@@ -5100,14 +4513,8 @@
     "securitySchemes": {
       "sessionCookie": {
         "type": "apiKey",
-        "description": "Server-side session cookie issued by `POST /api/public/auth/login`. Send it on every authenticated request.",
+        "description": "Server-side session cookie issued after signing in through `GET /api/public/auth/login`. Send it on every authenticated request.",
         "name": "OFSM_AUTH",
-        "in": "cookie"
-      },
-      "rememberMeCookie": {
-        "type": "apiKey",
-        "description": "Long-lived cookie issued when logging in with `rememberMe = true`, valid for 30 days. It authenticates on its own, so a long-lived client may send it instead of a session cookie.",
-        "name": "OFSM_AUTH_REMEMBER_ME",
         "in": "cookie"
       }
     }

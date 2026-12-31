@@ -23,10 +23,7 @@ data class CreateOrUpdateMemberRequest(
 )
 
 @Schema(
-    description =
-        "A person in the brigade (*Mitglied*). Deliberately distinct from a user account: a " +
-            "member is a person on the roster, an account is a set of login credentials, and the " +
-            "two are not linked.",
+    description = "A person in the brigade (*Mitglied*).",
 )
 @Table("members")
 data class Member(
