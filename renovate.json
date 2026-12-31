@@ -1,6 +1,11 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"extends": ["config:recommended", ":dependencyDashboard", ":automergeAll"],
+	"extends": [
+		"config:recommended",
+		":dependencyDashboard",
+		":automergeAll",
+		"customManagers:biomeVersions"
+	],
 	"automergeType": "branch",
 	"labels": ["dependencies"],
 	"npm": {
