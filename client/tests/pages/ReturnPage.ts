@@ -26,7 +26,10 @@ export class ReturnPage {
   }
 
   submitButton() {
-    return this.page.getByRole("button", { name: /Bestätigen|Wird gesendet/ })
+    // Anchored: the wizard's "Zu Schritt 4: Bestätigen" step is a button too.
+    return this.page.getByRole("button", {
+      name: /^(Bestätigen|Wird gesendet…)$/,
+    })
   }
 
   successHeading() {
