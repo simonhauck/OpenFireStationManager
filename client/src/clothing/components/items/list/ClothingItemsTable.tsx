@@ -1,4 +1,3 @@
-import { AlertDialog } from "@astryxdesign/core/AlertDialog"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { HStack } from "@astryxdesign/core/HStack"
 import { IconButton } from "@astryxdesign/core/IconButton"
@@ -13,14 +12,13 @@ import {
   useTableSortable,
   useTableSortableState,
 } from "@astryxdesign/core/Table"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { Pencil, Trash2 } from "lucide-react"
 import { useMemo, useState } from "react"
+import DeleteClothingItemDialog from "#/clothing/components/items/shared/DeleteClothingItemDialog"
 import ClothingItemLink from "#/clothing/components/shared/ClothingItemLink"
 import LocationName from "#/clothing/components/shared/LocationName"
 import type { ResolvedClothingItem } from "#/clothing/model/clothingItems"
-import { deleteClothingItemMutation } from "#/clothing/service/clothingItemsQueries"
 import FormattedDate from "#/components/base/FormattedDate"
 import TableToolbar from "#/components/base/TableToolbar"
 import { useClientPagination } from "#/components/base/useClientPagination"
@@ -318,19 +316,9 @@ interface ClothingItemActionsProps {
 
 function ClothingItemActions({ item }: ClothingItemActionsProps) {
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
-  const { mutate: deleteItem } = useMutation(
-    deleteClothingItemMutation(queryClient),
-  )
 
   const itemId = item.clothingItem.id
-
-  function handleDelete() {
-    deleteItem(itemId, {
-      onSuccess: () => setIsDeleteDialogOpen(false),
-    })
-  }
 
   return (
     <HStack gap={1} hAlign="end">
@@ -355,15 +343,10 @@ function ClothingItemActions({ item }: ClothingItemActionsProps) {
         size="lg"
         onClick={() => setIsDeleteDialogOpen(true)}
       />
-      <AlertDialog
+      <DeleteClothingItemDialog
+        itemId={itemId}
         isOpen={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
-        title="Kleidungsstück löschen"
-        description={`Möchten Sie das Kleidungsstück mit der ID ${itemId} wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.`}
-        actionLabel="Löschen"
-        onAction={handleDelete}
-        cancelLabel="Abbrechen"
-        actionVariant="destructive"
       />
     </HStack>
   )

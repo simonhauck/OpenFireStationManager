@@ -2903,7 +2903,7 @@
       "get": {
         "tags": [ "Clothing Items" ],
         "summary": "Get one clothing item by its numeric id",
-        "description": "Looks up a single clothing item by its database id. Returns the raw item, whose `typeId` and `locationId` are numeric references rather than expanded objects.\n\nIf you are scanning a physical garment, prefer `getClothingItemByBarcode`.\n\n**Authorisation:** any signed-in user.",
+        "description": "Looks up a single clothing item by its database id. Like `listClothingItems`, this returns the **resolved** form, which embeds the full clothing type and current location, and does not hide items in locations flagged `onlyVisibleForKleiderwart`. `location` is null when the item is not assigned anywhere.\n\nIf you are scanning a physical garment, prefer `getClothingItemByBarcode`.\n\n**Authorisation:** any signed-in user.",
         "operationId": "getClothingItem",
         "parameters": [ {
           "name": "id",
@@ -2919,11 +2919,11 @@
         } ],
         "responses": {
           "200": {
-            "description": "The clothing item.",
+            "description": "The resolved clothing item.",
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ClothingItem"
+                  "$ref": "#/components/schemas/ResolvedClothingItem"
                 }
               }
             }
@@ -2973,7 +2973,7 @@
       "delete": {
         "tags": [ "Clothing Items" ],
         "summary": "Permanently delete a clothing item",
-        "description": "Removes a garment from the inventory entirely — use this when an item is discarded or lost, not when it is merely returned or moved.\n\nThis is irreversible and succeeds regardless of where the item currently is. Returns an empty `204 No Content` body.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
+        "description": "Removes a garment from the inventory entirely — use this when an item is discarded or lost, not when it is merely returned or moved.\n\nThis is irreversible, also deletes the movement history of the item, and succeeds regardless of where the item currently is. Returns an empty `204 No Content` body.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
         "operationId": "deleteClothingItem",
         "parameters": [ {
           "name": "id",
@@ -3820,6 +3820,17 @@
             "exclusiveMinimum": 0
           },
           "example": 25
+        }, {
+          "name": "itemId",
+          "in": "query",
+          "description": "Only movements of this clothing item.",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": 0
+          },
+          "example": 42
         } ],
         "responses": {
           "200": {

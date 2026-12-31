@@ -54,13 +54,18 @@ class ClothingMovementController(private val repository: ClothingMovementLogRepo
         @RequestParam(defaultValue = "$DEFAULT_PAGE_SIZE")
         @Positive
         size: Int,
+        @Parameter(description = "Only movements of this clothing item.", example = "42")
+        @RequestParam(required = false)
+        @Positive
+        itemId: Long?,
     ): ClothingMovementPage {
         val cappedSize = size.coerceAtMost(MAX_PAGE_SIZE)
+        val filter = MovementFilter(itemId = itemId)
         return ClothingMovementPage(
-            items = repository.findPage(page, cappedSize),
+            items = repository.findPage(filter, page, cappedSize),
             page = page,
             size = cappedSize,
-            totalItems = repository.count(),
+            totalItems = repository.count(filter),
         )
     }
 }

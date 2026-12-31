@@ -32,7 +32,7 @@ export default function ClothingItemsPage() {
         </RenderIf>
 
         <RenderIf when={clothingItems !== undefined}>
-          <ClothingItemsTable items={clothingItems ?? []} />
+          <ClothingItemsTable items={clothingItems ?? []} linkItemLabels />
         </RenderIf>
       </PageSection>
     </RoleGuard>

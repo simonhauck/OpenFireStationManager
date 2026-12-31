@@ -755,7 +755,7 @@ export interface paths {
     }
     /**
      * Get one clothing item by its numeric id
-     * @description Looks up a single clothing item by its database id. Returns the raw item, whose `typeId` and `locationId` are numeric references rather than expanded objects.
+     * @description Looks up a single clothing item by its database id. Like `listClothingItems`, this returns the **resolved** form, which embeds the full clothing type and current location, and does not hide items in locations flagged `onlyVisibleForKleiderwart`. `location` is null when the item is not assigned anywhere.
      *
      *     If you are scanning a physical garment, prefer `getClothingItemByBarcode`.
      *
@@ -768,7 +768,7 @@ export interface paths {
      * Permanently delete a clothing item
      * @description Removes a garment from the inventory entirely — use this when an item is discarded or lost, not when it is merely returned or moved.
      *
-     *     This is irreversible and succeeds regardless of where the item currently is. Returns an empty `204 No Content` body.
+     *     This is irreversible, also deletes the movement history of the item, and succeeds regardless of where the item currently is. Returns an empty `204 No Content` body.
      *
      *     **Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.
      */
@@ -4497,13 +4497,13 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description The clothing item. */
+      /** @description The resolved clothing item. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
-          "*/*": components["schemas"]["ClothingItem"]
+          "*/*": components["schemas"]["ResolvedClothingItem"]
         }
       }
       /** @description The request failed validation. The `errors` array names each offending field. */
@@ -5274,6 +5274,11 @@ export interface operations {
          * @example 25
          */
         size?: number
+        /**
+         * @description Only movements of this clothing item.
+         * @example 42
+         */
+        itemId?: number
       }
       header?: never
       path?: never

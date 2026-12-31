@@ -57,12 +57,15 @@ class ClothingItemController(
         operationId = "getClothingItem",
         summary = "Get one clothing item by its numeric id",
         description =
-            "Looks up a single clothing item by its database id. Returns the raw item, whose " +
-                "`typeId` and `locationId` are numeric references rather than expanded objects.\n\n" +
+            "Looks up a single clothing item by its database id. Like `listClothingItems`, this " +
+                "returns the **resolved** form, which embeds the full clothing type and current " +
+                "location, and does not hide items in locations flagged " +
+                "`onlyVisibleForKleiderwart`. `location` is null when the item is not assigned " +
+                "anywhere.\n\n" +
                 "If you are scanning a physical garment, prefer `getClothingItemByBarcode`.",
     )
     @ApiResponses(
-        ApiResponse(responseCode = "200", description = "The clothing item."),
+        ApiResponse(responseCode = "200", description = "The resolved clothing item."),
         ApiResponse(
             responseCode = "404",
             description = "No clothing item exists with this id.",
@@ -80,7 +83,7 @@ class ClothingItemController(
         @PathVariable
         @Positive
         id: Long,
-    ): ClothingItem = service.getItemById(id)
+    ): ResolvedClothingItem = itemResolver.resolveOne(id)
 
     @GetMapping("/by-barcode/{barcode}")
     @Operation(
@@ -290,7 +293,8 @@ class ClothingItemController(
         description =
             "Removes a garment from the inventory entirely — use this when an item is discarded " +
                 "or lost, not when it is merely returned or moved.\n\n" +
-                "This is irreversible and succeeds regardless of where the item currently is. " +
+                "This is irreversible, also deletes the movement history of the item, and " +
+                "succeeds regardless of where the item currently is. " +
                 "Returns an empty `204 No Content` body.",
     )
     @ApiResponses(

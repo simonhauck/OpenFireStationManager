@@ -7,15 +7,24 @@ import java.sql.ResultSet
 import org.springframework.data.jdbc.core.mapping.AggregateReference
 import org.springframework.jdbc.core.RowMapper
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
-import org.springframework.jdbc.core.queryForObject
 import org.springframework.stereotype.Repository
+
+/** Conditions a movement has to meet; absent ones do not restrict the result. */
+data class MovementFilter(val itemId: Long? = null)
+
+private const val FROM_MOVEMENTS =
+    """
+            FROM clothing_movements movement
+            JOIN clothing_items item ON item.id = movement.item_id
+            JOIN clothing_types type ON type.id = item.type_id
+    """
 
 /** Read side of the movement log. Writing goes through [MovementService]. */
 @Repository
 class ClothingMovementLogRepository(private val jdbcTemplate: NamedParameterJdbcTemplate) {
 
     /** Sorted by id, which equals time order in an append-only log and is stable. */
-    fun findPage(page: Int, size: Int): List<ClothingMovementEntry> =
+    fun findPage(filter: MovementFilter, page: Int, size: Int): List<ClothingMovementEntry> =
         jdbcTemplate.query(
             """
             SELECT
@@ -24,20 +33,30 @@ class ClothingMovementLogRepository(private val jdbcTemplate: NamedParameterJdbc
                 item.barcode,
                 item.manufacturer_barcode,
                 type.name AS type_name
-            FROM clothing_movements movement
-            JOIN clothing_items item ON item.id = movement.item_id
-            JOIN clothing_types type ON type.id = item.type_id
+            $FROM_MOVEMENTS
+            ${whereClause(filter)}
             ORDER BY movement.id DESC
             LIMIT :limit OFFSET :offset
             """
                 .trimIndent(),
-            mapOf("limit" to size, "offset" to (page - 1L) * size),
+            parametersOf(filter) + mapOf("limit" to size, "offset" to (page - 1L) * size),
             rowMapper,
         )
 
-    fun count(): Long =
-        jdbcTemplate.jdbcOperations.queryForObject<Long>("SELECT COUNT(*) FROM clothing_movements")
-            ?: 0
+    fun count(filter: MovementFilter): Long =
+        jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) $FROM_MOVEMENTS ${whereClause(filter)}",
+            parametersOf(filter),
+            Long::class.java,
+        ) ?: 0
+
+    private fun whereClause(filter: MovementFilter): String {
+        val conditions = listOfNotNull(filter.itemId?.let { "movement.item_id = :itemId" })
+        return if (conditions.isEmpty()) "" else conditions.joinToString(" AND ", prefix = "WHERE ")
+    }
+
+    private fun parametersOf(filter: MovementFilter): Map<String, Any?> =
+        mapOf("itemId" to filter.itemId)
 
     private val rowMapper = RowMapper { rs, _ ->
         ClothingMovementEntry(

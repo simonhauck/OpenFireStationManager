@@ -102,6 +102,22 @@ class ClothingMovementControllerIT : IntegrationTest() {
     }
 
     @Test
+    fun `should return only the movements of the requested item`() {
+        val type = fixtures.createType(validCookieHeader)
+        val pool = fixtures.createLocation(validCookieHeader)
+        val item = fixtures.createItem(validCookieHeader, type, pool)
+        fixtures.createItem(validCookieHeader, type, pool)
+        fixtures.changeItemLocation(validCookieHeader, item, null)
+
+        val page = list("itemId=${item.id}")
+
+        assertThat(page.totalItems).isEqualTo(2)
+        assertThat(page.items.map { it.reason })
+            .containsExactly(MovementReason.MANUAL_CORRECTION, MovementReason.INITIAL_PLACEMENT)
+        assertThat(page.items).allSatisfy { assertThat(it.item.id).isEqualTo(item.id) }
+    }
+
+    @Test
     fun `should reject callers without the KLEIDERWART role`() {
         val response = movementCalls.listMovementsExpectingError(createRegularUserCookie())
 
@@ -113,11 +129,12 @@ class ClothingMovementControllerIT : IntegrationTest() {
         val originalTimeZone = TimeZone.getDefault()
         TimeZone.setDefault(TimeZone.getTimeZone("Asia/Tokyo"))
         try {
+            val location = fixtures.createLocation(validCookieHeader)
             val item =
                 fixtures.createItem(
                     validCookieHeader,
                     fixtures.createType(validCookieHeader),
-                    fixtures.createLocation(validCookieHeader),
+                    location,
                 )
 
             val performedAt = list("size=1").items.single().performedAt.toInstant()
@@ -125,14 +142,15 @@ class ClothingMovementControllerIT : IntegrationTest() {
                 itemCalls.getAllItems(validCookieHeader).body.orEmpty().single {
                     it.clothingItem.id == item.id
                 }
-            val reloadedItem = itemCalls.getItemById(item.id, validCookieHeader).body
+            val reloadedLocation =
+                locationCalls.getLocationById(location.id, validCookieHeader).body
 
             val now = Instant.now()
             val tolerance = within(1, ChronoUnit.MINUTES)
             assertThat(performedAt).isCloseTo(now, tolerance)
             assertThat(listedItem.clothingItem.metaData.createdAt.toInstant())
                 .isCloseTo(now, tolerance)
-            assertThat(reloadedItem?.metaData?.createdAt?.toInstant()).isCloseTo(now, tolerance)
+            assertThat(reloadedLocation?.metaData?.createdAt?.toInstant()).isCloseTo(now, tolerance)
         } finally {
             TimeZone.setDefault(originalTimeZone)
         }

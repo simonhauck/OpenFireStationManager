@@ -6,6 +6,7 @@ import {
   seedClothingType,
   seedMember,
 } from "../api/seeding"
+import { ClothingItemDetailPage } from "../pages/ClothingItemDetailPage"
 import { ClothingLocationDetailPage } from "../pages/ClothingLocationDetailPage"
 import { ClothingLocationsPage } from "../pages/ClothingLocationsPage"
 
@@ -58,7 +59,7 @@ test.describe("Clothing Locations", () => {
     await expect(detailPage.itemRow(barcode)).toContainText("XL")
   })
 
-  test("navigates from a clothing item on the detail page to the item edit page", async ({
+  test("navigates from a clothing item on the detail page to the item and its edit page", async ({
     page,
     request,
   }) => {
@@ -83,6 +84,11 @@ test.describe("Clothing Locations", () => {
     await detailPage.goto(location.id)
     await expect(detailPage.itemRow(barcode)).toBeVisible()
     await detailPage.itemLink(barcode, typeName).click()
+
+    await expect(page).toHaveURL(
+      new RegExp(`/clothing-management/items/${item.id}$`),
+    )
+    await new ClothingItemDetailPage(page).clickEdit()
 
     await expect(page).toHaveURL(
       new RegExp(`/clothing-management/items/${item.id}/edit$`),

@@ -29,8 +29,11 @@ class ClothingItemControllerCalls(private val restTestClient: RestTestClient) {
         )
     }
 
-    fun getItemById(id: Long, authCookie: String? = null): ResponseEntity<ClothingItem> {
-        return restTestClient.exchange<ClothingItem>(
+    fun getItemById(
+        id: Long,
+        authCookie: String? = null,
+    ): ResponseEntity<ResolvedClothingItem> {
+        return restTestClient.exchange<ResolvedClothingItem>(
             "/api/clothing/items/$id",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),

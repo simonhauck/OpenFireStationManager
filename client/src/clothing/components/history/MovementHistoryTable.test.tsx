@@ -1,22 +1,19 @@
 /** @vitest-environment jsdom */
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { cleanup, render, screen, within } from "@testing-library/react"
+import { QueryClientProvider } from "@tanstack/react-query"
+import { cleanup, fireEvent, screen, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import { meQuery } from "#/api/auth.queries"
 import type { ClothingMovement } from "#/clothing/model/clothingMovements"
 import { getClothingMovementsQuery } from "#/clothing/service/clothingMovementsQueries"
 import { getAllMembersQuery } from "#/members/service/memberQueries"
+import {
+  createTestQueryClient,
+  renderWithQueryClient,
+  testMetaData,
+} from "#/test/renderWithQueryClient"
 import MovementHistoryTable from "./MovementHistoryTable"
 
 afterEach(cleanup)
-
-const metaData = {
-  createdAt: "2026-01-01T00:00:00Z",
-  createdBy: "System",
-  lastModifiedAt: "2026-01-01T00:00:00Z",
-  lastModifiedBy: "System",
-}
 
 const checkout: ClothingMovement = {
   id: 2,
@@ -32,34 +29,16 @@ function renderTable(
   movements: ClothingMovement[],
   props: { showItem?: boolean } = {},
 ) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
-  })
-  queryClient.setQueryData(meQuery().queryKey, {
-    authenticated: true,
-    user: {
-      username: "test-user",
-      firstName: "Test",
-      lastName: "User",
-      roles: ["KLEIDERWART"],
-      enabled: true,
-      id: 1,
-      metaData,
-    },
-  })
+  const queryClient = createTestQueryClient()
   queryClient.setQueryData(getAllMembersQuery().queryKey, [
-    { id: 5, name: "Hans Müller", metaData },
+    { id: 5, name: "Hans Müller", metaData: testMetaData },
   ])
   queryClient.setQueryData(
     getClothingMovementsQuery({ page: 1, size: 25 }).queryKey,
     { items: movements, page: 1, size: 25, totalItems: movements.length },
   )
 
-  render(
-    <QueryClientProvider client={queryClient}>
-      <MovementHistoryTable {...props} />
-    </QueryClientProvider>,
-  )
+  renderWithQueryClient(queryClient, <MovementHistoryTable {...props} />)
 }
 
 function cellsOfFirstRow() {
@@ -128,5 +107,37 @@ describe("MovementHistoryTable", () => {
     renderTable([])
 
     expect(screen.getByText("Keine Einträge gefunden.")).not.toBeNull()
+  })
+
+  it("starts on the first page again when the filter changes", () => {
+    const queryClient = createTestQueryClient()
+    queryClient.setQueryData(getAllMembersQuery().queryKey, [])
+    const addPage = (page: number, itemId: number, performedBy: string) =>
+      queryClient.setQueryData(
+        getClothingMovementsQuery({ page, size: 25, itemId }).queryKey,
+        {
+          items: [{ ...checkout, performedBy }],
+          page,
+          size: 25,
+          totalItems: 50,
+        },
+      )
+    addPage(1, 1, "item 1, page 1")
+    addPage(2, 1, "item 1, page 2")
+    addPage(1, 2, "item 2, page 1")
+
+    const { rerender } = renderWithQueryClient(
+      queryClient,
+      <MovementHistoryTable filter={{ itemId: 1 }} />,
+    )
+    fireEvent.click(screen.getByRole("button", { name: /next page/i }))
+    expect(screen.getByText("item 1, page 2")).not.toBeNull()
+
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <MovementHistoryTable filter={{ itemId: 2 }} />
+      </QueryClientProvider>,
+    )
+    expect(screen.getByText("item 2, page 1")).not.toBeNull()
   })
 })

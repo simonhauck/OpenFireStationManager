@@ -25,7 +25,7 @@ A `PERSONAL` location's owner is the linked `Mitglied`; the `comment` field is g
 
 Outside pickers, a standalone Standort reference renders as a text link to the Standort detail page through `LocationName`. Headings and composed labels stay plain text, and chips are reserved for metadata such as the location type or a checkout origin. See ADR-0009. Entity links are access-aware: `EntityNameLink` renders plain text when the current user does not hold the target page's role, so members, Standorte, and clothing items never link to a role-guard dead end.
 
-The read-only detail page at `/clothing-management/locations/{id}` is KLEIDERWART-only. It shows the location's metadata (type, linked Mitglied, comment, Nur Kleiderwart and audit fields) in a **Details** section and every garment currently assigned to it in a **Kleidung** section. The clothing list reuses `ClothingItemsTable` with search, sorting and pagination; item type/size labels link to the item edit page through `ClothingItemLink` when the user may access clothing management. Deleting a Standort unassigns its clothing (`clothing_items.location_id` is set to null) but keeps the items, which the shared delete dialog makes explicit.
+The read-only detail page at `/clothing-management/locations/{id}` is KLEIDERWART-only. It shows the location's metadata (type, linked Mitglied, comment, Nur Kleiderwart and audit fields) in a **Details** section and every garment currently assigned to it in a **Kleidung** section. The clothing list reuses `ClothingItemsTable` with search, sorting and pagination; item type/size labels link to the item detail page through `ClothingItemLink` when the user may access clothing management. Deleting a Standort unassigns its clothing (`clothing_items.location_id` is set to null) but keeps the items, which the shared delete dialog makes explicit.
 
 ### Historie
 
@@ -42,6 +42,8 @@ The query key lies below `queryKeys.clothingItems()`, so everything that moves i
 ### Klamotten / Kleidung
 
 Informal vs. formal labels for clothing items. Both appear in the UI; "Klamotten" tends to be used in headings/navigation, "Kleidung" in form labels.
+
+The read-only detail page of one garment at `/clothing-management/items/{id}` is KLEIDERWART-only and the target of every garment link. It shows a **Details** section and the garment's own **Historie**, which ends with who registered it and when. That line comes from the item itself, so garments without recorded movements still show their origin. Deleting a garment also deletes its history, which the shared delete dialog says.
 
 ### Barcode
 

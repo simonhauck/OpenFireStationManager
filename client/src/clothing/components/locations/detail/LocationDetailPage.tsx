@@ -4,7 +4,6 @@ import { Text } from "@astryxdesign/core/Text"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate, useParams } from "@tanstack/react-router"
 import { Pencil, Trash2 } from "lucide-react"
-import type { ReactNode } from "react"
 import { useState } from "react"
 
 import ClothingItemsTable, {
@@ -17,6 +16,7 @@ import {
   getClothingLocationItemsQuery,
   useClothingLocationById,
 } from "#/clothing/service/clothingLocationsQueries"
+import DetailList, { DetailRow } from "#/components/base/DetailList"
 import ErrorState from "#/components/base/ErrorState"
 import FormattedDate from "#/components/base/FormattedDate"
 import LoadingIndicator from "#/components/base/LoadingIndicator"
@@ -123,7 +123,7 @@ function LocationDetailContent({ location }: { location: ClothingLocation }) {
 function LocationDetailsSection({ location }: { location: ClothingLocation }) {
   return (
     <PageSubSection title="Details">
-      <dl className="grid grid-cols-1 gap-x-8 gap-y-2 md:grid-cols-[10rem_1fr] md:gap-y-1">
+      <DetailList>
         <DetailRow label="Typ">{LOCATION_TYPE_LABELS[location.type]}</DetailRow>
         <DetailRow label="Mitglied">
           <MemberName memberId={location.memberId} />
@@ -140,29 +140,8 @@ function LocationDetailsSection({ location }: { location: ClothingLocation }) {
           <FormattedDate value={location.metaData.lastModifiedAt} /> von{" "}
           {location.metaData.lastModifiedBy}
         </DetailRow>
-      </dl>
+      </DetailList>
     </PageSubSection>
-  )
-}
-
-function DetailRow({
-  label,
-  children,
-}: {
-  label: string
-  children: ReactNode
-}) {
-  return (
-    <div className="contents">
-      <dt>
-        <Text as="span" type="supporting">
-          {label}
-        </Text>
-      </dt>
-      <dd>
-        <Text as="span">{children}</Text>
-      </dd>
-    </div>
   )
 }
 

@@ -7,7 +7,7 @@ import {
   type TableColumn,
   useTablePagination,
 } from "@astryxdesign/core/Table"
-import { useQuery } from "@tanstack/react-query"
+import { hashKey, useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 
 import MovementLocationName from "#/clothing/components/history/MovementLocationName"
@@ -16,7 +16,10 @@ import {
   MOVEMENT_REASON_LABELS,
 } from "#/clothing/components/history/movementLabels"
 import ClothingItemLink from "#/clothing/components/shared/ClothingItemLink"
-import type { ClothingMovement } from "#/clothing/model/clothingMovements"
+import type {
+  ClothingMovement,
+  ListClothingMovementsParams,
+} from "#/clothing/model/clothingMovements"
 import { getClothingMovementsQuery } from "#/clothing/service/clothingMovementsQueries"
 import ErrorState from "#/components/base/ErrorState"
 import FormattedDate from "#/components/base/FormattedDate"
@@ -75,19 +78,30 @@ const COLUMNS: TableColumn<ClothingMovement>[] = [
   },
 ]
 
+type MovementFilter = Omit<ListClothingMovementsParams, "page" | "size">
+
 interface MovementHistoryTableProps {
+  filter?: MovementFilter
   showItem?: boolean
+  emptyStateTitle?: string
 }
 
 /** The movement log, newest first, loaded page by page from the server. */
 export default function MovementHistoryTable({
+  filter = {},
   showItem = true,
+  emptyStateTitle = "Keine Einträge gefunden.",
 }: MovementHistoryTableProps) {
-  const [page, setPage] = useState(1)
+  // The page belongs to a filter; another filter starts on page 1 again.
+  const filterKey = hashKey([filter])
+  const [pageOfFilter, setPageOfFilter] = useState({ filterKey, page: 1 })
+  const page = pageOfFilter.filterKey === filterKey ? pageOfFilter.page : 1
+  const setPage = (newPage: number) =>
+    setPageOfFilter({ filterKey, page: newPage })
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
 
   const { data, isError } = useQuery(
-    getClothingMovementsQuery({ page, size: pageSize }),
+    getClothingMovementsQuery({ ...filter, page, size: pageSize }),
   )
 
   const totalItems = data?.totalItems ?? 0
@@ -125,7 +139,7 @@ export default function MovementHistoryTable({
       rowIndexStart={(page - 1) * pageSize + 1}
       rowCount={totalItems}
       plugins={{ pagination: paginationPlugin }}
-      emptyState={<EmptyState title="Keine Einträge gefunden." isCompact />}
+      emptyState={<EmptyState title={emptyStateTitle} isCompact />}
     />
   )
 }
