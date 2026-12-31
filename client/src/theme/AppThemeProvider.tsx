@@ -67,6 +67,10 @@ interface RouterLinkProps {
 
 function RouterLink({ to, href, ...rest }: RouterLinkProps) {
   const destination = to ?? href ?? "/"
+  // Server endpoints are not routes of this app.
+  if (destination.startsWith("/api/")) {
+    return <a href={destination} {...rest} />
+  }
   return <Link to={destination as never} {...(rest as object)} />
 }
 

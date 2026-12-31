@@ -27,7 +27,7 @@ test.describe("Clothing history", () => {
       "Kein Standort",
       poolLocation.name,
       "Erstzuordnung",
-      process.env.E2E_KLEIDERWART_USERNAME ?? "",
+      /^test-kleiderwart-/,
     ])
   })
 

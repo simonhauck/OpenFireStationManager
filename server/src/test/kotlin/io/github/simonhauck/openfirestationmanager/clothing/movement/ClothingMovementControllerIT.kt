@@ -6,10 +6,6 @@ import io.github.simonhauck.openfirestationmanager.clothing.item.ClothingItemCon
 import io.github.simonhauck.openfirestationmanager.clothing.location.ClothingLocation
 import io.github.simonhauck.openfirestationmanager.clothing.location.ClothingLocationControllerCalls
 import io.github.simonhauck.openfirestationmanager.clothing.location.LocationType
-import io.github.simonhauck.openfirestationmanager.security.auth.AuthControllerCalls
-import io.github.simonhauck.openfirestationmanager.usermanagement.AdminUserControllerCalls
-import io.github.simonhauck.openfirestationmanager.usermanagement.CreateUserRequest
-import io.github.simonhauck.openfirestationmanager.usermanagement.UserRole
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.TimeZone
@@ -26,8 +22,6 @@ class ClothingMovementControllerIT : IntegrationTest() {
     @Autowired private lateinit var movementCalls: ClothingMovementControllerCalls
     @Autowired private lateinit var locationCalls: ClothingLocationControllerCalls
     @Autowired private lateinit var itemCalls: ClothingItemControllerCalls
-    @Autowired private lateinit var adminUserCalls: AdminUserControllerCalls
-    @Autowired private lateinit var authCalls: AuthControllerCalls
     @Autowired private lateinit var jdbcTemplate: JdbcTemplate
 
     @Test
@@ -173,7 +167,7 @@ class ClothingMovementControllerIT : IntegrationTest() {
 
     @Test
     fun `should reject callers without the KLEIDERWART role`() {
-        val response = movementCalls.listMovementsExpectingError(createRegularUserCookie())
+        val response = movementCalls.listMovementsExpectingError(cookieWithRoles())
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
     }
@@ -222,20 +216,4 @@ class ClothingMovementControllerIT : IntegrationTest() {
             locationId = location.id,
             memberId = location.memberId,
         )
-
-    private fun createRegularUserCookie(): String {
-        val username = "user-${System.nanoTime()}"
-        adminUserCalls.createUser(
-            CreateUserRequest(
-                username = username,
-                password = "password",
-                firstName = "Test",
-                lastName = "User",
-                roles = listOf(UserRole.USER),
-            ),
-            authCookie = validCookieHeader,
-        )
-        val loginResponse = authCalls.login(username = username, password = "password")
-        return authCalls.extractAuthCookie(loginResponse) ?: error("Login failed")
-    }
 }

@@ -5,6 +5,11 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       DB_URL: ${DB_URL}
-      REMEMBER_ME_KEY: ${REMEMBER_ME_KEY}
+      OIDC_ISSUER_URI: ${OIDC_ISSUER_URI}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      # Client roles, comma-separated (docs/role-mapping.md)
+      OIDC_ROLE_ADMIN: ${OIDC_ROLE_ADMIN:-ofsm-admin}
+      OIDC_ROLE_KLEIDERWART: ${OIDC_ROLE_KLEIDERWART:-ofsm-kleiderwart}
     ports:
       - "${APP_PORT}:8080"

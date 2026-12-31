@@ -36,11 +36,7 @@ class MemberController(private val service: MemberService) {
         summary = "List every member",
         description =
             "Returns the whole roster of people in the brigade (*Mitglied*), in the order they " +
-                "were added. The list is unpaginated.\n\n" +
-                "A member is a **person**, not a login. User accounts are managed separately " +
-                "under `/api/admin/users`, and the two are not linked — someone can be on the " +
-                "roster without ever signing in. Use this endpoint when you need people; use " +
-                "`listUsers` when you need credentials.",
+                "were added. The list is unpaginated.",
     )
     @ApiResponses(ApiResponse(responseCode = "200", description = "Every member on the roster."))
     fun getAllMembers(): List<Member> = service.getAllMembers()
@@ -78,9 +74,7 @@ class MemberController(private val service: MemberService) {
         summary = "Add a person to the roster",
         description =
             "Creates a new member. Names are not required to be unique, so check the existing " +
-                "roster first if you want to avoid a duplicate entry for the same person.\n\n" +
-                "This creates a person, not a login. If they also need to sign in, create a user " +
-                "account separately with `createUser`.",
+                "roster first if you want to avoid a duplicate entry for the same person.",
     )
     @ApiResponses(ApiResponse(responseCode = "200", description = "The newly created member."))
     @PreAuthorize("hasRole('ROLE_KLEIDERWART')")
@@ -126,7 +120,7 @@ class MemberController(private val service: MemberService) {
         description =
             "Deletes a member. This removes the person from the roster only — it has no effect " +
                 "on any clothing or storage location beyond clearing their ownership from linked " +
-                "`PERSONAL` locations. Those locations remain present, and no user account is touched.",
+                "`PERSONAL` locations. Those locations remain present.",
     )
     @ApiResponses(
         ApiResponse(responseCode = "204", description = "The member was removed."),

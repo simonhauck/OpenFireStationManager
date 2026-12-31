@@ -1,12 +1,55 @@
+# Evaluation setup: OFSM, PostgreSQL and Keycloak with the demo realm. Never expose it to the internet.
+#
+# Run it from a clone of the repository and sign in at http://localhost:8080 with admin/admin,
+# kleiderwart/kleiderwart or user/user. Keycloak admin console: http://localhost:8180/admin (admin/admin).
+#
+# The app shares Keycloak's network because the app and the browser must reach Keycloak under the same
+# issuer URL, http://localhost:8180/realms/ofsm.
+
 services:
   open-fire-station-manager:
     image: ghcr.io/simonhauck/open-fire-station-manager:latest
     restart: unless-stopped
+    network_mode: "service:keycloak"
+    depends_on:
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
     environment:
       DB_URL: jdbc:postgresql://db:5432/ofsm?user=postgres&password=postgres
       SPRING_PROFILES_ACTIVE: prod
+      OIDC_ISSUER_URI: http://localhost:8180/realms/ofsm
+      OIDC_CLIENT_ID: ofsm
+      OIDC_CLIENT_SECRET: ofsm-dev-secret
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.0
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm"]
     ports:
-      - "13841:8080"
+      - "8080:8080" # OFSM (the app shares this network namespace)
+      - "8180:8180" # Keycloak
+    environment:
+      KC_HTTP_PORT: "8180"
+      KC_HOSTNAME: http://localhost:8180
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - ../infrastructure/local/keycloak/ofsm-realm.json:/opt/keycloak/data/import/ofsm-realm.json:ro
+    healthcheck:
+      # The image ships neither curl nor wget; talk to the management port (9000) via bash /dev/tcp.
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -Eq '"status" *: *"UP"' <&3
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
 
   db:
     image: postgres:18

@@ -29,7 +29,8 @@ JDBC for persistence, PostgreSQL as the database, and SpringDoc OpenAPI for API 
 - Keep all endpoints under the `/api/**` namespace.
 - Use `/api/admin/**` for admin-only endpoints.
 - Keep protected API routes outside `/api/public/**` unless there is an explicit exception.
-- Authentication uses server-side session + remember-me cookies; frontend should use cookie credentials, not browser token storage.
+- Authentication is delegated to an OpenID Connect provider (`spring.security.oauth2.client.*`, registration `ofsm`); the server keeps the result in a server-side session (`OFSM_AUTH` cookie). Sessions are persisted in PostgreSQL with Spring Session JDBC (tables `SPRING_SESSION*` from migration V026, `spring.session.jdbc.initialize-schema: never`; nightly cleanup), so restarts do not sign anyone out; anything stored in the session must be `Serializable`. Cookie settings come from `server.servlet.session.*`; its short timeout only covers a login in progress. Signed-in sessions use `app.auth.session.idle-timeout` and end after `app.auth.session.max-age` even while in use (`SessionMaxAgeFilter`), which renews roles through the provider. The frontend uses cookie credentials, not browser token storage.
+- Roles are the provider's client roles (`resource_access.<client id>.roles`), mapped to OFSM roles through `app.auth.roles.mapping` (see `docs/role-mapping.md`); `ADMIN` implies every role. Everything under `/api/**` except `/api/public/**` and `/api/test/**` requires a signed-in user. There is no role for basic access: a user without a role (`/me` reports `roles: []`) may look up, check out and return clothing. Integration tests get sessions from the test-only `POST /api/test/session` endpoint; `OidcLoginIT` drives the real flow against `navikt/mock-oauth2-server`.
 
 All commands below are run from the repository root using the Gradle wrapper — there is no
 `gradlew` inside `server/`. Prefix tasks with `:server:` to scope them to this component.
@@ -75,7 +76,7 @@ container.
 
 - Name test classes with a `Test` or `Tests` suffix.
 - If a test class extends `IntegrationTest`, use the `IT` suffix (for example `AuthIT`,
-  `InitialAdminSetupIT`) instead of `IntegrationTest` in the class name.
+  `OidcLoginIT`) instead of `IntegrationTest` in the class name.
 - One `@Test` method per behaviour.
 - Prefer backtick test names for longer/descriptive Kotlin test cases, for example
   ``fun `should generate valid jwt token`()``.
@@ -186,7 +187,7 @@ Remove unused imports before committing. Do not use wildcard imports (`import fo
     `.tags(...)` list. A constant without a registered description yields an undescribed tag.
   - `@Operation(operationId = …, summary = …, description = …)`. **All three are required.**
     The `operationId` must be unique across the whole API; use `verb + Resource` in camelCase
-    (`listClothingItems`, `changeUserPassword`). The `description` should state what the endpoint
+    (`listClothingItems`, `deleteClothingType`). The `description` should state what the endpoint
     does, when to prefer a sibling endpoint, and any non-obvious consequence.
   - `@ApiResponse` for the success status and for every **domain-specific** failure (`404`,
     `409`, `422`, and any `400` with a meaning beyond schema validation).
@@ -215,7 +216,7 @@ Remove unused imports before committing. Do not use wildcard imports (`import fo
   on the wire, which is what the full-replacement `PATCH` endpoints rely on. See
   `server/docs/adr/0009-nullable-field-representation-in-openapi.md`.
 - Prefer interpolating a configured value over restating it. `OpenApiConfiguration` injects the
-  cookie names and remember-me validity rather than hardcoding them, so the documentation cannot
+  cookie name and session timeout rather than hardcoding them, so the documentation cannot
   contradict `application.yml`. Apply the same instinct to any other configurable fact.
 
 ### Test-profile seeding controllers
@@ -283,7 +284,7 @@ class ClothingTypeController(private val service: ClothingTypeService) {
     and the `Location` header are deliberately **not** used for CRUD resources — every client is the
     generated TypeScript binding, which reads the id from the body. Follow the existing CRUD
     controllers (`ClothingLocationController`, `ClothingTypeController`, `ClothingItemController`,
-    `AdminUserController`) rather than generic REST advice here. The one exception is
+    `MemberController`) rather than generic REST advice here. The one exception is
     `PrivacyPolicyAdminController`'s multipart upload, which returns `201` because it replaces a
     stored document rather than creating an addressable resource.
   - Return `404 Not Found` for missing resources. Where a resource is optional and may legitimately
@@ -315,38 +316,26 @@ from the `@Parameter` and `@field:Schema` annotations. Poor annotations therefor
 surface, but the rules above are strict because the annotations are the API documentation shared
 by all consumers — MCP is a secondary consumer (`docs/adr/0001`), not the reason for the rules.
 
-**Authenticating.** The API uses cookies, and the MCP server can only send static headers. Rather
-than a session cookie, use the **remember-me** cookie: it authenticates on its own, is stateless
-and signed, survives server restarts, and is valid for 30 days by default
-(`app.remember-me.token-validity`, `P30D`). That turns re-authentication into a monthly chore
-instead of a per-session one.
-
-Start the backend, log in **with `rememberMe: true`**, and export the cookie before starting
+**Authenticating.** The API uses cookies, and the MCP server can only send static headers. There
+is no long-lived credential any more: sign in through the browser (OpenID Connect), copy the value
+of the `OFSM_AUTH` cookie from the browser's developer tools, and export it before starting
 OpenCode:
 
 ```sh
-export OFSM_AUTH_COOKIE=$(curl -s -i -X POST http://localhost:8080/api/public/auth/login \
-  -H 'Content-Type: application/json' \
-  -d '{"username":"chief","password":"secret","rememberMe":true}' \
-  | grep -i '^set-cookie: OFSM_AUTH_REMEMBER_ME=' \
-  | sed 's/.*OFSM_AUTH_REMEMBER_ME=\([^;]*\).*/\1/')
+export OFSM_AUTH_COOKIE=<value of the OFSM_AUTH cookie>
 ```
 
-Note the cookie name is `OFSM_AUTH_REMEMBER_ME` — it is derived in `application.yml` as
-`${server.servlet.session.cookie.name}_REMEMBER_ME`, so it tracks the session cookie name. If you
-rename either, `OpenApiConfiguration` picks the new names up automatically, but the `curl` above
-and `opencode.jsonc` must be updated by hand.
-
-Re-export and restart OpenCode when calls start returning `401`. The agent inherits the full
-rights of whichever account you use, and because `ADMIN` implicitly holds every role, an admin
-cookie grants reach over user management and legal-document deletion. Pick the account
-accordingly.
+The session expires after the idle timeout (`app.auth.session.idle-timeout`, 12 hours by default)
+and at the latest 24 hours after sign-in. Re-export and restart OpenCode when calls start returning `401`. The agent
+inherits the full rights of whichever account you signed in with, and because `ADMIN` implicitly
+holds every role, an admin session grants reach over legal-document deletion.
+Pick the account accordingly.
 
 **Browser-based login.** There is no built-in flow that opens a login page. The package's
 `AuthProvider` interface is the extension point, but it is library-only and not reachable through
 the `npx` CLI. Implementing one means wrapping `OpenAPIServer` in a small local package — the
-Playwright login in `client/tests/global-setup.ts` is a working precedent for extracting the
-`httpOnly` cookie from a real browser session.
+Keycloak sign-in in `client/tests/specs/auth.spec.ts` is a working precedent for driving a real
+browser login.
 
 **Narrowing the surface.** All 46 operations load by default, which is a lot of context. Two ways
 to trim it, both set via `environment` in `opencode.jsonc`:
@@ -355,7 +344,7 @@ to trim it, both set via `environment` in `opencode.jsonc`:
   (`list-api-endpoints`, `get-api-endpoint-schema`, `invoke-api-endpoint`). Much cheaper, at the
   cost of an extra round trip before each call.
 - Tag filters keep administration out of reach entirely. The tags exist for exactly this:
-  `Admin - Users` and `Admin - Legal` cover every destructive administrative operation.
+  `Admin - Legal` covers the destructive administrative operations.
 
 Tag filtering is a tool-surface control, **not** authorisation — the server still enforces roles.
 
@@ -369,7 +358,7 @@ Tag filtering is a tool-surface control, **not** authorisation — the server st
 - Repositories should expose only the concrete operations needed by the feature (for example `findByUsername`,
   `existsByUsername`, `save`, `count`) to keep behavior obvious.
 - Schema migrations use a **custom Kotlin migration runner** (not Flyway or Liquibase). Each migration is a `@Component` implementing the `DatabaseMigration` interface (`val id: String`, `fun execute(jdbcTemplate: JdbcTemplate)`). The runner fires automatically on startup, sorts migrations by `id`, and skips already-applied ones (tracked in the `schema_migrations` table).
-- Name migration classes `V<NNN><PascalCaseDescription>` (e.g. `V017CreatePrivacyPolicyTable`). Set the `id` to `V<NNN>__<snake_case_description>` with two underscores (e.g. `"V017__create_privacy_policy_table"`). **Check the highest number actually present in `migration/` before picking one** — this line has gone stale before, and V009 and V017 each ended up used by two different migrations as a result. The runner tolerates it (it sorts by `id`, which stays unique), but the ordering between same-numbered migrations is then alphabetical and not what you intended. The next available version number is **V026**.
+- Name migration classes `V<NNN><PascalCaseDescription>` (e.g. `V017CreatePrivacyPolicyTable`). Set the `id` to `V<NNN>__<snake_case_description>` with two underscores (e.g. `"V017__create_privacy_policy_table"`). **Check the highest number actually present in `migration/` before picking one** — this line has gone stale before, and V009 and V017 each ended up used by two different migrations as a result. The runner tolerates it (it sorts by `id`, which stays unique), but the ordering between same-numbered migrations is then alphabetical and not what you intended. The next available version number is **V029**.
 - The `compose.yml` spins up `postgres:latest` on a random host port; `application.yml` uses
   Docker Compose lifecycle `start_only` so the container persists across restarts.
 - Database credentials for local dev: `POSTGRES_USER=myuser`, `POSTGRES_PASSWORD=secret`,

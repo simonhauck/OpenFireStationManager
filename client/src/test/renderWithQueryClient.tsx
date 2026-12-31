@@ -27,9 +27,6 @@ export function createTestQueryClient(roles: UserRole[] = ["KLEIDERWART"]) {
       firstName: "Test",
       lastName: "User",
       roles,
-      enabled: true,
-      id: 1,
-      metaData: testMetaData,
     },
   }
   queryClient.setQueryData(meQuery().queryKey, authState)

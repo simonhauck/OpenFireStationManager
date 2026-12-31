@@ -13,6 +13,24 @@ spring:
       idle-timeout: 30000 # release idle connections after 30 s → pool drains to 0
       connection-timeout: 30000 # wait up to 30 s for a connection (handles cold starts)
       initialization-fail-timeout: -1 # don't fail on startup if DB is scaled to 0
+  session:
+    jdbc:
+      initialize-schema: never
+      # Nightly, so that a database that scales to zero can sleep.
+      cleanup-cron: 0 0 3 * * *
+  security:
+    oauth2:
+      client:
+        registration:
+          ofsm:
+            provider: ofsm
+            client-id: ${OIDC_CLIENT_ID:ofsm}
+            client-secret: ${OIDC_CLIENT_SECRET:ofsm-dev-secret}
+            authorization-grant-type: authorization_code
+            scope: openid,profile,email
+        provider:
+          ofsm:
+            issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8180/realms/ofsm}
 server:
   request:
     header:
@@ -20,17 +38,27 @@ server:
         strategy: framework
   servlet:
     session:
+      # Only for a login in progress; see app.auth.session for signed-in users.
+      timeout: 30m
       cookie:
         name: OFSM_AUTH
         http-only: true
         secure: true
-        same-site: strict
+        # With strict, the cookie is missing on the redirect back from the provider.
+        same-site: lax
 
 app:
-  remember-me:
-    key: ${REMEMBER_ME_KEY:change-me-in-prod}
-    token-validity: ${REMEMBER_ME_TOKEN_VALIDITY:P30D}
-    token-name: ${server.servlet.session.cookie.name}_REMEMBER_ME
+  auth:
+    username-claim: preferred_username
+    session:
+      idle-timeout: ${SESSION_TIMEOUT:12h}
+      # Ends the session even while in use, so that disabled accounts and changed roles take effect.
+      max-age: ${SESSION_MAX_AGE:24h}
+    roles:
+      # OFSM role -> roles on the OIDC client, comma-separated. See docs/role-mapping.md.
+      mapping:
+        ADMIN: ${OIDC_ROLE_ADMIN:ofsm-admin}
+        KLEIDERWART: ${OIDC_ROLE_KLEIDERWART:ofsm-kleiderwart}
 
 springdoc:
   model-converters:

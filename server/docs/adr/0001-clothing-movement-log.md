@@ -57,5 +57,5 @@ Preparing the history view (#476) showed that the log lost information. Deleting
 
 ### Consequences
 
-- V025 fills in the current name for locations that still exist. For a location that is already gone it stores "Gelöschter Standort" where the code always set a value, and "Unbekannt" where "no location" and "deleted" can no longer be told apart. Owners are not backfilled.
+- V028 fills in the current name for locations that still exist. For a location that is already gone it stores "Gelöschter Standort" where the code always set a value, and "Unbekannt" where "no location" and "deleted" can no longer be told apart. Owners are not backfilled.
 - Movements missing from before this change stay missing. There is still no synthetic backfill.
