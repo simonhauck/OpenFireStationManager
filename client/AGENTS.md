@@ -128,7 +128,7 @@ session cookie into its `storageState` file:
 |---------------|---------------|-------------------------------------|
 | `admin`       | `ADMIN`       | `playwright/.auth/admin.json`       |
 | `kleiderwart` | `KLEIDERWART` | `playwright/.auth/kleiderwart.json` |
-| `user`        | `USER`        | `playwright/.auth/user.json`        |
+| `user`        | none          | `playwright/.auth/user.json`        |
 
 Only `tests/specs/auth.spec.ts` signs in for real: it uses the local Keycloak from
 `infrastructure/local/docker-compose.yml` (demo user `admin` / `admin`), which must be running.

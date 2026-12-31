@@ -50,14 +50,13 @@ All credentials below are for local development only and must never be used anyw
 ### Demo users
 
 The password equals the username. The role names deliberately differ from OFSM's own
-(`USER`, `KLEIDERWART`, `ADMIN`) so the role mapping is exercised.
+(`KLEIDERWART`, `ADMIN`) so the role mapping is exercised.
 
 |   Username    |   Password    |    Client role     |
 |---------------|---------------|--------------------|
 | `admin`       | `admin`       | `ofsm-admin`       |
 | `kleiderwart` | `kleiderwart` | `ofsm-kleiderwart` |
-| `user`        | `user`        | `ofsm-user`        |
-| `norole`      | `norole`      | none               |
+| `user`        | `user`        | none               |
 
 The client carries a mapper that writes its roles to `resource_access.ofsm.roles` in the access
 token, the ID token and the UserInfo response.

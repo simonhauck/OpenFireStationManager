@@ -30,13 +30,11 @@ class McpToolArguments(private val arguments: Map<String, Any?>) {
     }
 }
 
-/** [requiredRoles] must match the REST endpoint that offers the same data. */
 class McpTool(
     val name: String,
     val title: String,
     val description: String,
     val inputSchema: Map<String, Any>,
-    val requiredRoles: Set<UserRole>,
     val handler: (McpToolArguments) -> Any,
 ) {
     fun definition(): Map<String, Any> =
@@ -74,7 +72,6 @@ class McpToolRegistry(
                         "as `Einsatzjacke` or `Helm`. Start here to learn the valid type names " +
                         "and ids.",
                 inputSchema = NO_ARGUMENTS,
-                requiredRoles = ANY_OFSM_ROLE,
             ) {
                 clothingTypeService.getAllTypes()
             },
@@ -86,7 +83,6 @@ class McpToolRegistry(
                         "shared pool and the laundry, including locations flagged " +
                         "`onlyVisibleForKleiderwart`.",
                 inputSchema = NO_ARGUMENTS,
-                requiredRoles = ANY_OFSM_ROLE,
             ) {
                 clothingLocationService.getAllLocations()
             },
@@ -111,7 +107,6 @@ class McpToolRegistry(
                             ),
                         required = listOf("barcode"),
                     ),
-                requiredRoles = ANY_OFSM_ROLE,
             ) { arguments ->
                 clothingItemLookupService.findByBarcode(
                     arguments.requireString("barcode"),
@@ -149,7 +144,6 @@ class McpToolRegistry(
                             ),
                         required = listOf("query"),
                     ),
-                requiredRoles = ANY_OFSM_ROLE,
             ) { arguments ->
                 clothingItemLookupService.search(
                     arguments.requireString("query"),
@@ -164,7 +158,6 @@ class McpToolRegistry(
                     "Returns the roster of people in the brigade (`Mitglied`). A member is a " +
                         "person, not a login.",
                 inputSchema = NO_ARGUMENTS,
-                requiredRoles = ANY_OFSM_ROLE,
             ) {
                 memberService.getAllMembers()
             },
@@ -177,13 +170,6 @@ class McpToolRegistry(
      */
     fun call(name: String, arguments: McpToolArguments): Map<String, Any> {
         val tool = toolsByName[name] ?: throw McpInvalidParamsException("Unknown tool: $name")
-
-        if (tool.requiredRoles.none { currentUserProvider.checkCurrentUserHasRole(it) }) {
-            return errorResult(
-                "Access denied: this tool requires one of the OFSM roles " +
-                    tool.requiredRoles.joinToString { it.name },
-            )
-        }
 
         val result =
             try {
@@ -206,8 +192,6 @@ class McpToolRegistry(
 
     private companion object {
         const val SEARCH_LIMIT = 50
-
-        val ANY_OFSM_ROLE: Set<UserRole> = UserRole.entries.toSet()
 
         val NO_ARGUMENTS: Map<String, Any> = objectSchema(properties = emptyMap())
 

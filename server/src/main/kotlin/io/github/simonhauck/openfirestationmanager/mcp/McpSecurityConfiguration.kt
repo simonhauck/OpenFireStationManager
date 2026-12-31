@@ -85,7 +85,6 @@ class McpSecurityConfiguration(
                 }
             }
             .exceptionHandling { it.authenticationEntryPoint(entryPoint) }
-            // Each tool checks the OFSM roles itself.
             .authorizeHttpRequests { it.anyRequest().authenticated() }
             .build()
     }

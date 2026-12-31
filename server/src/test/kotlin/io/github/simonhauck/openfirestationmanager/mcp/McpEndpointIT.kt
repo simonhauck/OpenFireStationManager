@@ -32,13 +32,13 @@ class McpEndpointIT : IntegrationTest() {
             .build()
 
     @Test
-    fun `a token with a mapped role lists and calls a read-only tool`() {
+    fun `a token without any role lists and calls a read-only tool`() {
         val typeName = "Mcp-${UUID.randomUUID()}"
         typeCalls.createType(
             CreateOrUpdateClothingTypeRequest(name = typeName),
             authCookie = validCookieHeader,
         )
-        val token = accessToken(audience = "ofsm-mcp", roles = listOf("ofsm-user"))
+        val token = accessToken(audience = "ofsm-mcp", roles = emptyList())
 
         val initialize =
             mcp(

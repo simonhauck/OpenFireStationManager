@@ -27,7 +27,7 @@ reviewed by the maintainer on 2026-11-19.
   `UserAccount`, `UserService`, `UserRepository`, the role converters and the password encoder.
   Nothing in the domain references a user row: audit fields store a username string and `Member`
   is deliberately unlinked (ADR-0007). Just-in-time provisioning would recreate the role-drift
-  problem, and dropping the table removes the password hashes. The `UserRole` enum stays.
+  problem, and dropping the table removes the password hashes. The `UserRole` enum stays, without `USER`.
 - **No SCIM and no role sync.** Roles are read from token claims at sign-in and change at the next
   sign-in, which the maximum session age (see below) forces regularly.
 
@@ -81,10 +81,10 @@ reviewed by the maintainer on 2026-11-19.
   and the UserInfo response are read.
 - **`ADMIN` implies every role**, expanded once in the role mapper, so `/me`, `@PreAuthorize` and
   `checkCurrentUserHasRole` agree without a Spring `RoleHierarchy`.
-- **A user without a mapped role may sign in but gets no API access.** Everything under `/api/**`
-  except `/api/public/**` requires at least one OFSM role, and the client shows a "Kein Zugriff"
-  page. This is easier to diagnose than a failed login, and it keeps "authenticated" from meaning
-  "anyone in a municipal realm".
+- **There is no role for basic access.** Every signed-in user may look up, check out and return clothing;
+  `KLEIDERWART` and `ADMIN` add to that. The former `USER` role was dropped because every account had it
+  anyway. As a consequence, anyone who can sign in at the provider can use OFSM. A station that shares its
+  realm with others has to restrict access in Keycloak.
 
 ### Machine clients
 

@@ -11,14 +11,13 @@ import ThemeToggle from "./ThemeToggle"
 type MenuItem = {
   label: string
   href: string
-  allowedRoles?: ("KLEIDERWART" | "ADMIN" | "USER")[]
+  allowedRoles?: ("KLEIDERWART" | "ADMIN")[]
 }
 
 const MENU_ITEMS: MenuItem[] = [
   {
     label: "Pool Klamotten",
     href: "/pool-clothing",
-    allowedRoles: ["USER"],
   },
   {
     label: "Klamotten Management",

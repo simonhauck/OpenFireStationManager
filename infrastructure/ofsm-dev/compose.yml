@@ -11,6 +11,5 @@ services:
       # Client roles, comma-separated (docs/role-mapping.md)
       OIDC_ROLE_ADMIN: ${OIDC_ROLE_ADMIN:-ofsm-admin}
       OIDC_ROLE_KLEIDERWART: ${OIDC_ROLE_KLEIDERWART:-ofsm-kleiderwart}
-      OIDC_ROLE_USER: ${OIDC_ROLE_USER:-ofsm-user}
     ports:
       - "${APP_PORT}:8080"

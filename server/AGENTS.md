@@ -30,7 +30,7 @@ JDBC for persistence, PostgreSQL as the database, and SpringDoc OpenAPI for API 
 - Use `/api/admin/**` for admin-only endpoints.
 - Keep protected API routes outside `/api/public/**` unless there is an explicit exception.
 - Authentication is delegated to an OpenID Connect provider (`spring.security.oauth2.client.*`, registration `ofsm`); the server keeps the result in a server-side session (`OFSM_AUTH` cookie). Sessions are persisted in PostgreSQL with Spring Session JDBC (tables `SPRING_SESSION*` from migration V026, `spring.session.jdbc.initialize-schema: never`; nightly cleanup), so restarts do not sign anyone out; anything stored in the session must be `Serializable`. Cookie settings come from `server.servlet.session.*`; its short timeout only covers a login in progress. Signed-in sessions use `app.auth.session.idle-timeout` and end after `app.auth.session.max-age` even while in use (`SessionMaxAgeFilter`), which renews roles through the provider. The frontend uses cookie credentials, not browser token storage.
-- Roles are the provider's client roles (`resource_access.<client id>.roles`), mapped to OFSM roles through `app.auth.roles.mapping` (see `docs/role-mapping.md`); `ADMIN` implies every role. Everything under `/api/**` except `/api/public/**` and `/api/test/**` requires at least one OFSM role (users without one get `403`; `/me` still reports `roles: []`). Integration tests get sessions from the test-only `POST /api/test/session` endpoint; `OidcLoginIT` drives the real flow against `navikt/mock-oauth2-server`.
+- Roles are the provider's client roles (`resource_access.<client id>.roles`), mapped to OFSM roles through `app.auth.roles.mapping` (see `docs/role-mapping.md`); `ADMIN` implies every role. Everything under `/api/**` except `/api/public/**` and `/api/test/**` requires a signed-in user. There is no role for basic access: a user without a role (`/me` reports `roles: []`) may look up, check out and return clothing. Integration tests get sessions from the test-only `POST /api/test/session` endpoint; `OidcLoginIT` drives the real flow against `navikt/mock-oauth2-server`.
 - `/mcp` (and `/.well-known/oauth-protected-resource/**`) has its own stateless filter chain (`mcp/McpSecurityConfiguration`): bearer access tokens from the same issuer, `aud` checked against `app.auth.mcp.accepted-audiences`, roles from the access token through the same `RoleMapper`, no session and no cookie. See "Consuming the API over MCP" below.
 
 All commands below are run from the repository root using the Gradle wrapper — there is no
@@ -339,9 +339,9 @@ one JSON response (`McpController`). Supported methods are `initialize`, `ping`,
 names reuse the `operationId` of the matching REST endpoint. When adding a tool:
 
 - Call the same service as the REST endpoint; never duplicate domain logic in the tool.
-- Set `requiredRoles` to what the REST endpoint enforces (any OFSM role for everything under
-  `/api/**`, plus the `@PreAuthorize` role if there is one), and pass role-dependent flags such as
-  `isKleiderwart` exactly as the controller does.
+- The current tools need no role, like their REST endpoints. A tool for an endpoint with
+  `@PreAuthorize` must check that role itself. Pass role-dependent flags such as `isKleiderwart` exactly
+  as the controller does.
 - Report failures the caller can act on (not found, missing role, invalid value) as a tool result
   with `isError: true`; only malformed calls become JSON-RPC errors.
 - Write tools need their own review; the initial set is read-only on purpose.
@@ -357,10 +357,10 @@ names reuse the `operationId` of the matching REST endpoint. When adding a tool:
 
 The browser shows the Keycloak login (demo users in `infrastructure/local/README.md`) and a
 consent screen; afterwards the agent calls tools with that user's OFSM roles. The dev realm allows
-anonymous registration only for redirect URIs on `localhost`/`127.0.0.1` and adds the `ofsm`
-audience through the default client scope `ofsm-mcp` (details and open questions in
+anonymous registration only for redirect URIs on `localhost`/`127.0.0.1` and adds the `ofsm-mcp`
+audience and the roles through the default client scopes `ofsm-mcp` and `ofsm-roles` (details and open questions in
 `docs/mcp-spike.md`). A production realm needs the same client registration policies and client
-scope, with trusted hosts and audiences adjusted to the deployment.
+scopes, with trusted hosts and audiences adjusted to the deployment.
 
 Each tool call acts with the full OFSM roles of the signed-in account. Pick the account
 accordingly; `ADMIN` implies every role.

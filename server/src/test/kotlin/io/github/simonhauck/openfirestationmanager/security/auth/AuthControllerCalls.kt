@@ -4,7 +4,6 @@ import io.github.simonhauck.openfirestationmanager.testutil.exchange
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
-import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
 import org.springframework.test.web.servlet.client.RestTestClient
@@ -20,8 +19,8 @@ class AuthControllerCalls(private val restTestClient: RestTestClient) {
         )
     }
 
-    fun protectedEndpoint(authCookie: String? = null): ResponseEntity<ProblemDetail> {
-        return restTestClient.exchange<ProblemDetail>(
+    fun protectedEndpoint(authCookie: String? = null): ResponseEntity<String> {
+        return restTestClient.exchange<String>(
             "/api/clothing/types",
             HttpMethod.GET,
             HttpEntity<Unit>(headersWithCookie(authCookie)),

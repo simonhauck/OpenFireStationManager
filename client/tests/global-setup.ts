@@ -93,7 +93,7 @@ export default async function globalSetup() {
       username: `test-user-${runId}`,
       firstName: "Test",
       lastName: "User",
-      roles: ["USER"],
+      roles: [],
       authFile: path.join(process.cwd(), "playwright/.auth/user.json"),
     },
   ]

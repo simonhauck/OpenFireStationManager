@@ -20,7 +20,7 @@ The `type` replaces the older `shouldBeShownOnDashboard` boolean: dashboard visi
 
 ### Kleiderwart
 
-The clothing officer role (`UserRole.KLEIDERWART`). Manages clothing types, items, and locations. Distinct from `ADMIN` and `USER`.
+The clothing officer role (`UserRole.KLEIDERWART`). Manages clothing types, items, and locations. Distinct from `ADMIN`, which implies it.
 
 ### Barcode
 
@@ -103,7 +103,7 @@ The upload/delete admin API lives under `/api/admin/privacy-policy` (ADMIN-only,
 
 ### CurrentUser
 
-The authenticated principal: who the caller signed in as through the OpenID Connect provider. Nothing about it is stored — there is no user table. `username`, `firstName`, `lastName`, optional `email` and `roles` come from the provider's tokens at sign-in, and the roles (`USER`, `ADMIN`, `KLEIDERWART`) are mapped from the provider's role names (see ADR-0010). It is returned by `/api/public/auth/me`, and its `username` is what lands in `createdBy` and `lastModifiedBy`.
+The authenticated principal: who the caller signed in as through the OpenID Connect provider. Nothing about it is stored — there is no user table. `username`, `firstName`, `lastName`, optional `email` and `roles` come from the provider's tokens at sign-in, and the roles (`ADMIN`, `KLEIDERWART`) are mapped from the provider's role names (see ADR-0010). A user without a role has basic access: look up, take out and return clothing. It is returned by `/api/public/auth/me`, and its `username` is what lands in `createdBy` and `lastModifiedBy`.
 
 A `CurrentUser` is *not* a person. Tablets in the station run shared logins that belong to nobody, and most people in the organisation never get a login at all — so the signed-in user is *not* a reliable identifier of who is physically performing an action. The person is modelled separately as a `Member`, and the two are **not linked** (see `Member`).
 
@@ -127,4 +127,4 @@ Deleting a member sets `member_id` to null on their locations rather than blocki
 
 The association is written from the location side only. `Member` views list a member's locations read-only. Only the `memberId` crosses the wire — member names are resolved client-side from the members list, which the client needs anyway for the location form's member picker.
 
-**API:** `/api/members`. Reads are open to any authenticated user, because the tablet checkout flow runs as `USER` and needs member names to render location labels. Create, update, and delete require `KLEIDERWART`. Any later self-service capability (a member editing their own desired size) gets its own endpoint rather than relaxing these.
+**API:** `/api/members`. Reads are open to any authenticated user, because the tablet checkout flow runs without a role and needs member names to render location labels. Create, update, and delete require `KLEIDERWART`. Any later self-service capability (a member editing their own desired size) gets its own endpoint rather than relaxing these.

@@ -3,7 +3,7 @@ import { hasRequiredRole, loginUrl } from "./auth.utils"
 
 describe("hasRequiredRole", () => {
   it("returns true when the user holds one of the required roles", () => {
-    expect(hasRequiredRole(["USER", "KLEIDERWART"], ["KLEIDERWART"])).toBe(true)
+    expect(hasRequiredRole(["KLEIDERWART"], ["KLEIDERWART"])).toBe(true)
   })
 
   it("treats ADMIN as holding every role", () => {
@@ -11,7 +11,7 @@ describe("hasRequiredRole", () => {
   })
 
   it("returns false when the user holds none of the required roles", () => {
-    expect(hasRequiredRole(["USER"], ["KLEIDERWART", "ADMIN"])).toBe(false)
+    expect(hasRequiredRole([], ["KLEIDERWART", "ADMIN"])).toBe(false)
   })
 
   it("returns false for an empty role list unless the user is an admin", () => {

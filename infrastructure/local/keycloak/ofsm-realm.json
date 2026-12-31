@@ -22,10 +22,6 @@
 				{
 					"name": "ofsm-kleiderwart",
 					"description": "OFSM clothing warden (maps to KLEIDERWART)"
-				},
-				{
-					"name": "ofsm-user",
-					"description": "OFSM regular user (maps to USER)"
 				}
 			]
 		}
@@ -271,7 +267,7 @@
 		},
 		{
 			"name": "ofsm-mcp",
-			"description": "Access to the OFSM MCP endpoint: adds the audience ofsm-mcp and makes the OFSM client roles available to dynamically registered clients (full scope disabled)",
+			"description": "Access to the OFSM MCP endpoint: adds the audience ofsm-mcp",
 			"protocol": "openid-connect",
 			"attributes": {
 				"include.in.token.scope": "true",
@@ -293,6 +289,15 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "ofsm-roles",
+			"description": "Makes the OFSM client roles available to dynamically registered clients (full scope disabled)",
+			"protocol": "openid-connect",
+			"attributes": {
+				"include.in.token.scope": "false",
+				"display.on.consent.screen": "false"
+			}
 		}
 	],
 	"defaultDefaultClientScopes": [
@@ -302,14 +307,15 @@
 		"roles",
 		"web-origins",
 		"acr",
-		"ofsm-mcp"
+		"ofsm-mcp",
+		"ofsm-roles"
 	],
 	"defaultOptionalClientScopes": [],
 	"clientScopeMappings": {
 		"ofsm": [
 			{
-				"clientScope": "ofsm-mcp",
-				"roles": ["ofsm-admin", "ofsm-kleiderwart", "ofsm-user"]
+				"clientScope": "ofsm-roles",
+				"roles": ["ofsm-admin", "ofsm-kleiderwart"]
 			}
 		]
 	},
@@ -374,7 +380,7 @@
 				"subComponents": {},
 				"config": {
 					"allow-default-scopes": ["true"],
-					"allowed-client-scopes": ["ofsm-mcp"]
+					"allowed-client-scopes": ["ofsm-mcp", "ofsm-roles"]
 				}
 			},
 			{
@@ -452,23 +458,6 @@
 				{
 					"type": "password",
 					"value": "user",
-					"temporary": false
-				}
-			],
-			"realmRoles": ["default-roles-ofsm"],
-			"clientRoles": { "ofsm": ["ofsm-user"] }
-		},
-		{
-			"username": "norole",
-			"enabled": true,
-			"emailVerified": true,
-			"firstName": "Demo",
-			"lastName": "NoRole",
-			"email": "norole@ofsm.local",
-			"credentials": [
-				{
-					"type": "password",
-					"value": "norole",
 					"temporary": false
 				}
 			],

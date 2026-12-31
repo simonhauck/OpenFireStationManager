@@ -56,16 +56,16 @@ quartermaster sees the current stock at a glance and runs a stock-take without a
 
 ## Who can do what
 
-Roles stack rather than compete — an administrator implicitly holds every role.
+Everyone who can sign in may use the basics. Roles add to that.
 
 |     Role      |                                         Can                                          |
 |---------------|--------------------------------------------------------------------------------------|
-| `USER`        | Look up gear, take it out, and hand it back                                          |
+| *(no role)*   | Look up gear, take it out, and hand it back                                          |
 | `KLEIDERWART` | Everything above, plus manage the catalogue, move stock in bulk, and run stock-takes |
 | `ADMIN`       | Everything above, plus manage the legal pages                                        |
 
 Roles are assigned at your OpenID Connect provider (for example Keycloak) and mapped to these
-three in the server configuration, see [`docs/role-mapping.md`](docs/role-mapping.md).
+two in the server configuration, see [`docs/role-mapping.md`](docs/role-mapping.md).
 
 ---
 
@@ -85,8 +85,7 @@ docker compose up -d
 ```
 
 The app is then at **http://localhost:8080**. Sign in with one of the demo users (the password
-equals the username): `admin` (ADMIN), `kleiderwart` (KLEIDERWART), `user` (USER), or `norole`,
-who can sign in but has no access. Keycloak's admin console is at http://localhost:8180/admin
+equals the username): `admin` (ADMIN), `kleiderwart` (KLEIDERWART), or `user` (no role). Keycloak's admin console is at http://localhost:8180/admin
 (`admin` / `admin`). Startup takes a little longer than before because the app waits for Keycloak
 to become healthy.
 
@@ -100,15 +99,17 @@ to become healthy.
 
 OpenFireStationManager has no accounts of its own. Everyone signs in through **one** OpenID Connect
 provider; this guide uses Keycloak. Users, passwords and roles are managed there. OFSM reads the
-roles from the tokens at sign-in and maps them to `USER`, `KLEIDERWART` and `ADMIN`.
+roles from the tokens at sign-in and maps them to `KLEIDERWART` and `ADMIN`.
 
 ### Setting up Keycloak
 
 1. **Realm and users.** Use an existing realm or create one, and create the users of your station.
+   **Everyone in the realm who can sign in can look up, take out and return gear.** If the realm also
+   holds other people, use a separate realm for the station or restrict who may use the client.
 2. **Client.** Create an OpenID Connect client with *Client authentication* **on** (confidential)
    and the *Standard flow* enabled. Copy the client ID and the secret (tab *Credentials*).
-3. **Roles.** Create roles on that client (for example `ofsm-admin`, `ofsm-kleiderwart`, `ofsm-user`)
-   and assign them to users or groups. A user without any mapped role can sign in but has no access.
+3. **Roles.** Create roles on that client (for example `ofsm-admin` and `ofsm-kleiderwart`) and
+   assign them to users or groups. Everyone else needs no role.
 4. **URLs.** Set the valid redirect URI to `https://<your-host>/login/oauth2/code/ofsm` (or
    `https://<your-host>/*`) and the valid post logout redirect URI to `https://<your-host>/*`.
    `<your-host>` is the public address under which users open OFSM.
@@ -126,11 +127,10 @@ The server is configured through environment variables:
 | `OIDC_CLIENT_SECRET`    | Client secret of that client                                           |
 | `OIDC_ROLE_ADMIN`       | Client roles that grant `ADMIN`, comma-separated, default `ofsm-admin` |
 | `OIDC_ROLE_KLEIDERWART` | Client roles that grant `KLEIDERWART`, default `ofsm-kleiderwart`      |
-| `OIDC_ROLE_USER`        | Client roles that grant `USER`, default `ofsm-user`                    |
 | `SESSION_TIMEOUT`       | Idle timeout of an OFSM session, default `12h`                         |
 | `SESSION_MAX_AGE`       | Time after which even an active session is renewed, default `24h`      |
 
-Example for a station that uses client roles named `Admin`, `Kleiderkammer` and `Mitglied`:
+Example for a station that uses client roles named `Admin` and `Kleiderkammer`:
 
 ```bash
 OIDC_ISSUER_URI=https://login.example.org/realms/feuerwehr
@@ -138,7 +138,6 @@ OIDC_CLIENT_ID=ofsm
 OIDC_CLIENT_SECRET=...
 OIDC_ROLE_ADMIN=Admin
 OIDC_ROLE_KLEIDERWART=Kleiderkammer
-OIDC_ROLE_USER=Mitglied
 ```
 
 Role names are matched exactly and case-sensitively. The files in

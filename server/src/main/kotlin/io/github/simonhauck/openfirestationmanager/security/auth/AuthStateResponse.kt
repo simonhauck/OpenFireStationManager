@@ -45,8 +45,9 @@ data class CurrentUser(
     @field:Schema(
         description =
             "Effective roles, derived from the provider's roles through the server's role " +
-                "mapping. `ADMIN` is always reported together with every other role.",
-        example = "[\"USER\", \"KLEIDERWART\"]",
+                "mapping. Empty for a user with basic access only. `ADMIN` is always reported " +
+                "together with `KLEIDERWART`.",
+        example = "[\"KLEIDERWART\"]",
     )
     val roles: List<UserRole>,
 )

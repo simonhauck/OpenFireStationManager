@@ -54,7 +54,7 @@ describe("EntityNameLink", () => {
   })
 
   it("renders plain text when the user lacks the required role", () => {
-    renderLink(["USER"])
+    renderLink([])
 
     expect(screen.getByText("Max Mustermann")).not.toBeNull()
     expect(screen.queryByRole("link")).toBeNull()

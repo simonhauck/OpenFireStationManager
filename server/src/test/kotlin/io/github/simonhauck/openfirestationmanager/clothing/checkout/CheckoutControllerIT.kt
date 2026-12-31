@@ -14,7 +14,6 @@ import io.github.simonhauck.openfirestationmanager.clothing.movement.MovementRea
 import io.github.simonhauck.openfirestationmanager.clothing.type.ClothingType
 import io.github.simonhauck.openfirestationmanager.clothing.type.CreateOrUpdateClothingTypeRequest
 import io.github.simonhauck.openfirestationmanager.clothing.type.ProtectiveClothingTypeControllerCalls
-import io.github.simonhauck.openfirestationmanager.usermanagement.UserRole
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -379,5 +378,5 @@ class CheckoutControllerIT : IntegrationTest() {
             )
             .body!!
 
-    private fun createRegularUserCookie(): String = cookieWithRoles(UserRole.USER)
+    private fun createRegularUserCookie(): String = cookieWithRoles()
 }
