@@ -5,11 +5,9 @@ import io.github.simonhauck.openfirestationmanager.clothing.location.LocationTyp
 import io.github.simonhauck.openfirestationmanager.clothing.type.ClothingType
 import io.github.simonhauck.openfirestationmanager.common.PublicApiException
 import io.github.simonhauck.openfirestationmanager.db.EntityMetaData
+import io.github.simonhauck.openfirestationmanager.db.getNullableLong
+import io.github.simonhauck.openfirestationmanager.db.getUtcDateTime
 import java.sql.ResultSet
-import java.sql.Timestamp
-import java.time.ZoneId
-import java.time.ZoneOffset
-import java.time.ZonedDateTime
 import org.springframework.data.jdbc.core.mapping.AggregateReference
 import org.springframework.http.HttpStatus
 import org.springframework.jdbc.core.JdbcTemplate
@@ -107,21 +105,10 @@ class ClothingItemResolver(private val jdbcTemplate: JdbcTemplate) {
 
     private fun buildMetaData(rs: ResultSet, prefix: String): EntityMetaData {
         return EntityMetaData(
-            createdAt = rs.getZonedDateTime("${prefix}_created_at"),
+            createdAt = rs.getUtcDateTime("${prefix}_created_at"),
             createdBy = rs.getString("${prefix}_created_by"),
-            lastModifiedAt = rs.getZonedDateTime("${prefix}_last_modified_at"),
+            lastModifiedAt = rs.getUtcDateTime("${prefix}_last_modified_at"),
             lastModifiedBy = rs.getString("${prefix}_last_modified_by"),
         )
-    }
-
-    private fun ResultSet.getNullableLong(column: String): Long? {
-        val value = getLong(column)
-        return if (wasNull()) null else value
-    }
-
-    private fun ResultSet.getZonedDateTime(column: String): ZonedDateTime {
-        val timestamp: Timestamp? = getTimestamp(column)
-        return timestamp?.toInstant()?.atZone(ZoneId.of(ZoneOffset.UTC.id))
-            ?: ZonedDateTime.ofInstant(java.time.Instant.EPOCH, ZoneId.of(ZoneOffset.UTC.id))
     }
 }
