@@ -93,6 +93,13 @@ export class ClothingItemsPage {
     return this.page.getByRole("row").filter({ hasText: barcode })
   }
 
+  itemLink(barcode: string, typeName: string) {
+    return this.itemRow(barcode).getByRole("link", {
+      name: typeName,
+      exact: true,
+    })
+  }
+
   holderLink(barcode: string, memberName: string) {
     return this.itemRow(barcode).getByRole("link", {
       name: memberName,

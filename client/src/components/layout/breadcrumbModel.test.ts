@@ -6,6 +6,7 @@ describe("segmentLabel", () => {
     expect(segmentLabel("members")).toBe("Mitglieder")
     expect(segmentLabel("clothing-management")).toBe("Klamotten Management")
     expect(segmentLabel("new")).toBe("Neu")
+    expect(segmentLabel("history")).toBe("Historie")
   })
 
   it("returns the raw value for dynamic or unknown segments", () => {

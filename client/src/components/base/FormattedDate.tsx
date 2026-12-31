@@ -1,15 +1,17 @@
-import { formatDate, toValidDate } from "#/lib/date"
+import { formatDate, formatDateTime, toValidDate } from "#/lib/date"
 
 type FormattedDateProps = {
   value: string | Date
   fallback?: string
   locale?: string
+  showTime?: boolean
 }
 
 export default function FormattedDate({
   value,
   fallback = "-",
   locale,
+  showTime = false,
 }: FormattedDateProps) {
   const date = toValidDate(value)
 
@@ -17,7 +19,9 @@ export default function FormattedDate({
     return <span>{fallback}</span>
   }
 
-  const formatted = formatDate(date, locale)
+  const formatted = showTime
+    ? formatDateTime(date, locale)
+    : formatDate(date, locale)
 
   if (formatted === null) {
     return <span>{fallback}</span>

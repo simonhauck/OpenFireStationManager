@@ -1,9 +1,11 @@
 package io.github.simonhauck.openfirestationmanager.clothing.item
 
+import io.github.simonhauck.openfirestationmanager.clothing.movement.LocationChange
 import io.github.simonhauck.openfirestationmanager.clothing.movement.MovementReason
 import io.github.simonhauck.openfirestationmanager.clothing.movement.MovementService
 import io.github.simonhauck.openfirestationmanager.common.ConflictException
 import io.github.simonhauck.openfirestationmanager.common.NotFoundException
+import java.util.UUID
 import org.springframework.data.jdbc.core.mapping.AggregateReference
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -33,15 +35,10 @@ class ClothingItemService(
             )
         val saved = repository.save(entity)
 
-        val toLocationId = request.locationId?.id
-        if (toLocationId != null) {
-            movementService.recordMovement(
-                item = saved,
-                fromLocationId = null,
-                toLocationId = toLocationId,
-                reason = MovementReason.INITIAL_PLACEMENT,
-            )
-        }
+        movementService.recordMovements(
+            listOf(saved.placement()),
+            MovementReason.INITIAL_PLACEMENT,
+        )
 
         return saved
     }
@@ -67,20 +64,11 @@ class ClothingItemService(
         }
         val saved = repository.saveAll(entities)
 
-        val batchId = java.util.UUID.randomUUID().toString()
-
-        saved.zip(requests).forEach { (item, req) ->
-            val toLocationId = req.locationId?.id
-            if (toLocationId != null) {
-                movementService.recordMovement(
-                    item = item,
-                    fromLocationId = null,
-                    toLocationId = toLocationId,
-                    reason = MovementReason.INITIAL_PLACEMENT,
-                    batchId = batchId,
-                )
-            }
-        }
+        movementService.recordMovements(
+            saved.map { it.placement() },
+            MovementReason.INITIAL_PLACEMENT,
+            batchId = UUID.randomUUID().toString(),
+        )
 
         return saved
     }
@@ -105,18 +93,11 @@ class ClothingItemService(
             )
 
         val oldLocationId = existing.locationId?.id
-        val newLocationId = request.locationId?.id
-        if (oldLocationId != newLocationId && newLocationId != null) {
-            val reason =
-                if (oldLocationId == null) MovementReason.INITIAL_PLACEMENT
-                else MovementReason.MANUAL_CORRECTION
-            movementService.recordMovement(
-                item = updated,
-                fromLocationId = oldLocationId,
-                toLocationId = newLocationId,
-                reason = reason,
-            )
-        }
+        movementService.recordMovements(
+            listOf(LocationChange(id, oldLocationId, updated.locationId?.id)),
+            if (oldLocationId == null) MovementReason.INITIAL_PLACEMENT
+            else MovementReason.MANUAL_CORRECTION,
+        )
 
         return updated
     }
@@ -125,6 +106,9 @@ class ClothingItemService(
         findOrThrow(id)
         repository.deleteById(id)
     }
+
+    private fun ClothingItem.placement() =
+        LocationChange(id, fromLocationId = null, toLocationId = locationId?.id)
 
     private fun findOrThrow(id: Long): ClothingItem {
         return repository.findById(id)

@@ -34,6 +34,13 @@ export class ClothingLocationDetailPage {
     })
   }
 
+  historyRow(reason: string) {
+    return this.page
+      .getByTestId("section-Historie")
+      .getByRole("row")
+      .filter({ hasText: reason })
+  }
+
   async clickEdit() {
     await this.page
       .getByRole("button", { name: "Bearbeiten", exact: true })

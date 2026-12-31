@@ -83,3 +83,7 @@ The client reconstructed `ResolvedClothingItem` from three separate queries (`it
 - `ClothingItemService.getAllItems()` is no longer needed and was removed; the controller depends on `ClothingItemResolver` directly, mirroring `ClothingLocationController`.
 - Pagination and the rendering cost of the full list are explicitly out of scope; a future `q`/page parameter on the same endpoint stays compatible with this change.
   - **Partially superseded by [client ADR-0008](../../../client/docs/adr/0008-client-side-pagination-for-list-tables.md):** the list tables now paginate client-side. The endpoint itself is unchanged and still returns every item; server-side pagination remains a future option.
+
+## Addendum: `getClothingItem` returns the resolved form (2026-12-31)
+
+`GET /api/clothing/items/{id}` now returns `ResolvedClothingItem` through `ClothingItemResolver.resolveOne()`, for the same reason as the list above: the new item detail page (#476) shows type and location by name. The `operationId` stays `getClothingItem`, and there is still no visibility filtering. Creating and updating an item keep returning the raw `ClothingItem`.

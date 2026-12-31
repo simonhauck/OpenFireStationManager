@@ -20,6 +20,7 @@ const SEGMENT_LABELS: Record<StaticSegment, string> = {
   checkout: "Klamotten tauschen",
   "clothing-management": "Klamotten Management",
   edit: "Bearbeiten",
+  history: "Historie",
   items: "Kleidungsstücke",
   locations: "Standorte",
   login: "Anmelden",

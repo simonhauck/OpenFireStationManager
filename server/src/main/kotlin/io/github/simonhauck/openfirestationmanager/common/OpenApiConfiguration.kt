@@ -41,6 +41,7 @@ object ApiTags {
     const val CLOTHING_RELOCATION = "Clothing Relocation"
     const val CLOTHING_INVENTORY = "Clothing Inventory"
     const val CLOTHING_OVERVIEW = "Clothing Overview"
+    const val CLOTHING_MOVEMENTS = "Clothing Movements"
     const val MEMBERS = "Members"
     const val AUTHENTICATION = "Authentication"
     const val ADMIN_LEGAL = "Admin - Legal"
@@ -75,8 +76,11 @@ private fun buildApiDescription(
       (assigned to one member, e.g. a named locker), or `OTHER`. Locations flagged
       `onlyVisibleForKleiderwart` are hidden from ordinary users in lookup and search results.
     - **Clothing Movement** — an append-only log entry recording that an item moved from one
-      location to another, with a reason. Movements are never written directly; they are a
-      side effect of checkout, relocation, and inventory reconciliation.
+      location to another, or that it was placed or lost its location, with a reason. It keeps
+      the location names and owners from the time of the move. Movements are never written
+      directly; they are a side effect of every operation that changes an item's location:
+      checkout, relocation, inventory reconciliation, creating or editing an item, and deleting
+      a location.
 
     Operations that move several items at once return a `batchId`. All movements produced by a
     single request share that id, which is what makes a bulk action auditable and reversible.
@@ -220,6 +224,12 @@ class OpenApiConfiguration(
                         .name(ApiTags.CLOTHING_OVERVIEW)
                         .description(
                             "Read-only aggregated counts of garments by type and by location, for dashboards.",
+                        ),
+                    Tag()
+                        .name(ApiTags.CLOTHING_MOVEMENTS)
+                        .description(
+                            "Read-only log of every location change of a garment (*Historie*). It links people, " +
+                                "lockers, and times, so it requires the KLEIDERWART role.",
                         ),
                     Tag()
                         .name(ApiTags.MEMBERS)

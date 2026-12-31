@@ -6,8 +6,6 @@ import org.springframework.data.repository.Repository
 
 interface ClothingMovementRepository : Repository<ClothingMovement, Long> {
 
-    fun save(movement: ClothingMovement): ClothingMovement
-
     fun saveAll(movements: Iterable<ClothingMovement>): List<ClothingMovement>
 
     fun findAllByItemId(itemId: AggregateReference<ClothingItem, Long>): List<ClothingMovement>

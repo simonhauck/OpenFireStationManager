@@ -4,7 +4,7 @@ import io.github.simonhauck.openfirestationmanager.clothing.item.ClothingItem
 import io.github.simonhauck.openfirestationmanager.clothing.item.ClothingItemRepository
 import io.github.simonhauck.openfirestationmanager.clothing.location.ClothingLocation
 import io.github.simonhauck.openfirestationmanager.clothing.location.ClothingLocationRepository
-import io.github.simonhauck.openfirestationmanager.clothing.movement.ClothingMovement
+import io.github.simonhauck.openfirestationmanager.clothing.movement.LocationChange
 import io.github.simonhauck.openfirestationmanager.clothing.movement.MovementReason
 import io.github.simonhauck.openfirestationmanager.clothing.movement.MovementService
 import io.github.simonhauck.openfirestationmanager.common.PublicApiException
@@ -22,25 +22,19 @@ class RelocationService(
 
     @Transactional
     fun relocate(request: RelocationRequest): List<ClothingItem> {
-        val items = request.itemIds.map { id -> getClothingItemOrThrow(id) }
+        val items = request.itemIds.distinct().map { id -> getClothingItemOrThrow(id) }
 
         val location = getLocationOrThrow(request.targetLocationId)
 
         val batchId = UUID.randomUUID().toString()
 
-        val movements = items.map {
-            ClothingMovement(
-                it.getIdAsReference(),
-                it.locationId,
-                location.getIdAsReference(),
-                MovementReason.RELOCATION,
-                batchId,
-            )
-        }
-
         val updatedItems = items.map { it.copy(locationId = location.getIdAsReference()) }
 
-        movementService.recordMovements(movements)
+        movementService.recordMovements(
+            items.map { LocationChange(it.id, it.locationId?.id, location.id) },
+            MovementReason.RELOCATION,
+            batchId,
+        )
         return itemRepository.saveAll(updatedItems)
     }
 

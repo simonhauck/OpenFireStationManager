@@ -1,13 +1,23 @@
 package io.github.simonhauck.openfirestationmanager.clothing.location
 
+import io.github.simonhauck.openfirestationmanager.clothing.item.ClothingItemRepository
+import io.github.simonhauck.openfirestationmanager.clothing.movement.LocationChange
+import io.github.simonhauck.openfirestationmanager.clothing.movement.MovementReason
+import io.github.simonhauck.openfirestationmanager.clothing.movement.MovementService
 import io.github.simonhauck.openfirestationmanager.common.NotFoundException
 import io.github.simonhauck.openfirestationmanager.common.PublicApiException
+import java.util.UUID
 import org.springframework.data.jdbc.core.mapping.AggregateReference
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
-class ClothingLocationService(private val repository: ClothingLocationRepository) {
+class ClothingLocationService(
+    private val repository: ClothingLocationRepository,
+    private val itemRepository: ClothingItemRepository,
+    private val movementService: MovementService,
+) {
 
     fun getAllLocations(): List<ClothingLocation> = repository.findAll().sortedBy { it.id }
 
@@ -70,8 +80,19 @@ class ClothingLocationService(private val repository: ClothingLocationRepository
         )
     }
 
+    @Transactional
     fun deleteLocation(id: Long) {
-        getLocationById(id)
+        val location =
+            repository.findAndLockById(id)
+                ?: throw NotFoundException("Clothing location not found for id: $id")
+
+        movementService.recordMovements(
+            itemRepository.findAllByLocationId(location.getIdAsReference()).map {
+                LocationChange(it.id, fromLocationId = id, toLocationId = null)
+            },
+            MovementReason.LOCATION_DELETED,
+            batchId = UUID.randomUUID().toString(),
+        )
         repository.deleteById(id)
     }
 

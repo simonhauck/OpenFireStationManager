@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OpenFireStationManager API",
-    "description": "REST API for **OpenFireStationManager**, an open-source platform for managing a volunteer fire\nstation. The current scope is **protective clothing management** (German: *Kleiderverwaltung*):\ntracking individual garments, where they are stored, and who has taken them out.\n\n## Domain model\n\nThe clothing domain is built from four concepts:\n\n- **Clothing Type** (*Kleidungsart*) — a category of garment, e.g. \"Einsatzjacke\", \"Helm\".\n  Types have a name only; they carry no size or count of their own.\n- **Clothing Item** (*Kleidungsstück*, colloquially *Klamotte*) — one physical garment. It has a\n  type, a size, an optional barcode, and an optional current location. An item with no location\n  is considered unassigned.\n- **Clothing Location** (*Standort*) — anywhere an item can be. Each location has a `type`:\n  `POOL` (shared stock available to everyone), `WAESCHE` (at the laundry), `PERSONAL`\n  (assigned to one member, e.g. a named locker), or `OTHER`. Locations flagged\n  `onlyVisibleForKleiderwart` are hidden from ordinary users in lookup and search results.\n- **Clothing Movement** — an append-only log entry recording that an item moved from one\n  location to another, with a reason. Movements are never written directly; they are a\n  side effect of checkout, relocation, and inventory reconciliation.\n\nOperations that move several items at once return a `batchId`. All movements produced by a\nsingle request share that id, which is what makes a bulk action auditable and reversible.\n\n## Roles\n\nEvery signed-in user may read clothing data and perform checkouts and returns. Two roles allow\nmore:\n\n- `KLEIDERWART` (*quartermaster*) — may create, update, and delete clothing types,\n  items, and locations, and may run relocations and inventory reconciliation.\n- `ADMIN` — implicitly holds `KLEIDERWART`, and additionally manages the legal documents\n  (Impressum, privacy policy).\n\nBecause `ADMIN` implies `KLEIDERWART`, an admin account can call every endpoint in this API.\n\nRoles are not stored in OFSM and cannot be changed through this API. They come from the\nOpenID Connect provider: on every sign-in the server reads the user's roles on the OFSM client\nand translates them through `app.auth.roles.mapping`. Client roles that are not mapped are ignored, and a role change\nat the provider takes effect at the user's next sign-in.\n\n## Authentication\n\nAuthentication is **cookie-based** and delegated to an OpenID Connect provider (for example\nKeycloak). There is no username/password endpoint, no `Authorization` header and no bearer\ntoken.\n\nA browser signs in by navigating to `GET /api/public/auth/login?redirect=<path>`. The server\nsends it to the provider's login page and, after a successful sign-in, back to `<path>` with a\n`OFSM_AUTH` session cookie. Send the cookie on every subsequent request. The session\nends after 12 hours without a request, and 24 hours after sign-in even while it is\nin use. A new sign-in through the provider needs no password while the provider's own session is\nstill valid.\n`POST /api/public/auth/logout` ends both the session and the provider session.\n\nEndpoints under `/api/public/**` need no authentication. Everything else under `/api/**`\nrequires a valid session; `/api/admin/**` additionally requires the `ADMIN` role.\n\n## Error format\n\nAll errors return [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) `application/problem+json`.\nRequest-body validation failures (`400`) additionally carry an `errors` array naming each\noffending field, its message, and the value that was rejected.",
+    "description": "REST API for **OpenFireStationManager**, an open-source platform for managing a volunteer fire\nstation. The current scope is **protective clothing management** (German: *Kleiderverwaltung*):\ntracking individual garments, where they are stored, and who has taken them out.\n\n## Domain model\n\nThe clothing domain is built from four concepts:\n\n- **Clothing Type** (*Kleidungsart*) — a category of garment, e.g. \"Einsatzjacke\", \"Helm\".\n  Types have a name only; they carry no size or count of their own.\n- **Clothing Item** (*Kleidungsstück*, colloquially *Klamotte*) — one physical garment. It has a\n  type, a size, an optional barcode, and an optional current location. An item with no location\n  is considered unassigned.\n- **Clothing Location** (*Standort*) — anywhere an item can be. Each location has a `type`:\n  `POOL` (shared stock available to everyone), `WAESCHE` (at the laundry), `PERSONAL`\n  (assigned to one member, e.g. a named locker), or `OTHER`. Locations flagged\n  `onlyVisibleForKleiderwart` are hidden from ordinary users in lookup and search results.\n- **Clothing Movement** — an append-only log entry recording that an item moved from one\n  location to another, or that it was placed or lost its location, with a reason. It keeps\n  the location names and owners from the time of the move. Movements are never written\n  directly; they are a side effect of every operation that changes an item's location:\n  checkout, relocation, inventory reconciliation, creating or editing an item, and deleting\n  a location.\n\nOperations that move several items at once return a `batchId`. All movements produced by a\nsingle request share that id, which is what makes a bulk action auditable and reversible.\n\n## Roles\n\nEvery signed-in user may read clothing data and perform checkouts and returns. Two roles allow\nmore:\n\n- `KLEIDERWART` (*quartermaster*) — may create, update, and delete clothing types,\n  items, and locations, and may run relocations and inventory reconciliation.\n- `ADMIN` — implicitly holds `KLEIDERWART`, and additionally manages the legal documents\n  (Impressum, privacy policy).\n\nBecause `ADMIN` implies `KLEIDERWART`, an admin account can call every endpoint in this API.\n\nRoles are not stored in OFSM and cannot be changed through this API. They come from the\nOpenID Connect provider: on every sign-in the server reads the user's roles on the OFSM client\nand translates them through `app.auth.roles.mapping`. Client roles that are not mapped are ignored, and a role change\nat the provider takes effect at the user's next sign-in.\n\n## Authentication\n\nAuthentication is **cookie-based** and delegated to an OpenID Connect provider (for example\nKeycloak). There is no username/password endpoint, no `Authorization` header and no bearer\ntoken.\n\nA browser signs in by navigating to `GET /api/public/auth/login?redirect=<path>`. The server\nsends it to the provider's login page and, after a successful sign-in, back to `<path>` with a\n`OFSM_AUTH` session cookie. Send the cookie on every subsequent request. The session\nends after 12 hours without a request, and 24 hours after sign-in even while it is\nin use. A new sign-in through the provider needs no password while the provider's own session is\nstill valid.\n`POST /api/public/auth/logout` ends both the session and the provider session.\n\nEndpoints under `/api/public/**` need no authentication. Everything else under `/api/**`\nrequires a valid session; `/api/admin/**` additionally requires the `ADMIN` role.\n\n## Error format\n\nAll errors return [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) `application/problem+json`.\nRequest-body validation failures (`400`) additionally carry an `errors` array naming each\noffending field, its message, and the value that was rejected.",
     "contact": {
       "name": "OpenFireStationManager",
       "url": "https://github.com/simonhauck/OpenFireStationManager"
@@ -36,6 +36,9 @@
   }, {
     "name": "Clothing Overview",
     "description": "Read-only aggregated counts of garments by type and by location, for dashboards."
+  }, {
+    "name": "Clothing Movements",
+    "description": "Read-only log of every location change of a garment (*Historie*). It links people, lockers, and times, so it requires the KLEIDERWART role."
   }, {
     "name": "Members",
     "description": "People in the organisation (*Mitglied*) — the roster of who is in the brigade. Deliberately separate from logins: a member is a person, sign-in is handled by the OpenID Connect provider, and the two are not linked. Requires the KLEIDERWART role to modify."
@@ -2391,7 +2394,7 @@
       "delete": {
         "tags": [ "Clothing Locations" ],
         "summary": "Delete a clothing location",
-        "description": "Removes a place from the station. Deleting a location clears the location assignment of its clothing items; the items themselves remain and can be assigned to another location later.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
+        "description": "Removes a place from the station. Deleting a location clears the location assignment of its clothing items; the items themselves remain and can be assigned to another location later.\n\nOne `LOCATION_DELETED` movement is recorded per affected item, all sharing a `batchId`. Earlier movements keep the name of the deleted location.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
         "operationId": "deleteClothingLocation",
         "parameters": [ {
           "name": "id",
@@ -2560,7 +2563,7 @@
       "get": {
         "tags": [ "Clothing Items" ],
         "summary": "Get one clothing item by its numeric id",
-        "description": "Looks up a single clothing item by its database id. Returns the raw item, whose `typeId` and `locationId` are numeric references rather than expanded objects.\n\nIf you are scanning a physical garment, prefer `getClothingItemByBarcode`.\n\n**Authorisation:** any signed-in user.",
+        "description": "Looks up a single clothing item by its database id. Like `listClothingItems`, this returns the **resolved** form, which embeds the full clothing type and current location, and does not hide items in locations flagged `onlyVisibleForKleiderwart`. `location` is null when the item is not assigned anywhere.\n\nIf you are scanning a physical garment, prefer `getClothingItemByBarcode`.\n\n**Authorisation:** any signed-in user.",
         "operationId": "getClothingItem",
         "parameters": [ {
           "name": "id",
@@ -2576,11 +2579,11 @@
         } ],
         "responses": {
           "200": {
-            "description": "The clothing item.",
+            "description": "The resolved clothing item.",
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ClothingItem"
+                  "$ref": "#/components/schemas/ResolvedClothingItem"
                 }
               }
             }
@@ -2630,7 +2633,7 @@
       "delete": {
         "tags": [ "Clothing Items" ],
         "summary": "Permanently delete a clothing item",
-        "description": "Removes a garment from the inventory entirely — use this when an item is discarded or lost, not when it is merely returned or moved.\n\nThis is irreversible and succeeds regardless of where the item currently is. Returns an empty `204 No Content` body.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
+        "description": "Removes a garment from the inventory entirely — use this when an item is discarded or lost, not when it is merely returned or moved.\n\nThis is irreversible, also deletes the movement history of the item, and succeeds regardless of where the item currently is. Returns an empty `204 No Content` body.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
         "operationId": "deleteClothingItem",
         "parameters": [ {
           "name": "id",
@@ -2703,7 +2706,7 @@
       "patch": {
         "tags": [ "Clothing Items" ],
         "summary": "Replace the details of a clothing item",
-        "description": "Despite the `PATCH` verb this is a **full replacement**: every field of the request body is applied, and any optional field you omit is reset to null. Read the item first and resend the fields you want to keep.\n\nChanging `locationId` records a movement with reason `MANUAL_CORRECTION` (or `INITIAL_PLACEMENT` if the item had no location before). Clearing `locationId` to null records **nothing** — the item silently becomes unassigned. For moving garments as part of normal operations, prefer `checkoutClothingItems` or `relocateClothingItems`, which capture intent more precisely.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
+        "description": "Despite the `PATCH` verb this is a **full replacement**: every field of the request body is applied, and any optional field you omit is reset to null. Read the item first and resend the fields you want to keep.\n\nChanging `locationId` records a movement with reason `MANUAL_CORRECTION` (or `INITIAL_PLACEMENT` if the item had no location before). Clearing `locationId` to null records a `MANUAL_CORRECTION` without a target and leaves the item unassigned. Keeping the location records nothing. For moving garments as part of normal operations, prefer `checkoutClothingItems` or `relocateClothingItems`, which capture intent more precisely.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
         "operationId": "updateClothingItem",
         "parameters": [ {
           "name": "id",
@@ -3314,6 +3317,155 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clothing/movements": {
+      "get": {
+        "tags": [ "Clothing Movements" ],
+        "summary": "List the recorded movements of clothing items",
+        "description": "Returns the movement log (`Historie`), newest first, one page at a time: which garment moved from where to where, when, why, and which login recorded it.\n\nLocation names and owners are those from the time of the move, so they can differ from the location's current data. Movements of deleted garments are not included, because deleting a garment deletes its history.\n\nAll filters can be combined. The log is append-only and has no write endpoint. To see where garments are now, use `listClothingItems` instead.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
+        "operationId": "listClothingMovements",
+        "parameters": [ {
+          "name": "page",
+          "in": "query",
+          "description": "Page to return, starting at 1.",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "default": 1,
+            "exclusiveMinimum": 0
+          },
+          "example": 1
+        }, {
+          "name": "size",
+          "in": "query",
+          "description": "Movements per page. Values above the server-side cap of 100 are silently reduced to 100.",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "default": 25,
+            "exclusiveMinimum": 0
+          },
+          "example": 25
+        }, {
+          "name": "itemId",
+          "in": "query",
+          "description": "Only movements of this clothing item.",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": 0
+          },
+          "example": 42
+        }, {
+          "name": "locationId",
+          "in": "query",
+          "description": "Only movements from or to this location. A deleted location can no longer be filtered for, although its name still appears in the entries.",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": 0
+          },
+          "example": 7
+        }, {
+          "name": "reason",
+          "in": "query",
+          "description": "Only movements with this reason.",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "description": "\n        Why a garment changed its location:\n\n        - `CHECKOUT` — taken to a personal location.\n        - `RETURN` — returned to the laundry or the pool.\n        - `RELOCATION` — moved in bulk by a `KLEIDERWART`.\n        - `INVENTORY_RECONCILIATION` — found at, or missing from, a checked location.\n        - `MANUAL_CORRECTION` — location changed or cleared by editing the item.\n        - `INITIAL_PLACEMENT` — an item without a location was given one.\n        - `LOCATION_DELETED` — the location of the item was deleted.\n        ",
+            "enum": [ "CHECKOUT", "RETURN", "MANUAL_CORRECTION", "INITIAL_PLACEMENT", "RELOCATION", "INVENTORY_RECONCILIATION", "LOCATION_DELETED" ]
+          },
+          "example": "CHECKOUT"
+        }, {
+          "name": "q",
+          "in": "query",
+          "description": "Search text matched against the garment's current type name, size, and either barcode, ignoring case. Several words must all match.",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "example": "Einsatzjacke 52"
+        }, {
+          "name": "from",
+          "in": "query",
+          "description": "Only movements at or after this instant.",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "example": "2026-12-01T00:00:00+01:00"
+        }, {
+          "name": "to",
+          "in": "query",
+          "description": "Only movements before this instant. To include a whole day, pass the start of the following day.",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "example": "2027-01-01T00:00:00+01:00"
+        } ],
+        "responses": {
+          "200": {
+            "description": "The requested page of movements.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClothingMovementPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated — no valid session cookie was supplied.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the account lacks the required role.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error. The response body carries no details.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation. The `errors` array names each offending field.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetail"
                 }
               }
             }
@@ -4508,6 +4660,140 @@
           }
         },
         "required": [ "locationId", "locationName", "totalCount", "types" ]
+      },
+      "ClothingMovementEntry": {
+        "type": "object",
+        "description": "One recorded move of a garment. `from` and `to` describe the locations as they were at the time of the move; an absent side means the garment had no location.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Server-assigned identifier.",
+            "example": 815
+          },
+          "performedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the move was recorded."
+          },
+          "performedBy": {
+            "type": "string",
+            "description": "Username that recorded the move, or `System`. Station tablets use shared logins, so this is not proof of who handled the garment.",
+            "example": "tablet-halle"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the garment moved.",
+            "enum": [ "CHECKOUT", "RETURN", "MANUAL_CORRECTION", "INITIAL_PLACEMENT", "RELOCATION", "INVENTORY_RECONCILIATION", "LOCATION_DELETED" ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/MovedClothingItem",
+            "description": "The garment that moved, with its current properties."
+          },
+          "batchId": {
+            "type": "string",
+            "description": "Shared by all movements of one bulk action. Absent for single changes.",
+            "example": "0b2f6f0e-6c0b-4b3c-9d53-1f4f0f3c8a11"
+          },
+          "from": {
+            "$ref": "#/components/schemas/MovementLocation",
+            "description": "Where the garment came from. Absent if it had no location."
+          },
+          "to": {
+            "$ref": "#/components/schemas/MovementLocation",
+            "description": "Where the garment went. Absent if it has no location any more."
+          }
+        },
+        "required": [ "id", "item", "performedAt", "performedBy", "reason" ]
+      },
+      "ClothingMovementPage": {
+        "type": "object",
+        "description": "One page of the movement log, newest movement first.",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "The movements on this page. Empty when the page is past the end.",
+            "items": {
+              "$ref": "#/components/schemas/ClothingMovementEntry"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of this page, starting at 1.",
+            "example": 1
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Page size that was applied. Lower than requested when the maximum was exceeded.",
+            "example": 25
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of movements across all pages.",
+            "example": 1342
+          }
+        },
+        "required": [ "items", "page", "size", "totalItems" ]
+      },
+      "MovedClothingItem": {
+        "type": "object",
+        "description": "The garment of a movement. These are its current values, not a snapshot.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id of the clothing item.",
+            "example": 42
+          },
+          "typeName": {
+            "type": "string",
+            "description": "Name of the clothing type.",
+            "example": "Einsatzjacke"
+          },
+          "size": {
+            "type": "string",
+            "description": "Size label as printed on the garment.",
+            "example": "52"
+          },
+          "barcode": {
+            "type": "string",
+            "description": "Station-assigned barcode. Absent if untagged.",
+            "example": "1234567890128"
+          },
+          "manufacturerBarcode": {
+            "type": "string",
+            "description": "Manufacturer- or supplier-printed barcode. Absent if unknown.",
+            "example": "4006381333931"
+          }
+        },
+        "required": [ "id", "size", "typeName" ]
+      },
+      "MovementLocation": {
+        "type": "object",
+        "description": "One side of a movement: a location as it was at the time of the move.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name the location had at the time.",
+            "example": "Spind 12"
+          },
+          "locationId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id of the location. Absent if the location has been deleted since.",
+            "example": 7
+          },
+          "memberId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id of the member who owned the location at the time. Absent if nobody did, or if that member has been deleted since.",
+            "example": 5
+          }
+        },
+        "required": [ "name" ]
       }
     },
     "securitySchemes": {

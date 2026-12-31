@@ -1,5 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query"
-import { mutationOptions, queryOptions, useQuery } from "@tanstack/react-query"
+import {
+  hashKey,
+  mutationOptions,
+  queryOptions,
+  useQuery,
+} from "@tanstack/react-query"
 
 import { client, ensureData } from "#/api/client"
 import { queryKeys } from "#/api/queryKeys"
@@ -28,7 +33,7 @@ export const getAllClothingItemsQuery = () =>
 export const getClothingItemByIdQuery = (id: number) =>
   queryOptions({
     queryKey: queryKeys.clothingItem(id),
-    queryFn: async (): Promise<ClothingItem> => {
+    queryFn: async (): Promise<ResolvedClothingItem> => {
       const { data, error } = await client.GET("/api/clothing/items/{id}", {
         params: { path: { id } },
       })
@@ -83,10 +88,16 @@ export const deleteClothingItemMutation = (queryClient: QueryClient) =>
       })
     },
     onSuccess: async (_, id) => {
+      // The item no longer exists, so reloading it on its own page would fail.
+      const deletedItemHash = hashKey(queryKeys.clothingItem(id))
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.clothingItems() }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.clothingItems(),
+          predicate: (query) => query.queryHash !== deletedItemHash,
+        }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.clothingItem(id),
+          refetchType: "none",
         }),
       ])
     },

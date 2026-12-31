@@ -9,10 +9,9 @@ type ClothingItemLinkProps = {
 }
 
 /**
- * Renders a standalone clothing item reference. There is no read-only item
- * detail page yet, so the link target is the item edit page. Renders plain
- * text when the user cannot access clothing management or when linking is
- * disabled for the current context.
+ * Renders a standalone clothing item reference as a link to the item detail
+ * page. Renders plain text when the user cannot access clothing management or
+ * when linking is disabled for the current context.
  */
 export default function ClothingItemLink({
   clothingItemId,
@@ -21,7 +20,7 @@ export default function ClothingItemLink({
 }: ClothingItemLinkProps) {
   return (
     <EntityNameLink
-      href={`/clothing-management/items/${clothingItemId}/edit`}
+      href={`/clothing-management/items/${clothingItemId}`}
       allowedRoles={["KLEIDERWART"]}
       enabled={enabled}
     >

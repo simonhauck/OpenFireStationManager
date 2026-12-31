@@ -7,6 +7,7 @@ import {
   seedClothingType,
   seedMember,
 } from "../api/seeding"
+import { ClothingItemDetailPage } from "../pages/ClothingItemDetailPage"
 import { ClothingItemsPage } from "../pages/ClothingItemsPage"
 import { MemberDetailPage } from "../pages/MemberDetailPage"
 
@@ -92,6 +93,41 @@ test.describe("Clothing Items", () => {
 
     await expect(page).toHaveURL(/\/clothing-management\/items$/)
     await expect(itemsPage.itemRow(barcode)).toBeVisible()
+  })
+
+  test("opens an item from the list and shows its history", async ({
+    page,
+    request,
+  }) => {
+    const suffix = randomUUID().slice(0, 8)
+    const locationName = `Pool-${suffix}`
+    const barcode = `BC-History-${suffix}`
+    const itemsPage = new ClothingItemsPage(page)
+    const detailPage = new ClothingItemDetailPage(page)
+
+    const location = await seedClothingLocation(request, {
+      name: locationName,
+      type: "POOL",
+    })
+    const item = await seedClothingItem(request, {
+      typeId,
+      size: "52",
+      barcode,
+      locationId: location.id,
+    })
+
+    await itemsPage.goto()
+    await itemsPage.itemLink(barcode, typeName).click()
+
+    await expect(page).toHaveURL(
+      new RegExp(`/clothing-management/items/${item.id}$`),
+    )
+    await expect(detailPage.heading(`${typeName} · 52`)).toBeVisible()
+    await expect(detailPage.detailsSection()).toContainText(barcode)
+    await expect(detailPage.historyRow("Erstzuordnung")).toContainText(
+      locationName,
+    )
+    await expect(detailPage.origin()).toContainText("Erfasst am")
   })
 
   test("shows the holder of an item and links to the member detail page", async ({

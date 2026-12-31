@@ -39,12 +39,17 @@ class ClothingItemControllerIT : IntegrationTest() {
     }
 
     @Test
-    fun `getItemById should return the item when it exists`() {
+    fun `getItemById should return the item with its resolved type and location`() {
         val type = createType()
+        val location = createLocation()
         val created =
             itemCalls
                 .createItem(
-                    CreateOrUpdateClothingItemRequest(typeId = type.id, size = "M"),
+                    CreateOrUpdateClothingItemRequest(
+                        typeId = type.id,
+                        size = "M",
+                        locationId = AggregateReference.to(location.id),
+                    ),
                     authCookie = validCookieHeader,
                 )
                 .body!!
@@ -52,9 +57,11 @@ class ClothingItemControllerIT : IntegrationTest() {
         val response = itemCalls.getItemById(created.id, authCookie = validCookieHeader)
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(response.body?.id).isEqualTo(created.id)
-        assertThat(response.body?.typeId?.id).isEqualTo(type.id)
-        assertThat(response.body?.size).isEqualTo("M")
+        assertThat(response.body?.clothingItem?.id).isEqualTo(created.id)
+        assertThat(response.body?.clothingItem?.typeId?.id).isEqualTo(type.id)
+        assertThat(response.body?.clothingItem?.size).isEqualTo("M")
+        assertThat(response.body?.clothingType?.name).isEqualTo(type.name)
+        assertThat(response.body?.location?.name).isEqualTo(location.name)
     }
 
     @Test
@@ -214,7 +221,8 @@ class ClothingItemControllerIT : IntegrationTest() {
         locationRepository.deleteById(location.id)
 
         val fetched = itemCalls.getItemById(created.id, authCookie = validCookieHeader).body!!
-        assertThat(fetched.locationId).isNull()
+        assertThat(fetched.clothingItem.locationId).isNull()
+        assertThat(fetched.location).isNull()
     }
 
     private fun createLocation(name: String = "Location-${System.nanoTime()}"): ClothingLocation {
