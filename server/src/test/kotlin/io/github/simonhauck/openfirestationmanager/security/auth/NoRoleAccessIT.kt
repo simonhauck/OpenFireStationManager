@@ -10,10 +10,10 @@ class NoRoleAccessIT : IntegrationTest() {
     @Autowired private lateinit var authControllerCalls: AuthControllerCalls
 
     @Test
-    fun `should return 403 on a protected endpoint for a session without roles`() {
+    fun `should allow basic access for a session without roles`() {
         val response = authControllerCalls.protectedEndpoint(cookieWithRoles())
 
-        assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
     }
 
     @Test

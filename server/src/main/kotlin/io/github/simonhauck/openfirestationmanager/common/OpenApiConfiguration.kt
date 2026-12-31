@@ -83,21 +83,20 @@ private fun buildApiDescription(
 
     ## Roles
 
-    Three roles exist, and they are cumulative rather than exclusive:
+    Every signed-in user may read clothing data and perform checkouts and returns. Two roles allow
+    more:
 
-    - `USER` — may read clothing data and perform checkouts and returns for themselves.
-    - `KLEIDERWART` (*quartermaster*) — additionally may create, update, and delete clothing types,
+    - `KLEIDERWART` (*quartermaster*) — may create, update, and delete clothing types,
       items, and locations, and may run relocations and inventory reconciliation.
-    - `ADMIN` — implicitly holds every other role, and additionally manages the legal documents
+    - `ADMIN` — implicitly holds `KLEIDERWART`, and additionally manages the legal documents
       (Impressum, privacy policy).
 
     Because `ADMIN` implies `KLEIDERWART`, an admin account can call every endpoint in this API.
 
     Roles are not stored in OFSM and cannot be changed through this API. They come from the
     OpenID Connect provider: on every sign-in the server reads the user's roles on the OFSM client
-    and translates them through `app.auth.roles.mapping`. Client roles that are not mapped are ignored, and a role change at the provider takes effect at the user's
-    next sign-in. A signed-in user without any mapped role holds no OFSM role and is refused with `403`
-    on every endpoint outside `/api/public/**`.
+    and translates them through `app.auth.roles.mapping`. Client roles that are not mapped are ignored, and a role change
+    at the provider takes effect at the user's next sign-in.
 
     ## Authentication
 
@@ -114,8 +113,7 @@ private fun buildApiDescription(
     `POST /api/public/auth/logout` ends both the session and the provider session.
 
     Endpoints under `/api/public/**` need no authentication. Everything else under `/api/**`
-    requires a valid session whose user holds at least one OFSM role (`USER`, `KLEIDERWART` or
-    `ADMIN`); `/api/admin/**` additionally requires the `ADMIN` role.
+    requires a valid session; `/api/admin/**` additionally requires the `ADMIN` role.
 
     ## Error format
 
@@ -268,7 +266,7 @@ class OpenApiConfiguration(
             val requiredRole = requiredRoleOf(handlerMethod)
 
             appendRoleToDescription(operation, requiredRole, isPublic)
-            addCommonErrorResponses(operation, isPublic)
+            addCommonErrorResponses(operation, requiredRole, isPublic)
             addValidationResponse(operation, handlerMethod)
 
             // Public endpoints must opt out of the document-level session-cookie requirement.
@@ -288,9 +286,7 @@ class OpenApiConfiguration(
                 requiredRole != null ->
                     "**Authorisation:** requires the `$requiredRole` role. " +
                         "An `ADMIN` account implicitly holds every role and may also call this."
-                else ->
-                    "**Authorisation:** any signed-in user holding at least one OFSM role " +
-                        "(`USER`, `KLEIDERWART` or `ADMIN`)."
+                else -> "**Authorisation:** any signed-in user."
             }
 
         operation.description =
@@ -298,7 +294,11 @@ class OpenApiConfiguration(
                 .joinToString("\n\n")
     }
 
-    private fun addCommonErrorResponses(operation: Operation, isPublic: Boolean) {
+    private fun addCommonErrorResponses(
+        operation: Operation,
+        requiredRole: String?,
+        isPublic: Boolean,
+    ) {
         val responses = operation.responses ?: ApiResponses().also { operation.responses = it }
 
         if (!isPublic) {
@@ -306,6 +306,8 @@ class OpenApiConfiguration(
                 "401",
                 problemResponse("Not authenticated — no valid session cookie was supplied."),
             )
+        }
+        if (requiredRole != null) {
             responses.putIfAbsent(
                 "403",
                 problemResponse("Authenticated, but the account lacks the required role."),

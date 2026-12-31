@@ -92,7 +92,7 @@ class OidcLoginIT : IntegrationTest() {
             """
             {
               "preferred_username": "uli.unmapped",
-              "resource_access": { "ofsm": { "roles": ["KLEIDERWART", "ADMIN", "USER"] } }
+              "resource_access": { "ofsm": { "roles": ["KLEIDERWART", "ADMIN"] } }
             }
             """
                 .trimIndent()

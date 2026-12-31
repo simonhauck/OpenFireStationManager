@@ -57,7 +57,7 @@ The `/pool-clothing/checkout` route is a single route that runs an internal step
 
 The combined screen (ADR-0005) sorts every scanned or selected item automatically: items recorded at the chosen Standort are return candidates and are selected in the right Rückgabe column; everything else goes to the left Ausgabe column. The right column lists the Standort's full contents with a per-item checkbox; items of a taken type are pre-selected (type match, size ignored). Each Ausgabe row has a swap action ("Zur Rückgabe verschieben") to force a return; forced returns appear below the Spind inventory under "Nicht im Spind" as bordered rows with an origin chip and the mirrored swap action ("Zur Ausgabe verschieben"). The recorded location of non-POOL items is shown inline as a chip — there is no confirmation dialog. Unticking a locker row keeps the item; the swap icon moves a forced return back to Ausgabe. Continue is enabled while either column has content, so a return-only batch can run through the swap flow.
 
-The route is reached from a "Klamotten tauschen" button on `/pool-clothing` (top-right of the page); it is also reachable by direct URL. The route itself is `RoleGuard`-ed for the `USER` role.
+The route is reached from a "Klamotten tauschen" button on `/pool-clothing` (top-right of the page); it is also reachable by direct URL. Every signed-in user may use it.
 
 Picker UI scales by cardinality:
 
@@ -87,7 +87,7 @@ The `/pool-clothing/return` route handles clothing returns without taking new it
 - **"Klamotten in die Wäsche geben"** → `?returnTarget=WAESCHE` — return items to a laundry basket.
 - **"Klamotten zurück in den Pool geben"** → `?returnTarget=POOL` — return clean items to the pool.
 
-The route uses an internal step machine (separate from Checkout): select return items → pick return target (tile grid, filtered by mode) → review → submit. The item selection screen supports three input modes on a tab toggle: barcode scanner (with internal scan/manual-search toggle), location-based picker (dialog: pick Spind → checkboxes → add). Scanner has no discrepancy guard. Returns may originate from different PERSONAL locations. Submits to `POST /api/clothing/checkouts` with null `targetLocationId`. `RoleGuard`-ed for `USER`.
+The route uses an internal step machine (separate from Checkout): select return items → pick return target (tile grid, filtered by mode) → review → submit. The item selection screen supports three input modes on a tab toggle: barcode scanner (with internal scan/manual-search toggle), location-based picker (dialog: pick Spind → checkboxes → add). Scanner has no discrepancy guard. Returns may originate from different PERSONAL locations. Submits to `POST /api/clothing/checkouts` with null `targetLocationId`. Every signed-in user may use it.
 
 ### Page Section
 

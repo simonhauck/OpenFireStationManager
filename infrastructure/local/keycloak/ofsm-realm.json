@@ -22,10 +22,6 @@
 				{
 					"name": "ofsm-kleiderwart",
 					"description": "OFSM clothing warden (maps to KLEIDERWART)"
-				},
-				{
-					"name": "ofsm-user",
-					"description": "OFSM regular user (maps to USER)"
 				}
 			]
 		}
@@ -76,23 +72,6 @@
 				{
 					"type": "password",
 					"value": "user",
-					"temporary": false
-				}
-			],
-			"realmRoles": ["default-roles-ofsm"],
-			"clientRoles": { "ofsm": ["ofsm-user"] }
-		},
-		{
-			"username": "norole",
-			"enabled": true,
-			"emailVerified": true,
-			"firstName": "Demo",
-			"lastName": "NoRole",
-			"email": "norole@ofsm.local",
-			"credentials": [
-				{
-					"type": "password",
-					"value": "norole",
 					"temporary": false
 				}
 			],

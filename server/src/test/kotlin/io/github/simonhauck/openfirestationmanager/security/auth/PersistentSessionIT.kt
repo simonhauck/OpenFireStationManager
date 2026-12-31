@@ -71,7 +71,7 @@ class PersistentSessionIT : IntegrationTest() {
                         username = "cookie.user",
                         firstName = "Cookie",
                         lastName = "User",
-                        roles = listOf(UserRole.USER),
+                        roles = listOf(UserRole.KLEIDERWART),
                     ),
                 )
 

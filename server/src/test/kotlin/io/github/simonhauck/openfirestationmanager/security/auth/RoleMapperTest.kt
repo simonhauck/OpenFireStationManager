@@ -11,7 +11,6 @@ class RoleMapperTest {
         mapOf(
             UserRole.ADMIN to listOf("ofsm-admin"),
             UserRole.KLEIDERWART to listOf("ofsm-kleiderwart", "kleiderkammer"),
-            UserRole.USER to listOf("ofsm-user"),
         )
 
     private fun clientRoles(vararg roles: String): Map<String, Any?> =
@@ -21,9 +20,9 @@ class RoleMapperTest {
     fun `maps provider roles through the configured mapping and ignores unmapped roles`() {
         val roles =
             RoleMapper("ofsm", mapping = devMapping)
-                .map(clientRoles("kleiderkammer", "ofsm-user", "offline_access", "KLEIDERWART"))
+                .map(clientRoles("kleiderkammer", "offline_access", "ADMIN"))
 
-        assertThat(roles).containsExactly(UserRole.USER, UserRole.KLEIDERWART)
+        assertThat(roles).containsExactly(UserRole.KLEIDERWART)
     }
 
     @Test
@@ -35,19 +34,20 @@ class RoleMapperTest {
 
     @Test
     fun `a configured mapping is authoritative and disables the identity mapping`() {
-        val roles = RoleMapper("ofsm", mapping = devMapping).map(clientRoles("USER", "ADMIN"))
+        val roles =
+            RoleMapper("ofsm", mapping = devMapping).map(clientRoles("KLEIDERWART", "ADMIN"))
 
         assertThat(roles).isEmpty()
     }
 
     @Test
     fun `an OFSM role missing from a configured mapping is not granted`() {
-        val mapping = mapOf(UserRole.USER to listOf("ofsm-user"))
+        val mapping = mapOf(UserRole.KLEIDERWART to listOf("ofsm-kleiderwart"))
 
         val roles =
-            RoleMapper("ofsm", mapping = mapping).map(clientRoles("ofsm-user", "KLEIDERWART"))
+            RoleMapper("ofsm", mapping = mapping).map(clientRoles("ofsm-kleiderwart", "ADMIN"))
 
-        assertThat(roles).containsExactly(UserRole.USER)
+        assertThat(roles).containsExactly(UserRole.KLEIDERWART)
     }
 
     @Test
@@ -87,23 +87,10 @@ class RoleMapperTest {
     }
 
     @Test
-    fun `one provider role may grant several OFSM roles`() {
-        val mapping =
-            mapOf(
-                UserRole.USER to listOf("staff"),
-                UserRole.KLEIDERWART to listOf("staff", "ofsm-kleiderwart"),
-            )
-
-        val roles = RoleMapper("ofsm", mapping = mapping).map(clientRoles("staff"))
-
-        assertThat(roles).containsExactly(UserRole.USER, UserRole.KLEIDERWART)
-    }
-
-    @Test
     fun `matching is exact and case sensitive`() {
         val roles =
             RoleMapper("ofsm", mapping = devMapping)
-                .map(clientRoles("OFSM-ADMIN", "ofsm-user ", "Ofsm-Kleiderwart"))
+                .map(clientRoles("OFSM-ADMIN", "ofsm-kleiderwart ", "Ofsm-Kleiderwart"))
 
         assertThat(roles).isEmpty()
     }
@@ -113,11 +100,11 @@ class RoleMapperTest {
         val claims =
             mapOf(
                 "resource_access" to
-                    mapOf("ofsm" to mapOf("roles" to listOf(1, null, "ofsm-user"))),
+                    mapOf("ofsm" to mapOf("roles" to listOf(1, null, "ofsm-kleiderwart"))),
             )
 
         assertThat(RoleMapper("ofsm", mapping = devMapping).map(claims))
-            .containsExactly(UserRole.USER)
+            .containsExactly(UserRole.KLEIDERWART)
     }
 
     @Test
@@ -139,11 +126,11 @@ class RoleMapperTest {
     @Test
     fun `role properties resolve mapping keys to OFSM roles`() {
         val properties =
-            RoleProperties(mapping = mapOf("ADMIN" to listOf("a"), "USER" to listOf("b")))
+            RoleProperties(mapping = mapOf("ADMIN" to listOf("a"), "KLEIDERWART" to listOf("b")))
 
         assertThat(properties.ofsmMapping)
             .containsExactlyInAnyOrderEntriesOf(
-                mapOf(UserRole.ADMIN to listOf("a"), UserRole.USER to listOf("b")),
+                mapOf(UserRole.ADMIN to listOf("a"), UserRole.KLEIDERWART to listOf("b")),
             )
     }
 }

@@ -18,7 +18,7 @@ type DashboardItem = {
   description: string
   href: string
   icon: React.ElementType
-  allowedRoles: UserRole[]
+  allowedRoles?: UserRole[]
 }
 
 const DASHBOARD_ITEMS: DashboardItem[] = [
@@ -27,7 +27,6 @@ const DASHBOARD_ITEMS: DashboardItem[] = [
     description: "Klamotten im Pool einsehen, ausgeben und zurückgeben.",
     href: "/pool-clothing",
     icon: Shirt,
-    allowedRoles: ["USER"],
   },
   {
     title: "Klamotten Management",
@@ -58,8 +57,9 @@ export default function Dashboard() {
   const userRoles: UserRole[] = data?.user?.roles ?? []
   const userName = data?.user?.firstName ?? data?.user?.username ?? ""
 
-  const visibleItems = DASHBOARD_ITEMS.filter((item) =>
-    hasRequiredRole(userRoles, item.allowedRoles),
+  const visibleItems = DASHBOARD_ITEMS.filter(
+    (item) =>
+      !item.allowedRoles || hasRequiredRole(userRoles, item.allowedRoles),
   )
 
   const title = userName ? `Willkommen, ${userName}` : "Willkommen"

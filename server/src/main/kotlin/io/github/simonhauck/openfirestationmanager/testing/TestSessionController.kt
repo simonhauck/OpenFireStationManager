@@ -45,7 +45,7 @@ data class TestSessionRequest(
         description =
             "Roles the session holds. `ADMIN` implicitly grants every other role, exactly as for " +
                 "a normal login.",
-        example = "[\"USER\"]",
+        example = "[\"KLEIDERWART\"]",
     )
     val roles: List<UserRole>,
 )

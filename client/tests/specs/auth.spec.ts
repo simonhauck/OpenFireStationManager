@@ -92,17 +92,15 @@ test.describe("Auth", () => {
     await expect(page).toHaveURL(/\/dashboard$/)
   })
 
-  test("a user without an OFSM role sees the no-access page and can sign out", async ({
-    page,
-  }) => {
+  test("a user without a role gets basic access only", async ({ page }) => {
     await page.goto("/dashboard")
-    await signInAtKeycloak(page, "norole")
+    await signInAtKeycloak(page, "user")
 
-    await expect(page.getByText("Kein Zugriff")).toBeVisible()
+    const main = page.getByRole("main")
+    await expect(main.getByText("Pool Klamotten")).toBeVisible()
+    await expect(main.getByText("Klamotten Management")).toBeHidden()
 
-    await page.getByRole("button", { name: "Abmelden" }).click()
-
-    await expect(page).toHaveURL("http://localhost:3000/")
-    await expect(new UserMenu(page).signInButton()).toBeVisible()
+    await page.goto(protectedRoute)
+    await expect(page).toHaveURL(new RegExp(`${protectedRoute}$`))
   })
 })

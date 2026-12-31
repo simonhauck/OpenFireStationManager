@@ -11,7 +11,6 @@ import io.github.simonhauck.openfirestationmanager.clothing.type.ProtectiveCloth
 import io.github.simonhauck.openfirestationmanager.member.CreateOrUpdateMemberRequest
 import io.github.simonhauck.openfirestationmanager.member.MemberControllerCalls
 import io.github.simonhauck.openfirestationmanager.testutil.exchange
-import io.github.simonhauck.openfirestationmanager.usermanagement.UserRole
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -350,7 +349,7 @@ class ClothingItemLookupIT : IntegrationTest() {
         )
     }
 
-    private fun createRegularUserCookie(): String = cookieWithRoles(UserRole.USER)
+    private fun createRegularUserCookie(): String = cookieWithRoles()
 
     private fun createLocation(
         type: LocationType,

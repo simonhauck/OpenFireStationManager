@@ -187,7 +187,7 @@ export interface paths {
      * List every member
      * @description Returns the whole roster of people in the brigade (*Mitglied*), in the order they were added. The list is unpaginated.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["listMembers"]
     put?: never
@@ -217,7 +217,7 @@ export interface paths {
      *
      *     The list is small and is returned unpaginated.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["listClothingTypes"]
     put?: never
@@ -249,7 +249,7 @@ export interface paths {
      *
      *     For the scanner gallery across all types, prefer `GET /api/clothing/types/barcode-images`, which answers in one call.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["listClothingTypeImages"]
     put?: never
@@ -307,7 +307,7 @@ export interface paths {
      *
      *     This endpoint returns locations flagged `onlyVisibleForKleiderwart` to every caller; it is the item lookups, not this list, that apply that visibility rule.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["listClothingLocations"]
     put?: never
@@ -359,7 +359,7 @@ export interface paths {
      *
      *     Unlike `searchClothingItems` and `getClothingItemByBarcode`, this endpoint does **not** hide items stored in locations flagged `onlyVisibleForKleiderwart`, matching `listClothingLocations`. Use the search endpoint when the caller should not see restricted locations.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["listClothingItems"]
     put?: never
@@ -479,7 +479,7 @@ export interface paths {
      *
      *     Note that garments are not validated against who is checking them out: any signed-in user may check any item out to any `PERSONAL` location.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     post: operations["checkoutClothingItems"]
     delete?: never
@@ -537,7 +537,7 @@ export interface paths {
      * Get one member by their numeric id
      * @description Looks up a single person on the roster by their database id.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["getMember"]
     put?: never
@@ -571,7 +571,7 @@ export interface paths {
      * Get one clothing type by its numeric id
      * @description Looks up a single garment category by its database id.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["getClothingType"]
     put?: never
@@ -605,7 +605,7 @@ export interface paths {
      * Get one clothing location by its numeric id
      * @description Looks up a single location by its database id. This returns the location's own properties only — it does not list the garments currently stored there. To find those, use `GET /api/clothing/locations/{id}/items`.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["getClothingLocation"]
     put?: never
@@ -645,7 +645,7 @@ export interface paths {
      *
      *     If you are scanning a physical garment, prefer `getClothingItemByBarcode`.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["getClothingItem"]
     put?: never
@@ -825,7 +825,7 @@ export interface paths {
      *
      *     Stored bytes never change, so responses are cacheable indefinitely; the `ETag` is derived from the image's id. Replacing an image means deleting it and uploading a new file, which produces a new id and therefore a new URL.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["getClothingTypeImage"]
     put?: never
@@ -855,7 +855,7 @@ export interface paths {
      *
      *     Types without images are omitted, so an empty response means the gallery has nothing to show.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["listBarcodeImages"]
     put?: never
@@ -879,7 +879,7 @@ export interface paths {
      *
      *     Counts include every garment regardless of where it is or whether it is currently checked out. Use this for reporting rather than availability — for what is on the shelf right now, use `getClothingDashboardByLocation`.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["getClothingSummaryByType"]
     put?: never
@@ -903,7 +903,7 @@ export interface paths {
      *
      *     Only locations of type `POOL` and `WAESCHE` are included — shared stock and laundry. Personal lockers are deliberately excluded, so these figures represent what is available to the station rather than everything it owns.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["getClothingDashboardByLocation"]
     put?: never
@@ -929,7 +929,7 @@ export interface paths {
      *
      *     Locations flagged `onlyVisibleForKleiderwart` are hidden from callers without that role: they receive `404` rather than `403`, so the existence of a restricted location is not revealed.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["listItemsAtClothingLocation"]
     put?: never
@@ -955,7 +955,7 @@ export interface paths {
      *
      *     The result set is capped at 50 entries regardless of the `limit` supplied, so a full result set is never guaranteed; narrow the query rather than raising the limit.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["searchClothingItems"]
     put?: never
@@ -981,7 +981,7 @@ export interface paths {
      *
      *     Barcodes share one value space and are unique across all items. Callers without the `KLEIDERWART` role cannot resolve items held in locations flagged `onlyVisibleForKleiderwart`; for them such an item reads as not found.
      *
-     *     **Authorisation:** any signed-in user holding at least one OFSM role (`USER`, `KLEIDERWART` or `ADMIN`).
+     *     **Authorisation:** any signed-in user.
      */
     get: operations["getClothingItemByBarcode"]
     put?: never
@@ -1130,10 +1130,10 @@ export interface components {
       /**
        * @description Roles the session holds. `ADMIN` implicitly grants every other role, exactly as for a normal login.
        * @example [
-       *       "USER"
+       *       "KLEIDERWART"
        *     ]
        */
-      roles: ("USER" | "ADMIN" | "KLEIDERWART")[]
+      roles: ("ADMIN" | "KLEIDERWART")[]
     }
     /** @description The details of a member. Used for both creation and update. */
     CreateOrUpdateMemberRequest: {
@@ -1567,13 +1567,12 @@ export interface components {
        */
       email?: string
       /**
-       * @description Effective roles, derived from the provider's roles through the server's role mapping. `ADMIN` is always reported together with every other role.
+       * @description Effective roles, derived from the provider's roles through the server's role mapping. Empty for a user with basic access only. `ADMIN` is always reported together with `KLEIDERWART`.
        * @example [
-       *       "USER",
        *       "KLEIDERWART"
        *     ]
        */
-      roles: ("USER" | "ADMIN" | "KLEIDERWART")[]
+      roles: ("ADMIN" | "KLEIDERWART")[]
     }
     /** @description Every barcode guide image (`Barcode-Bild`) of one clothing type, with the type's name so a scanner screen can label the group without a second lookup. */
     ClothingTypeBarcodeImages: {
@@ -2106,15 +2105,6 @@ export interface operations {
           "application/problem+json": components["schemas"]["ProblemDetail"]
         }
       }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
       /** @description Unexpected server error. The response body carries no details. */
       500: {
         headers: {
@@ -2206,15 +2196,6 @@ export interface operations {
       }
       /** @description Not authenticated — no valid session cookie was supplied. */
       401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
         headers: {
           [name: string]: unknown
         }
@@ -2328,15 +2309,6 @@ export interface operations {
       }
       /** @description Not authenticated — no valid session cookie was supplied. */
       401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
         headers: {
           [name: string]: unknown
         }
@@ -2550,15 +2522,6 @@ export interface operations {
           "application/problem+json": components["schemas"]["ProblemDetail"]
         }
       }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
       /** @description Unexpected server error. The response body carries no details. */
       500: {
         headers: {
@@ -2714,15 +2677,6 @@ export interface operations {
       }
       /** @description Not authenticated — no valid session cookie was supplied. */
       401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
         headers: {
           [name: string]: unknown
         }
@@ -3069,15 +3023,6 @@ export interface operations {
           "application/problem+json": components["schemas"]["ProblemDetail"]
         }
       }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
       /** @description One of the referenced clothing items or locations does not exist. */
       404: {
         headers: {
@@ -3316,15 +3261,6 @@ export interface operations {
           "application/problem+json": components["schemas"]["ProblemDetail"]
         }
       }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
       /** @description No member exists with this id. */
       404: {
         headers: {
@@ -3524,15 +3460,6 @@ export interface operations {
       }
       /** @description Not authenticated — no valid session cookie was supplied. */
       401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
         headers: {
           [name: string]: unknown
         }
@@ -3755,15 +3682,6 @@ export interface operations {
           "application/problem+json": components["schemas"]["ProblemDetail"]
         }
       }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
       /** @description No clothing location exists with this id. */
       404: {
         headers: {
@@ -3965,15 +3883,6 @@ export interface operations {
       }
       /** @description Not authenticated — no valid session cookie was supplied. */
       401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
         headers: {
           [name: string]: unknown
         }
@@ -4406,15 +4315,6 @@ export interface operations {
           "application/problem+json": components["schemas"]["ProblemDetail"]
         }
       }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
       /** @description No image with this id exists for this clothing type. */
       404: {
         headers: {
@@ -4536,15 +4436,6 @@ export interface operations {
           "application/problem+json": components["schemas"]["ProblemDetail"]
         }
       }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
       /** @description Unexpected server error. The response body carries no details. */
       500: {
         headers: {
@@ -4583,15 +4474,6 @@ export interface operations {
           "application/problem+json": components["schemas"]["ProblemDetail"]
         }
       }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
       /** @description Unexpected server error. The response body carries no details. */
       500: {
         headers: {
@@ -4623,15 +4505,6 @@ export interface operations {
       }
       /** @description Not authenticated — no valid session cookie was supplied. */
       401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
         headers: {
           [name: string]: unknown
         }
@@ -4685,15 +4558,6 @@ export interface operations {
       }
       /** @description Not authenticated — no valid session cookie was supplied. */
       401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
         headers: {
           [name: string]: unknown
         }
@@ -4768,15 +4632,6 @@ export interface operations {
           "application/problem+json": components["schemas"]["ProblemDetail"]
         }
       }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
       /** @description Unexpected server error. The response body carries no details. */
       500: {
         headers: {
@@ -4823,15 +4678,6 @@ export interface operations {
       }
       /** @description Not authenticated — no valid session cookie was supplied. */
       401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ProblemDetail"]
-        }
-      }
-      /** @description Authenticated, but the account lacks the required role. */
-      403: {
         headers: {
           [name: string]: unknown
         }
