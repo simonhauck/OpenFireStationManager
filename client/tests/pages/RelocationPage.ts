@@ -12,7 +12,10 @@ export class RelocationPage {
   /** Opens the location selector and picks the option matching `name`. */
   async selectTargetLocation(name: string) {
     await this.page
-      .getByRole("button", { name: "Standort", exact: true })
+      .getByRole("button", {
+        name: "Standort Standort auswählen...",
+        exact: true,
+      })
       .click()
     await this.page.getByPlaceholder("Standort suchen...").fill(name)
     await this.page.getByRole("option", { name, exact: false }).first().click()

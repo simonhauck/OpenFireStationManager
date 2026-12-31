@@ -81,7 +81,10 @@ test("location dialog: select item from locker, add, proceed to review", async (
   await expect(dialog).toBeVisible()
 
   // Select the personal location via the Spind selector
-  const combobox = dialog.getByRole("button", { name: "Spind", exact: true })
+  const combobox = dialog.getByRole("button", {
+    name: "Spind Spind auswählen...",
+    exact: true,
+  })
   await combobox.click()
   await page.getByPlaceholder("Spind suchen...").fill(personalLocationName)
   await dialog.getByRole("option", { name: personalLocationName }).click()

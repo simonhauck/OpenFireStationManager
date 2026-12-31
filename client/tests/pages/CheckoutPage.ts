@@ -11,7 +11,9 @@ export class CheckoutPage {
 
   /** Opens the PERSONAL location selector and picks the option matching `name`. */
   async selectPersonalLocation(name: string) {
-    await this.page.getByRole("button", { name: "Spind", exact: true }).click()
+    await this.page
+      .getByRole("button", { name: "Spind Spind auswählen...", exact: true })
+      .click()
     await this.page.getByPlaceholder("Spind suchen...").fill(name)
     await this.page.getByRole("option", { name }).click()
   }
@@ -66,7 +68,10 @@ export class CheckoutPage {
   // ─── Step 4: Überprüfen ─────────────────────────────────────────────────────
 
   async submitCheckout() {
-    await this.page.getByRole("button", { name: "Bestätigen" }).click()
+    // Exact: the wizard's "Zu Schritt 5: Bestätigen" step is a button too.
+    await this.page
+      .getByRole("button", { name: "Bestätigen", exact: true })
+      .click()
   }
 
   // ─── Step 5: Success ────────────────────────────────────────────────────────
