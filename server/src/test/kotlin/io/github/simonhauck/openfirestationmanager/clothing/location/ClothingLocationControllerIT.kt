@@ -343,8 +343,8 @@ class ClothingLocationControllerIT : IntegrationTest() {
         val remaining = itemCalls.getItemById(item.id, authCookie = validCookieHeader)
 
         assertThat(remaining.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(remaining.body?.id).isEqualTo(item.id)
-        assertThat(remaining.body?.locationId).isNull()
+        assertThat(remaining.body?.clothingItem?.id).isEqualTo(item.id)
+        assertThat(remaining.body?.clothingItem?.locationId).isNull()
     }
 
     @Test

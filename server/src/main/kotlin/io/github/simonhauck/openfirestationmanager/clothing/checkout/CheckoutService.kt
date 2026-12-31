@@ -6,6 +6,7 @@ import io.github.simonhauck.openfirestationmanager.clothing.item.ClothingItemSer
 import io.github.simonhauck.openfirestationmanager.clothing.location.ClothingLocation
 import io.github.simonhauck.openfirestationmanager.clothing.location.ClothingLocationService
 import io.github.simonhauck.openfirestationmanager.clothing.location.LocationType
+import io.github.simonhauck.openfirestationmanager.clothing.movement.LocationChange
 import io.github.simonhauck.openfirestationmanager.clothing.movement.MovementReason
 import io.github.simonhauck.openfirestationmanager.clothing.movement.MovementService
 import io.github.simonhauck.openfirestationmanager.common.PublicApiException
@@ -31,7 +32,8 @@ class CheckoutService(
         val batchId = UUID.randomUUID().toString()
 
         if (request.targetLocationId != null) {
-            val takeItems = request.takeItemIds.map { clothingItemService.getItemById(it) }
+            val takeItems =
+                request.takeItemIds.distinct().map { clothingItemService.getItemById(it) }
 
             val location =
                 locationService
@@ -42,7 +44,8 @@ class CheckoutService(
         }
 
         if (request.returnLocationId != null) {
-            val returnItems = request.returnItemIds.map { clothingItemService.getItemById(it) }
+            val returnItems =
+                request.returnItemIds.distinct().map { clothingItemService.getItemById(it) }
             val location =
                 locationService
                     .getLocationById(request.returnLocationId)
@@ -59,16 +62,12 @@ class CheckoutService(
         batchId: String,
         reason: MovementReason,
     ) {
-        this.forEach {
-            movementService.recordMovement(
-                item = it,
-                fromLocationId = it.locationId?.id,
-                toLocationId = location.id,
-                reason = reason,
-                batchId = batchId, // batchId will be set later after validation
-            )
-            itemRepository.save(it.copy(locationId = location.getIdAsReference()))
-        }
+        movementService.recordMovements(
+            map { LocationChange(it.id, it.locationId?.id, location.id) },
+            reason,
+            batchId,
+        )
+        itemRepository.saveAll(map { it.copy(locationId = location.getIdAsReference()) })
     }
 
     private fun ClothingLocation.validate(

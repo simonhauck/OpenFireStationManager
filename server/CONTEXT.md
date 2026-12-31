@@ -42,7 +42,17 @@ Note that `ClothingLocation` is hydrated in two places — from its own table by
 
 ### ClothingMovement
 
-An append-only record of an item moving from one location to another (or being assigned a location for the first time). One row per item per move. Reasons: `CHECKOUT` (POOL → PERSONAL), `RETURN` (PERSONAL → WAESCHE), `MANUAL_CORRECTION` (Kleiderwart edits), `INITIAL_PLACEMENT` (item created with a location), `RELOCATION` (Kleiderwart bulk move to any location type). Movements created by the same batch operation share a `batchId`. See ADR-0001.
+An append-only record of an item changing its location, including being placed for the first time and losing its location. One row per item per move; a move to the location the item is already at is not recorded. Movements created by the same batch operation share a `batchId`. Reasons:
+
+- `CHECKOUT` — taken to a PERSONAL location
+- `RETURN` — returned to a WAESCHE or POOL location
+- `RELOCATION` — Kleiderwart bulk move to any location type
+- `INVENTORY_RECONCILIATION` — found at or missing from a checked location
+- `MANUAL_CORRECTION` — location changed or cleared in the item form
+- `INITIAL_PLACEMENT` — item without a location was given one, on creation or later
+- `LOCATION_DELETED` — the item's location was deleted
+
+Each side (from, to) stores the location's name and owner (`Member`) as they were at the time. No name means "Kein Standort"; a name without a location id means the location has been deleted since. Only `MovementService` creates movements; `GET /api/clothing/movements` (Kleiderwart only, paginated) reads them, see ADR-0010. German UI label for the log: "Historie". See ADR-0001.
 
 ### Checkout
 

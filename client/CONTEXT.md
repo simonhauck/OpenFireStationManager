@@ -25,11 +25,27 @@ A `PERSONAL` location's owner is the linked `Mitglied`; the `comment` field is g
 
 Outside pickers, a standalone Standort reference renders as a text link to the Standort detail page through `LocationName`. Headings and composed labels stay plain text, and chips are reserved for metadata such as the location type or a checkout origin. See ADR-0009. Entity links are access-aware: `EntityNameLink` renders plain text when the current user does not hold the target page's role, so members, Standorte, and clothing items never link to a role-guard dead end.
 
-The read-only detail page at `/clothing-management/locations/{id}` is KLEIDERWART-only. It shows the location's metadata (type, linked Mitglied, comment, Nur Kleiderwart and audit fields) in a **Details** section and every garment currently assigned to it in a **Kleidung** section. The clothing list reuses `ClothingItemsTable` with search, sorting and pagination; item type/size labels link to the item edit page through `ClothingItemLink` when the user may access clothing management. Deleting a Standort unassigns its clothing (`clothing_items.location_id` is set to null) but keeps the items, which the shared delete dialog makes explicit.
+The read-only detail page at `/clothing-management/locations/{id}` is KLEIDERWART-only. It shows the location's metadata (type, linked Mitglied, comment, Nur Kleiderwart and audit fields) in a **Details** section and every garment currently assigned to it in a **Kleidung** section. The clothing list reuses `ClothingItemsTable` with search, sorting and pagination; item type/size labels link to the item detail page through `ClothingItemLink` when the user may access clothing management. A **Historie** section below lists all arrivals and departures, including garments that have left since. Deleting a Standort unassigns its clothing (`clothing_items.location_id` is set to null) but keeps the items, which the shared delete dialog makes explicit.
+
+### Historie
+
+User-facing label for the log of `ClothingMovement`s: which garment moved from where to where, when, why (**Vorgang**) and which login recorded it. KLEIDERWART-only.
+
+`/clothing-management/history` shows all movements, newest first, and is reached from the "Klamotten Management" page. `MovementHistoryTable` is the shared table. It pages on the server, because the log grows without limit (server ADR-0010), so `useClientPagination` does not apply here.
+
+- **Von / Nach** show the Standort name and owner as they were at the time. A deleted Standort keeps its name but has no link; a missing side reads "Kein Standort".
+- **Erfasst von** is the login, not the person who handled the garment, because station tablets share logins. That is why it is not called "Durchgeführt von".
+- The **Vorgang** is a non-interactive badge; garments, Standorte and Mitglieder are text links (ADR-0009).
+
+The overall view can be filtered by free text (type, size, either barcode), Vorgang, Standort (matches Von and Nach) and period. The filters live in the URL, so a view can be bookmarked; `historyFilter.ts` parses them and turns the local calendar days into instants, with the last day included.
+
+The query key lies below `queryKeys.clothingItems()`, so everything that moves items also refreshes the history.
 
 ### Klamotten / Kleidung
 
 Informal vs. formal labels for clothing items. Both appear in the UI; "Klamotten" tends to be used in headings/navigation, "Kleidung" in form labels.
+
+The read-only detail page of one garment at `/clothing-management/items/{id}` is KLEIDERWART-only and the target of every garment link. It shows a **Details** section and the garment's own **Historie**, which ends with who registered it and when. That line comes from the item itself, so garments without recorded movements still show their origin. Deleting a garment also deletes its history, which the shared delete dialog says.
 
 ### Barcode
 

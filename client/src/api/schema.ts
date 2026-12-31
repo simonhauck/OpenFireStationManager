@@ -616,6 +616,8 @@ export interface paths {
      * Delete a clothing location
      * @description Removes a place from the station. Deleting a location clears the location assignment of its clothing items; the items themselves remain and can be assigned to another location later.
      *
+     *     One `LOCATION_DELETED` movement is recorded per affected item, all sharing a `batchId`. Earlier movements keep the name of the deleted location.
+     *
      *     **Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.
      */
     delete: operations["deleteClothingLocation"]
@@ -643,7 +645,7 @@ export interface paths {
     }
     /**
      * Get one clothing item by its numeric id
-     * @description Looks up a single clothing item by its database id. Returns the raw item, whose `typeId` and `locationId` are numeric references rather than expanded objects.
+     * @description Looks up a single clothing item by its database id. Like `listClothingItems`, this returns the **resolved** form, which embeds the full clothing type and current location, and does not hide items in locations flagged `onlyVisibleForKleiderwart`. `location` is null when the item is not assigned anywhere.
      *
      *     If you are scanning a physical garment, prefer `getClothingItemByBarcode`.
      *
@@ -656,7 +658,7 @@ export interface paths {
      * Permanently delete a clothing item
      * @description Removes a garment from the inventory entirely — use this when an item is discarded or lost, not when it is merely returned or moved.
      *
-     *     This is irreversible and succeeds regardless of where the item currently is. Returns an empty `204 No Content` body.
+     *     This is irreversible, also deletes the movement history of the item, and succeeds regardless of where the item currently is. Returns an empty `204 No Content` body.
      *
      *     **Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.
      */
@@ -667,7 +669,7 @@ export interface paths {
      * Replace the details of a clothing item
      * @description Despite the `PATCH` verb this is a **full replacement**: every field of the request body is applied, and any optional field you omit is reset to null. Read the item first and resend the fields you want to keep.
      *
-     *     Changing `locationId` records a movement with reason `MANUAL_CORRECTION` (or `INITIAL_PLACEMENT` if the item had no location before). Clearing `locationId` to null records **nothing** — the item silently becomes unassigned. For moving garments as part of normal operations, prefer `checkoutClothingItems` or `relocateClothingItems`, which capture intent more precisely.
+     *     Changing `locationId` records a movement with reason `MANUAL_CORRECTION` (or `INITIAL_PLACEMENT` if the item had no location before). Clearing `locationId` to null records a `MANUAL_CORRECTION` without a target and leaves the item unassigned. Keeping the location records nothing. For moving garments as part of normal operations, prefer `checkoutClothingItems` or `relocateClothingItems`, which capture intent more precisely.
      *
      *     **Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.
      */
@@ -908,6 +910,32 @@ export interface paths {
      *     **Authorisation:** any signed-in user.
      */
     get: operations["getClothingDashboardByLocation"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/clothing/movements": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List the recorded movements of clothing items
+     * @description Returns the movement log (`Historie`), newest first, one page at a time: which garment moved from where to where, when, why, and which login recorded it.
+     *
+     *     Location names and owners are those from the time of the move, so they can differ from the location's current data. Movements of deleted garments are not included, because deleting a garment deletes its history.
+     *
+     *     All filters can be combined. The log is append-only and has no write endpoint. To see where garments are now, use `listClothingItems` instead.
+     *
+     *     **Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.
+     */
+    get: operations["listClothingMovements"]
     put?: never
     post?: never
     delete?: never
@@ -1665,6 +1693,120 @@ export interface components {
        * @example 112
        */
       totalCount: number
+    }
+    /** @description One recorded move of a garment. `from` and `to` describe the locations as they were at the time of the move; an absent side means the garment had no location. */
+    ClothingMovementEntry: {
+      /**
+       * Format: int64
+       * @description Server-assigned identifier.
+       * @example 815
+       */
+      id: number
+      /**
+       * Format: date-time
+       * @description When the move was recorded.
+       */
+      performedAt: string
+      /**
+       * @description Username that recorded the move, or `System`. Station tablets use shared logins, so this is not proof of who handled the garment.
+       * @example tablet-halle
+       */
+      performedBy: string
+      /**
+       * @description Why the garment moved.
+       * @enum {string}
+       */
+      reason:
+        | "CHECKOUT"
+        | "RETURN"
+        | "MANUAL_CORRECTION"
+        | "INITIAL_PLACEMENT"
+        | "RELOCATION"
+        | "INVENTORY_RECONCILIATION"
+        | "LOCATION_DELETED"
+      /** @description The garment that moved, with its current properties. */
+      item: components["schemas"]["MovedClothingItem"]
+      /**
+       * @description Shared by all movements of one bulk action. Absent for single changes.
+       * @example 0b2f6f0e-6c0b-4b3c-9d53-1f4f0f3c8a11
+       */
+      batchId?: string
+      /** @description Where the garment came from. Absent if it had no location. */
+      from?: components["schemas"]["MovementLocation"]
+      /** @description Where the garment went. Absent if it has no location any more. */
+      to?: components["schemas"]["MovementLocation"]
+    }
+    /** @description One page of the movement log, newest movement first. */
+    ClothingMovementPage: {
+      /** @description The movements on this page. Empty when the page is past the end. */
+      items: components["schemas"]["ClothingMovementEntry"][]
+      /**
+       * Format: int32
+       * @description Number of this page, starting at 1.
+       * @example 1
+       */
+      page: number
+      /**
+       * Format: int32
+       * @description Page size that was applied. Lower than requested when the maximum was exceeded.
+       * @example 25
+       */
+      size: number
+      /**
+       * Format: int64
+       * @description Number of movements across all pages.
+       * @example 1342
+       */
+      totalItems: number
+    }
+    /** @description The garment of a movement. These are its current values, not a snapshot. */
+    MovedClothingItem: {
+      /**
+       * Format: int64
+       * @description Id of the clothing item.
+       * @example 42
+       */
+      id: number
+      /**
+       * @description Name of the clothing type.
+       * @example Einsatzjacke
+       */
+      typeName: string
+      /**
+       * @description Size label as printed on the garment.
+       * @example 52
+       */
+      size: string
+      /**
+       * @description Station-assigned barcode. Absent if untagged.
+       * @example 1234567890128
+       */
+      barcode?: string
+      /**
+       * @description Manufacturer- or supplier-printed barcode. Absent if unknown.
+       * @example 4006381333931
+       */
+      manufacturerBarcode?: string
+    }
+    /** @description One side of a movement: a location as it was at the time of the move. */
+    MovementLocation: {
+      /**
+       * @description Name the location had at the time.
+       * @example Spind 12
+       */
+      name: string
+      /**
+       * Format: int64
+       * @description Id of the location. Absent if the location has been deleted since.
+       * @example 7
+       */
+      locationId?: number
+      /**
+       * Format: int64
+       * @description Id of the member who owned the location at the time. Absent if nobody did, or if that member has been deleted since.
+       * @example 5
+       */
+      memberId?: number
     }
   }
   responses: never
@@ -3871,13 +4013,13 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description The clothing item. */
+      /** @description The resolved clothing item. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
-          "*/*": components["schemas"]["ClothingItem"]
+          "*/*": components["schemas"]["ResolvedClothingItem"]
         }
       }
       /** @description The request failed validation. The `errors` array names each offending field. */
@@ -4513,6 +4655,110 @@ export interface operations {
       }
       /** @description Not authenticated — no valid session cookie was supplied. */
       401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetail"]
+        }
+      }
+      /** @description Unexpected server error. The response body carries no details. */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetail"]
+        }
+      }
+    }
+  }
+  listClothingMovements: {
+    parameters: {
+      query?: {
+        /**
+         * @description Page to return, starting at 1.
+         * @example 1
+         */
+        page?: number
+        /**
+         * @description Movements per page. Values above the server-side cap of 100 are silently reduced to 100.
+         * @example 25
+         */
+        size?: number
+        /**
+         * @description Only movements of this clothing item.
+         * @example 42
+         */
+        itemId?: number
+        /**
+         * @description Only movements from or to this location. A deleted location can no longer be filtered for, although its name still appears in the entries.
+         * @example 7
+         */
+        locationId?: number
+        /**
+         * @description Only movements with this reason.
+         * @example CHECKOUT
+         */
+        reason?:
+          | "CHECKOUT"
+          | "RETURN"
+          | "MANUAL_CORRECTION"
+          | "INITIAL_PLACEMENT"
+          | "RELOCATION"
+          | "INVENTORY_RECONCILIATION"
+          | "LOCATION_DELETED"
+        /**
+         * @description Search text matched against the garment's current type name, size, and either barcode, ignoring case. Several words must all match.
+         * @example Einsatzjacke 52
+         */
+        q?: string
+        /**
+         * @description Only movements at or after this instant.
+         * @example 2026-12-01T00:00:00+01:00
+         */
+        from?: string
+        /**
+         * @description Only movements before this instant. To include a whole day, pass the start of the following day.
+         * @example 2027-01-01T00:00:00+01:00
+         */
+        to?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The requested page of movements. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "*/*": components["schemas"]["ClothingMovementPage"]
+        }
+      }
+      /** @description The request failed validation. The `errors` array names each offending field. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ValidationProblemDetail"]
+        }
+      }
+      /** @description Not authenticated — no valid session cookie was supplied. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetail"]
+        }
+      }
+      /** @description Authenticated, but the account lacks the required role. */
+      403: {
         headers: {
           [name: string]: unknown
         }

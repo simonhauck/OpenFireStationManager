@@ -12,7 +12,7 @@ export default function EditClothingItemPage() {
   const numericClothingItemId = Number(clothingItemId)
 
   const {
-    data: clothingItem,
+    data: resolvedItem,
     isLoading,
     isError,
   } = useClothingItemById(numericClothingItemId)
@@ -33,7 +33,7 @@ export default function EditClothingItemPage() {
     )
   }
 
-  if (isError || !clothingItem) {
+  if (isError || !resolvedItem) {
     return (
       <div className="px-4 py-12">
         <ErrorState message="Kleidungsstück konnte nicht geladen werden." />
@@ -41,5 +41,5 @@ export default function EditClothingItemPage() {
     )
   }
 
-  return <ClothingItemForm existingItem={clothingItem} />
+  return <ClothingItemForm existingItem={resolvedItem.clothingItem} />
 }
