@@ -19,6 +19,10 @@ describe("parseHistoryFilter", () => {
     expect(parseHistoryFilter({ q: 100234 })).toEqual({ q: "100234" })
   })
 
+  it("does not take inherited object keys for a reason", () => {
+    expect(parseHistoryFilter({ reason: "toString" })).toEqual({})
+  })
+
   it("drops empty, unknown and invalid values", () => {
     expect(
       parseHistoryFilter({

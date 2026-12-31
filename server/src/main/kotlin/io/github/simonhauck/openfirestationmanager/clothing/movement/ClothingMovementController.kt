@@ -35,8 +35,8 @@ class ClothingMovementController(private val repository: ClothingMovementLogRepo
                 "Location names and owners are those from the time of the move, so they can " +
                 "differ from the location's current data. Movements of deleted garments are " +
                 "not included, because deleting a garment deletes its history.\n\n" +
-                "All filters can be combined. The log is append-only and has no write endpoint. To see where garments are " +
-                "now, use `listClothingItems` instead.",
+                "All filters can be combined. The log is append-only and has no write endpoint. " +
+                "To see where garments are now, use `listClothingItems` instead.",
     )
     @ApiResponses(
         ApiResponse(responseCode = "200", description = "The requested page of movements."),

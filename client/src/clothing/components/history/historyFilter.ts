@@ -51,7 +51,9 @@ function startOfDay(day: string, addDays = 0): string {
 }
 
 function isMovementReason(value: unknown): value is MovementReason {
-  return typeof value === "string" && value in MOVEMENT_REASON_LABELS
+  return (
+    typeof value === "string" && Object.hasOwn(MOVEMENT_REASON_LABELS, value)
+  )
 }
 
 function isCalendarDay(value: unknown): value is ISODateString {
