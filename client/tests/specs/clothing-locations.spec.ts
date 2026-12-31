@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { expect, test } from "@playwright/test"
 import {
+  seedCheckoutScenario,
   seedClothingItem,
   seedClothingLocation,
   seedClothingType,
@@ -9,6 +10,7 @@ import {
 import { ClothingItemDetailPage } from "../pages/ClothingItemDetailPage"
 import { ClothingLocationDetailPage } from "../pages/ClothingLocationDetailPage"
 import { ClothingLocationsPage } from "../pages/ClothingLocationsPage"
+import { RelocationPage } from "../pages/RelocationPage"
 
 test.use({ storageState: "playwright/.auth/kleiderwart.json" })
 
@@ -96,6 +98,43 @@ test.describe("Clothing Locations", () => {
     await expect(
       page.getByRole("textbox", { name: /^Größe( Erforderlich)?$/ }),
     ).toHaveValue("L")
+  })
+
+  test("shows arrivals and departures in the history of a location", async ({
+    page,
+    request,
+  }) => {
+    const { item, poolLocation, personalLocation } = await seedCheckoutScenario(
+      request,
+      randomUUID().slice(0, 8),
+    )
+    const barcode = item.barcode ?? ""
+    const relocationPage = new RelocationPage(page)
+    const detailPage = new ClothingLocationDetailPage(page)
+
+    await relocationPage.goto()
+    await relocationPage.selectTargetLocation(personalLocation.name)
+    await expect(page.getByText("Schritt 2: Kleidung scannen")).toBeVisible()
+    await relocationPage.scanBarcode(barcode)
+    await relocationPage.clickWeiter()
+    await relocationPage.submitRelocation()
+    await expect(relocationPage.successHeading()).toBeVisible()
+
+    await detailPage.goto(poolLocation.id)
+
+    await expect(detailPage.historyRow("Erstzuordnung")).toContainText(barcode)
+    await expect(detailPage.historyRow("Umlagerung")).toContainText(
+      personalLocation.name,
+    )
+    await expect(detailPage.itemRow(barcode)).toHaveCount(0)
+
+    await detailPage.goto(personalLocation.id)
+
+    await expect(detailPage.historyRow("Umlagerung")).toContainText(
+      poolLocation.name,
+    )
+    await expect(detailPage.historyRow("Erstzuordnung")).toHaveCount(0)
+    await expect(detailPage.itemRow(barcode)).toBeVisible()
   })
 
   test("returns to the location detail page after editing", async ({

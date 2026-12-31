@@ -6,6 +6,7 @@ import { useNavigate, useParams } from "@tanstack/react-router"
 import { Pencil, Trash2 } from "lucide-react"
 import { useState } from "react"
 
+import MovementHistoryTable from "#/clothing/components/history/MovementHistoryTable"
 import ClothingItemsTable, {
   type ClothingItemColumnKey,
 } from "#/clothing/components/items/list/ClothingItemsTable"
@@ -106,6 +107,8 @@ function LocationDetailContent({ location }: { location: ClothingLocation }) {
         <LocationDetailsSection location={location} />
 
         <LocationClothingSection locationId={location.id} />
+
+        <LocationHistorySection locationId={location.id} />
       </PageSection>
 
       <DeleteClothingLocationDialog
@@ -180,6 +183,20 @@ function LocationClothingSection({ locationId }: { locationId: number }) {
           defaultSort={LOCATION_DEFAULT_SORT}
         />
       </RenderIf>
+    </PageSubSection>
+  )
+}
+
+function LocationHistorySection({ locationId }: { locationId: number }) {
+  return (
+    <PageSubSection
+      title="Historie"
+      subtitle="Zu- und Abgänge seit Beginn der Aufzeichnung"
+    >
+      <MovementHistoryTable
+        filter={{ locationId }}
+        emptyStateTitle="Keine Zu- oder Abgänge erfasst."
+      />
     </PageSubSection>
   )
 }
