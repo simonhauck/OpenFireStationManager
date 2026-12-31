@@ -11,3 +11,5 @@ export type MovementReason = ClothingMovement["reason"]
 export type ListClothingMovementsParams = NonNullable<
   operations["listClothingMovements"]["parameters"]["query"]
 >
+
+export type MovementFilter = Omit<ListClothingMovementsParams, "page" | "size">

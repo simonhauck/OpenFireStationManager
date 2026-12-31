@@ -37,6 +37,8 @@ User-facing label for the log of `ClothingMovement`s: which garment moved from w
 - **Erfasst von** is the login, not the person who handled the garment, because station tablets share logins. That is why it is not called "Durchgeführt von".
 - The **Vorgang** is a non-interactive badge; garments, Standorte and Mitglieder are text links (ADR-0009).
 
+The overall view can be filtered by free text (type, size, either barcode), Vorgang, Standort (matches Von and Nach) and period. The filters live in the URL, so a view can be bookmarked; `historyFilter.ts` parses them and turns the local calendar days into instants, with the last day included.
+
 The query key lies below `queryKeys.clothingItems()`, so everything that moves items also refreshes the history.
 
 ### Klamotten / Kleidung

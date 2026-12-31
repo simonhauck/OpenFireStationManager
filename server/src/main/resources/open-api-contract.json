@@ -3794,7 +3794,7 @@
       "get": {
         "tags": [ "Clothing Movements" ],
         "summary": "List the recorded movements of clothing items",
-        "description": "Returns the movement log (`Historie`), newest first, one page at a time: which garment moved from where to where, when, why, and which login recorded it.\n\nLocation names and owners are those from the time of the move, so they can differ from the location's current data. Movements of deleted garments are not included, because deleting a garment deletes its history.\n\nThe log is append-only and has no write endpoint. To see where garments are now, use `listClothingItems` instead.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
+        "description": "Returns the movement log (`Historie`), newest first, one page at a time: which garment moved from where to where, when, why, and which login recorded it.\n\nLocation names and owners are those from the time of the move, so they can differ from the location's current data. Movements of deleted garments are not included, because deleting a garment deletes its history.\n\nAll filters can be combined. The log is append-only and has no write endpoint. To see where garments are now, use `listClothingItems` instead.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
         "operationId": "listClothingMovements",
         "parameters": [ {
           "name": "page",
@@ -3831,6 +3831,59 @@
             "exclusiveMinimum": 0
           },
           "example": 42
+        }, {
+          "name": "locationId",
+          "in": "query",
+          "description": "Only movements from or to this location. A deleted location can no longer be filtered for, although its name still appears in the entries.",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": 0
+          },
+          "example": 7
+        }, {
+          "name": "reason",
+          "in": "query",
+          "description": "Only movements with this reason.",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "description": "\n        Why a garment changed its location:\n\n        - `CHECKOUT` — taken to a personal location.\n        - `RETURN` — returned to the laundry or the pool.\n        - `RELOCATION` — moved in bulk by a `KLEIDERWART`.\n        - `INVENTORY_RECONCILIATION` — found at, or missing from, a checked location.\n        - `MANUAL_CORRECTION` — location changed or cleared by editing the item.\n        - `INITIAL_PLACEMENT` — an item without a location was given one.\n        - `LOCATION_DELETED` — the location of the item was deleted.\n        ",
+            "enum": [ "CHECKOUT", "RETURN", "MANUAL_CORRECTION", "INITIAL_PLACEMENT", "RELOCATION", "INVENTORY_RECONCILIATION", "LOCATION_DELETED" ]
+          },
+          "example": "CHECKOUT"
+        }, {
+          "name": "q",
+          "in": "query",
+          "description": "Search text matched against the garment's current type name, size, and either barcode, ignoring case. Several words must all match.",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "example": "Einsatzjacke 52"
+        }, {
+          "name": "from",
+          "in": "query",
+          "description": "Only movements at or after this instant.",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "example": "2026-12-01T00:00:00+01:00"
+        }, {
+          "name": "to",
+          "in": "query",
+          "description": "Only movements before this instant. To include a whole day, pass the start of the following day.",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "example": "2027-01-01T00:00:00+01:00"
         } ],
         "responses": {
           "200": {

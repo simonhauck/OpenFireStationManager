@@ -1045,7 +1045,7 @@ export interface paths {
      *
      *     Location names and owners are those from the time of the move, so they can differ from the location's current data. Movements of deleted garments are not included, because deleting a garment deletes its history.
      *
-     *     The log is append-only and has no write endpoint. To see where garments are now, use `listClothingItems` instead.
+     *     All filters can be combined. The log is append-only and has no write endpoint. To see where garments are now, use `listClothingItems` instead.
      *
      *     **Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.
      */
@@ -5279,6 +5279,38 @@ export interface operations {
          * @example 42
          */
         itemId?: number
+        /**
+         * @description Only movements from or to this location. A deleted location can no longer be filtered for, although its name still appears in the entries.
+         * @example 7
+         */
+        locationId?: number
+        /**
+         * @description Only movements with this reason.
+         * @example CHECKOUT
+         */
+        reason?:
+          | "CHECKOUT"
+          | "RETURN"
+          | "MANUAL_CORRECTION"
+          | "INITIAL_PLACEMENT"
+          | "RELOCATION"
+          | "INVENTORY_RECONCILIATION"
+          | "LOCATION_DELETED"
+        /**
+         * @description Search text matched against the garment's current type name, size, and either barcode, ignoring case. Several words must all match.
+         * @example Einsatzjacke 52
+         */
+        q?: string
+        /**
+         * @description Only movements at or after this instant.
+         * @example 2026-12-01T00:00:00+01:00
+         */
+        from?: string
+        /**
+         * @description Only movements before this instant. To include a whole day, pass the start of the following day.
+         * @example 2027-01-01T00:00:00+01:00
+         */
+        to?: string
       }
       header?: never
       path?: never

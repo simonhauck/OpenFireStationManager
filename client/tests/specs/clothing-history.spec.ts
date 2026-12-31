@@ -30,4 +30,32 @@ test.describe("Clothing history", () => {
       process.env.E2E_KLEIDERWART_USERNAME ?? "",
     ])
   })
+
+  test("filters the history and keeps the filters after a reload", async ({
+    page,
+    request,
+  }) => {
+    const { item } = await seedCheckoutScenario(
+      request,
+      randomUUID().slice(0, 8),
+    )
+    const barcode = item.barcode ?? ""
+    const historyPage = new ClothingHistoryPage(page)
+
+    await historyPage.gotoFromClothingManagement()
+    await historyPage.search(barcode)
+    await historyPage.selectReason("Erstzuordnung")
+
+    await expect(page).toHaveURL(/reason=INITIAL_PLACEMENT/)
+    await expect(historyPage.dataRows()).toHaveCount(1)
+    await expect(historyPage.movementRow(barcode)).toBeVisible()
+
+    await page.reload()
+
+    await expect(historyPage.searchField()).toHaveValue(barcode)
+    await expect(historyPage.dataRows()).toHaveCount(1)
+
+    await historyPage.selectReason("Ausgabe")
+    await expect(historyPage.emptyState()).toBeVisible()
+  })
 })

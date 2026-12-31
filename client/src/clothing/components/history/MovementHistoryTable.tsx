@@ -18,7 +18,7 @@ import {
 import ClothingItemLink from "#/clothing/components/shared/ClothingItemLink"
 import type {
   ClothingMovement,
-  ListClothingMovementsParams,
+  MovementFilter,
 } from "#/clothing/model/clothingMovements"
 import { getClothingMovementsQuery } from "#/clothing/service/clothingMovementsQueries"
 import ErrorState from "#/components/base/ErrorState"
@@ -77,8 +77,6 @@ const COLUMNS: TableColumn<ClothingMovement>[] = [
     renderCell: (movement) => movement.performedBy,
   },
 ]
-
-type MovementFilter = Omit<ListClothingMovementsParams, "page" | "size">
 
 interface MovementHistoryTableProps {
   filter?: MovementFilter

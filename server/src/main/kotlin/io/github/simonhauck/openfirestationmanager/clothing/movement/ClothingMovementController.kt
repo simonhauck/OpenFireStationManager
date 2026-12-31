@@ -7,6 +7,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.constraints.Positive
+import jakarta.validation.constraints.Size
+import java.time.Instant
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.GetMapping
@@ -33,7 +35,7 @@ class ClothingMovementController(private val repository: ClothingMovementLogRepo
                 "Location names and owners are those from the time of the move, so they can " +
                 "differ from the location's current data. Movements of deleted garments are " +
                 "not included, because deleting a garment deletes its history.\n\n" +
-                "The log is append-only and has no write endpoint. To see where garments are " +
+                "All filters can be combined. The log is append-only and has no write endpoint. To see where garments are " +
                 "now, use `listClothingItems` instead.",
     )
     @ApiResponses(
@@ -58,9 +60,52 @@ class ClothingMovementController(private val repository: ClothingMovementLogRepo
         @RequestParam(required = false)
         @Positive
         itemId: Long?,
+        @Parameter(
+            description =
+                "Only movements from or to this location. A deleted location can no longer be " +
+                    "filtered for, although its name still appears in the entries.",
+            example = "7",
+        )
+        @RequestParam(required = false)
+        @Positive
+        locationId: Long?,
+        @Parameter(description = "Only movements with this reason.", example = "CHECKOUT")
+        @RequestParam(required = false)
+        reason: MovementReason?,
+        @Parameter(
+            description =
+                "Search text matched against the garment's current type name, size, and either " +
+                    "barcode, ignoring case. Several words must all match.",
+            example = "Einsatzjacke 52",
+        )
+        @RequestParam(required = false)
+        @Size(max = 255)
+        q: String?,
+        @Parameter(
+            description = "Only movements at or after this instant.",
+            example = "2026-12-01T00:00:00+01:00",
+        )
+        @RequestParam(required = false)
+        from: Instant?,
+        @Parameter(
+            description =
+                "Only movements before this instant. To include a whole day, pass the start of " +
+                    "the following day.",
+            example = "2027-01-01T00:00:00+01:00",
+        )
+        @RequestParam(required = false)
+        to: Instant?,
     ): ClothingMovementPage {
         val cappedSize = size.coerceAtMost(MAX_PAGE_SIZE)
-        val filter = MovementFilter(itemId = itemId)
+        val filter =
+            MovementFilter(
+                itemId = itemId,
+                locationId = locationId,
+                reason = reason,
+                searchText = q,
+                from = from,
+                to = to,
+            )
         return ClothingMovementPage(
             items = repository.findPage(filter, page, cappedSize),
             page = page,

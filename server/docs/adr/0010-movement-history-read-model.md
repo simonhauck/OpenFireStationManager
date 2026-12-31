@@ -12,7 +12,8 @@ All existing lists return every row, and the client paginates in the browser ([c
 
 ## Decision
 
-- **One endpoint for all views:** `GET /api/clothing/movements`. The views differ only in their filters.
+- **One endpoint for all views:** `GET /api/clothing/movements`. The views differ only in their filters: `itemId`, `locationId` (matches source and target), `reason`, `q`, `from` and `to`. All of them can be combined.
+- **The period is given as instants** and is half-open (`from` inclusive, `to` exclusive). The server does not know the time zone of the user, so the client translates calendar days.
 - **Pagination on the server** with `page` (starting at 1, as the user interface shows it) and `size` (default 25). Larger sizes than 100 are reduced to 100 instead of rejected, like `limit` in `searchClothingItems`. The response carries `items`, `page`, the applied `size`, and `totalItems`.
 - **Sorted by `id` descending.** In an append-only log this equals time order, and unlike the timestamp it is unique, so rows never swap between pages.
 - **Explicit SQL** in `ClothingMovementLogRepository` with a row mapper, as in [ADR-0006](0006-resolved-clothing-item-view.md). `MovementService` and `ClothingMovementRepository` remain the write side.

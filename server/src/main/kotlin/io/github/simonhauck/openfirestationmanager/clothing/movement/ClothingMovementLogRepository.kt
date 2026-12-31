@@ -4,13 +4,32 @@ import io.github.simonhauck.openfirestationmanager.db.getNullableLong
 import io.github.simonhauck.openfirestationmanager.db.getUtcDateTime
 import io.github.simonhauck.openfirestationmanager.member.Member
 import java.sql.ResultSet
+import java.time.Instant
+import java.time.ZoneOffset
 import org.springframework.data.jdbc.core.mapping.AggregateReference
 import org.springframework.jdbc.core.RowMapper
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Repository
 
 /** Conditions a movement has to meet; absent ones do not restrict the result. */
-data class MovementFilter(val itemId: Long? = null)
+data class MovementFilter(
+    val itemId: Long? = null,
+    /** Matches the source as well as the target. */
+    val locationId: Long? = null,
+    val reason: MovementReason? = null,
+    /** Words that all have to occur in the type name, size, or either barcode. */
+    val searchText: String? = null,
+    val from: Instant? = null,
+    /** Exclusive. */
+    val to: Instant? = null,
+) {
+    val searchWords: List<String> =
+        searchText.orEmpty().split(WHITESPACE).filter { it.isNotEmpty() }
+
+    private companion object {
+        val WHITESPACE = Regex("\\s+")
+    }
+}
 
 private const val FROM_MOVEMENTS =
     """
@@ -51,12 +70,32 @@ class ClothingMovementLogRepository(private val jdbcTemplate: NamedParameterJdbc
         ) ?: 0
 
     private fun whereClause(filter: MovementFilter): String {
-        val conditions = listOfNotNull(filter.itemId?.let { "movement.item_id = :itemId" })
+        val conditions =
+            listOfNotNull(
+                filter.itemId?.let { "movement.item_id = :itemId" },
+                filter.locationId?.let {
+                    "(movement.from_location_id = :locationId " +
+                        "OR movement.to_location_id = :locationId)"
+                },
+                filter.reason?.let { "movement.reason = :reason" },
+                filter.from?.let { "movement.created_at >= :from" },
+                filter.to?.let { "movement.created_at < :to" },
+            ) +
+                filter.searchWords.indices.map { index ->
+                    "POSITION(LOWER(:word$index) IN LOWER(CONCAT_WS(' ', " +
+                        "type.name, item.size, item.barcode, item.manufacturer_barcode))) > 0"
+                }
         return if (conditions.isEmpty()) "" else conditions.joinToString(" AND ", prefix = "WHERE ")
     }
 
     private fun parametersOf(filter: MovementFilter): Map<String, Any?> =
-        mapOf("itemId" to filter.itemId)
+        mapOf(
+            "itemId" to filter.itemId,
+            "locationId" to filter.locationId,
+            "reason" to filter.reason?.name,
+            "from" to filter.from?.atOffset(ZoneOffset.UTC),
+            "to" to filter.to?.atOffset(ZoneOffset.UTC),
+        ) + filter.searchWords.withIndex().associate { (index, word) -> "word$index" to word }
 
     private val rowMapper = RowMapper { rs, _ ->
         ClothingMovementEntry(

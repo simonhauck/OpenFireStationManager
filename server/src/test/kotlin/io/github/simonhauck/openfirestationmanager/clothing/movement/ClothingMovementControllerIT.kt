@@ -18,6 +18,7 @@ import org.assertj.core.api.Assertions.within
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
+import org.springframework.jdbc.core.JdbcTemplate
 
 class ClothingMovementControllerIT : IntegrationTest() {
 
@@ -27,6 +28,7 @@ class ClothingMovementControllerIT : IntegrationTest() {
     @Autowired private lateinit var itemCalls: ClothingItemControllerCalls
     @Autowired private lateinit var adminUserCalls: AdminUserControllerCalls
     @Autowired private lateinit var authCalls: AuthControllerCalls
+    @Autowired private lateinit var jdbcTemplate: JdbcTemplate
 
     @Test
     fun `should return the requested page of movements, newest first`() {
@@ -115,6 +117,58 @@ class ClothingMovementControllerIT : IntegrationTest() {
         assertThat(page.items.map { it.reason })
             .containsExactly(MovementReason.MANUAL_CORRECTION, MovementReason.INITIAL_PLACEMENT)
         assertThat(page.items).allSatisfy { assertThat(it.item.id).isEqualTo(item.id) }
+    }
+
+    @Test
+    fun `should find movements from and to the requested location`() {
+        val type = fixtures.createType(validCookieHeader)
+        val pool = fixtures.createLocation(validCookieHeader)
+        val locker = fixtures.createLocation(validCookieHeader, LocationType.PERSONAL)
+        val item = fixtures.createItem(validCookieHeader, type, pool)
+        fixtures.changeItemLocation(validCookieHeader, item, locker)
+        fixtures.changeItemLocation(validCookieHeader, item, null)
+
+        val page = list("locationId=${pool.id}")
+
+        assertThat(page.totalItems).isEqualTo(2)
+        assertThat(page.items.map { it.from?.locationId to it.to?.locationId })
+            .containsExactly(pool.id to locker.id, null to pool.id)
+    }
+
+    @Test
+    fun `should find garments by all words in type, size and either barcode`() {
+        val suffix = System.nanoTime().toString()
+        val jacket = fixtures.createType(validCookieHeader, "Einsatzjacke-$suffix")
+        val pool = fixtures.createLocation(validCookieHeader)
+        fixtures.createItem(validCookieHeader, jacket, pool, "52", "BC-$suffix", "MB_$suffix")
+        fixtures.createItem(validCookieHeader, jacket, pool, "54")
+
+        fun hits(query: String) = list("q=$query").totalItems
+
+        assertThat(hits("jacke-$suffix")).isEqualTo(2)
+        assertThat(hits("52 EINSATZJACKE-$suffix")).isEqualTo(1)
+        assertThat(hits("bc-$suffix")).isEqualTo(1)
+        assertThat(hits("mb_$suffix")).isEqualTo(1)
+        assertThat(hits("mb%$suffix")).isEqualTo(0)
+    }
+
+    @Test
+    fun `should combine all filters and treat the period as half-open`() {
+        val type = fixtures.createType(validCookieHeader)
+        val pool = fixtures.createLocation(validCookieHeader)
+        val item = fixtures.createItem(validCookieHeader, type, pool)
+        fixtures.changeItemLocation(validCookieHeader, item, null)
+        jdbcTemplate.update(
+            "UPDATE clothing_movements SET created_at = '2026-05-10T22:00:00Z' WHERE item_id = ?",
+            item.id,
+        )
+        val others = "q=${type.name}&locationId=${pool.id}&reason=MANUAL_CORRECTION"
+
+        fun hits(from: String, to: String) = list("$others&from=$from&to=$to").totalItems
+
+        assertThat(hits("2026-05-10T22:00:00Z", "2026-05-11T22:00:00Z")).isEqualTo(1)
+        assertThat(hits("2026-05-09T22:00:00Z", "2026-05-10T22:00:00Z")).isEqualTo(0)
+        assertThat(hits("2026-05-10T22:00:01Z", "2026-05-11T22:00:00Z")).isEqualTo(0)
     }
 
     @Test
