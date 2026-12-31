@@ -10,6 +10,7 @@ data class AuthProperties(
     val usernameClaim: String = "preferred_username",
     val roles: RoleProperties = RoleProperties(),
     val session: SessionProperties = SessionProperties(),
+    val mcp: McpAuthProperties = McpAuthProperties(),
 )
 
 data class SessionProperties(
@@ -20,6 +21,22 @@ data class SessionProperties(
     init {
         require(idleTimeout.isPositive) { "app.auth.session.idle-timeout must be positive" }
         require(maxAge.isPositive) { "app.auth.session.max-age must be positive" }
+    }
+}
+
+data class McpAuthProperties(
+    /** Never add the browser client's ID: its ID tokens would then pass as access tokens. */
+    val acceptedAudiences: List<String> = listOf(DEFAULT_AUDIENCE),
+) {
+    init {
+        require(acceptedAudiences.any { it.isNotBlank() }) {
+            "app.auth.mcp.accepted-audiences must contain at least one audience " +
+                "(default: $DEFAULT_AUDIENCE)"
+        }
+    }
+
+    companion object {
+        const val DEFAULT_AUDIENCE = "ofsm-mcp"
     }
 }
 

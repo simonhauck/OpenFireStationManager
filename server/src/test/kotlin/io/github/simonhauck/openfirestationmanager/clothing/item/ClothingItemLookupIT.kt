@@ -141,6 +141,23 @@ class ClothingItemLookupIT : IntegrationTest() {
     }
 
     @Test
+    fun `search combines type name and size`() {
+        // No digits in the name, so that only the size can match "52".
+        val type = createType("Combined-" + ('a'..'z').shuffled().joinToString(""))
+        listOf("52", "54").forEach { size ->
+            itemCalls.createItem(
+                CreateOrUpdateClothingItemRequest(typeId = type.id, size = size),
+                authCookie = validCookieHeader,
+            )
+        }
+
+        val response = search("${type.name} 52", validCookieHeader)
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body?.map { it.clothingItem.size }).containsExactly("52")
+    }
+
+    @Test
     fun `search matches items by barcode (case-insensitive contains)`() {
         val type = createType()
         val uniqueBarcode = "BC-${System.nanoTime()}"

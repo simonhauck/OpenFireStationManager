@@ -59,6 +59,9 @@ app:
       mapping:
         ADMIN: ${OIDC_ROLE_ADMIN:ofsm-admin}
         KLEIDERWART: ${OIDC_ROLE_KLEIDERWART:ofsm-kleiderwart}
+    mcp:
+      # Comma-separated. Never the client ID: its ID tokens would then pass as access tokens.
+      accepted-audiences: ${MCP_ACCEPTED_AUDIENCES:ofsm-mcp}
 
 springdoc:
   model-converters:

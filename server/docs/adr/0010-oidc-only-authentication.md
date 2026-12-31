@@ -88,11 +88,11 @@ reviewed by the maintainer on 2026-11-19.
 
 ### Machine clients
 
-OFSM will become a **remote MCP server** (`/mcp`) whose agents sign in through the provider themselves,
+OFSM is a **remote MCP server** (`/mcp`) whose agents sign in through the provider themselves,
 following the MCP authorization specification. Bearer tokens are accepted only on `/mcp`, with an
 audience check and the same role mapper. Scripts and service accounts are out of scope. This
 revisits ADR-0001 in the repository root, which treats MCP as a secondary consumer of the cookie
-API. The endpoint is delivered separately (#423).
+API.
 
 ### Testing
 
