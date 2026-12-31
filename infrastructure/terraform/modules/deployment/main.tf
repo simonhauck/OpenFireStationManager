@@ -1,6 +1,21 @@
 locals {
   repository_url = "https://github.com/simonhauck/OpenFireStationManager"
   stack_name     = "ofsm-${var.deployment_name}"
+
+  # Whether a sign-in method is configured is not secret, only its values are.
+  has_oidc            = nonsensitive(var.oidc != null)
+  has_remember_me_key = nonsensitive(var.remember_me_key != null)
+
+  auth_env = merge(
+    local.has_oidc ? {
+      OIDC_ISSUER_URI    = var.oidc.issuer_uri
+      OIDC_CLIENT_ID     = var.oidc.client_id
+      OIDC_CLIENT_SECRET = var.oidc.client_secret
+    } : {},
+    local.has_remember_me_key ? {
+      REMEMBER_ME_KEY = var.remember_me_key
+    } : {},
+  )
 }
 
 resource "portainer_stack" "this" {
@@ -26,13 +41,19 @@ resource "portainer_stack" "this" {
     value = var.db_url
   }
 
-  # Only the values are secret. The names have to be readable for the for_each.
   dynamic "env" {
-    for_each = nonsensitive(toset(keys(var.auth_env)))
+    for_each = toset(keys(local.auth_env))
 
     content {
       name  = env.value
-      value = var.auth_env[env.value]
+      value = local.auth_env[env.value]
+    }
+  }
+
+  lifecycle {
+    precondition {
+      condition     = local.has_oidc != local.has_remember_me_key
+      error_message = "Set exactly one of oidc and remember_me_key."
     }
   }
 }

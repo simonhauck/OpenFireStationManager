@@ -163,9 +163,11 @@ export interface paths {
     put?: never
     /**
      * End the current session
-     * @description Invalidates the server-side session and redirects the browser to the provider's logout endpoint, which ends the provider session too and then returns to the application root. Submit it as a top-level form `POST`, not a fetch call, so the browser can follow the redirect to the provider.
+     * @description Invalidates the server-side session and redirects the browser to the provider's logout endpoint, which ends the provider session too and then returns to `redirect`. Submit it as a top-level form `POST`, not a fetch call, so the browser can follow the redirect to the provider.
      *
-     *     Safe to call when not signed in — it then redirects straight to the application root rather than failing, so it can be used unconditionally to guarantee a clean slate.
+     *     Safe to call when not signed in — it then redirects straight to `redirect` rather than failing, so it can be used unconditionally to guarantee a clean slate.
+     *
+     *     Only relative paths on this site are accepted as `redirect`. Anything else falls back to `/`. The provider must allow the resulting URL as a post logout redirect.
      *
      *     **Authentication:** none — this endpoint is public.
      */
@@ -2044,14 +2046,20 @@ export interface operations {
   }
   logout: {
     parameters: {
-      query?: never
+      query?: {
+        /**
+         * @description Relative path to return to after signing out. Must start with `/`; anything else is replaced by `/`.
+         * @example /
+         */
+        redirect?: string
+      }
       header?: never
       path?: never
       cookie?: never
     }
     requestBody?: never
     responses: {
-      /** @description The session was ended. Redirect to the provider's logout endpoint, or to `/` when there was no provider session. */
+      /** @description The session was ended. Redirect to the provider's logout endpoint, or to `redirect` when there was no provider session. */
       302: {
         headers: {
           [name: string]: unknown

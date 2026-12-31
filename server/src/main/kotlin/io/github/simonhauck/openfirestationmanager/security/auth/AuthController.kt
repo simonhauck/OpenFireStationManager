@@ -79,24 +79,38 @@ class AuthController(
         summary = "End the current session",
         description =
             "Invalidates the server-side session and redirects the browser to the provider's " +
-                "logout endpoint, which ends the provider session too and then returns to the " +
-                "application root. Submit it as a top-level form `POST`, not a fetch call, so " +
+                "logout endpoint, which ends the provider session too and then returns to " +
+                "`redirect`. Submit it as a top-level form `POST`, not a fetch call, so " +
                 "the browser can follow the redirect to the provider.\n\n" +
-                "Safe to call when not signed in — it then redirects straight to the application " +
-                "root rather than failing, so it can be used unconditionally to guarantee a " +
-                "clean slate.",
+                "Safe to call when not signed in — it then redirects straight to `redirect` " +
+                "rather than failing, so it can be used unconditionally to guarantee a " +
+                "clean slate.\n\n" +
+                "Only relative paths on this site are accepted as `redirect`. Anything else falls " +
+                "back to `/`. The provider must allow the resulting URL as a post logout redirect.",
     )
     @ApiResponses(
         ApiResponse(
             responseCode = "302",
             description =
-                "The session was ended. Redirect to the provider's logout endpoint, or to `/` " +
+                "The session was ended. Redirect to the provider's logout endpoint, or to `redirect` " +
                     "when there was no provider session.",
         ),
     )
-    fun logout(request: HttpServletRequest, response: HttpServletResponse): ResponseEntity<Unit> {
+    fun logout(
+        @Parameter(
+            description =
+                "Relative path to return to after signing out. Must start with `/`; anything " +
+                    "else is replaced by `/`.",
+            example = "/",
+        )
+        @RequestParam(defaultValue = LOGOUT_FALLBACK)
+        redirect: String,
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+    ): ResponseEntity<Unit> {
         val authentication = SecurityContextHolder.getContext().authentication
-        val target = providerLogoutUrlResolver.resolve(request, response, authentication)
+        val returnTo = LoginRedirect.sanitize(redirect, LOGOUT_FALLBACK)
+        val target = providerLogoutUrlResolver.resolve(request, response, authentication, returnTo)
         SecurityContextLogoutHandler().logout(request, response, authentication)
         return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(target)).build()
     }
@@ -126,5 +140,7 @@ class AuthController(
 
     companion object {
         const val AUTHORIZATION_REQUEST_PATH = "/oauth2/authorization/ofsm"
+
+        const val LOGOUT_FALLBACK = "/"
     }
 }

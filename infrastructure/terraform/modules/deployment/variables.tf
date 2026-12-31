@@ -29,8 +29,20 @@ variable "db_url" {
   sensitive   = true
 }
 
-variable "auth_env" {
-  description = "Environment variables that configure sign-in. They depend on the release the deployment runs"
-  type        = map(string)
+variable "oidc" {
+  description = "OpenID Connect client (issuer URI, client ID and secret). Null for releases that still use the local login"
+  type = object({
+    issuer_uri    = string
+    client_id     = string
+    client_secret = string
+  })
+  default   = null
+  sensitive = true
+}
+
+variable "remember_me_key" {
+  description = "Cookie signing key for releases before OpenID Connect. Null for releases that use oidc"
+  type        = string
+  default     = null
   sensitive   = true
 }

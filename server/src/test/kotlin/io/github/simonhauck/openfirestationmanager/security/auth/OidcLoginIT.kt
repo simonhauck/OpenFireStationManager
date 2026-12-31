@@ -143,6 +143,48 @@ class OidcLoginIT : IntegrationTest() {
     }
 
     @Test
+    fun `logout returns to the requested page`() {
+        assertThat(postLogoutRedirectFor("/swagger-ui/index.html"))
+            .isEqualTo("http://localhost:$port/swagger-ui/index.html")
+    }
+
+    @Test
+    fun `logout ignores open redirect targets and returns to the root`() {
+        assertThat(postLogoutRedirectFor("//evil.example")).isEqualTo("http://localhost:$port/")
+        assertThat(postLogoutRedirectFor("https://evil.example"))
+            .isEqualTo("http://localhost:$port/")
+    }
+
+    @Test
+    fun `logout accepts a path with placeholder characters`() {
+        assertThat(postLogoutRedirectFor("/{unknown}")).startsWith("http://localhost:$port/%")
+    }
+
+    @Test
+    fun `logout without a session goes straight to the requested page`() {
+        val logout =
+            send(
+                appRequest("/api/public/auth/logout?redirect=/swagger-ui/index.html")
+                    .POST(noBody())
+                    .build(),
+            )
+
+        assertThat(logout.location().withoutAppOrigin()).isEqualTo("/swagger-ui/index.html")
+    }
+
+    private fun postLogoutRedirectFor(redirect: String): String? {
+        val cookie = signIn(redirect = "/dashboard", claims = adminClaims).cookie
+        val logout =
+            send(
+                appRequest("/api/public/auth/logout?redirect=${encode(redirect)}", cookie)
+                    .POST(noBody())
+                    .build(),
+            )
+        val query = UriComponentsBuilder.fromUriString(logout.location()).build().queryParams
+        return decode(query.getFirst("post_logout_redirect_uri"))
+    }
+
+    @Test
     fun `a session is kept only briefly until the user has signed in`() {
         val entry = send(appRequest("/api/public/auth/login").build())
         val pendingCookie = entry.sessionCookie() ?: error("No session was started")

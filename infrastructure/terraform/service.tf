@@ -18,11 +18,7 @@ module "ofsm_dev" {
   port              = 13433
 
   db_url = local.db_urls.develop.pooler
-  auth_env = {
-    OIDC_ISSUER_URI    = var.oidc_dev.issuer_uri
-    OIDC_CLIENT_ID     = var.oidc_dev.client_id
-    OIDC_CLIENT_SECRET = var.oidc_dev.client_secret
-  }
+  oidc   = var.oidc_dev
 }
 
 module "ofsm_prod" {
@@ -36,9 +32,7 @@ module "ofsm_prod" {
 
   db_url = local.db_urls.production.pooler
 
-  # Production still runs a release with local login. Switch to the OIDC_* variables (see ofsm_dev)
-  # in the same change that bumps the image in infrastructure/ofsm-prod/compose.yml.
-  auth_env = {
-    REMEMBER_ME_KEY = random_password.remember_me_key.result
-  }
+  # Production still runs a release with local login. Switch to oidc (see ofsm_dev) in the same change
+  # that bumps the image in infrastructure/ofsm-prod/compose.yml.
+  remember_me_key = random_password.remember_me_key.result
 }
