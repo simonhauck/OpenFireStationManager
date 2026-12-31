@@ -25,10 +25,12 @@ export const schalterTheme = defineTheme({
   },
   radius: { base: 4, multiplier: 1 },
   localTokens: {
-    "--lab-navy": NAVY,
-    "--lab-on-navy": "oklch(0.98 0.005 258)",
-    "--lab-on-navy-soft": "oklch(0.82 0.03 258)",
+    "--lab-bar": NAVY,
+    "--lab-on-bar": "oklch(0.98 0.005 258)",
+    "--lab-on-bar-soft": "oklch(0.82 0.03 258)",
     "--lab-stripe": STRIPE,
+    "--lab-on-stripe": NAVY,
+    "--lab-done": NAVY,
   },
   tokens: {
     "--color-background-body": [
@@ -86,8 +88,8 @@ export const schalterTheme = defineTheme({
     "checkbox-label": { base: { color: "var(--color-text-primary)" } },
     "top-nav": {
       base: {
-        backgroundColor: "var(--lab-navy)",
-        color: "var(--lab-on-navy)",
+        backgroundColor: "var(--lab-bar)",
+        color: "var(--lab-on-bar)",
       },
     },
     "step-label": { base: { fontWeight: "600" } },

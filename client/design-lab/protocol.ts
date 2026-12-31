@@ -1,6 +1,7 @@
 export const VARIANTS = [
   { id: "current", short: "Aktuell", name: "Aktuell" },
   { id: "a", short: "A", name: "A · Schalter" },
+  { id: "rot", short: "A Rot", name: "A · Rot" },
   { id: "b", short: "B", name: "B · Leitstand" },
   { id: "c", short: "C", name: "C · Laufzettel" },
 ] as const

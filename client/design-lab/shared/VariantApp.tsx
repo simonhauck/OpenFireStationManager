@@ -13,6 +13,7 @@ import { FlowProvider } from "@lab/shared/flows"
 import { laufzettelTheme } from "@lab/themes/laufzettel"
 import { leitstandTheme } from "@lab/themes/leitstand"
 import { schalterTheme } from "@lab/themes/schalter"
+import { schalterRotTheme } from "@lab/themes/schalterRot"
 import VariantA from "@lab/variants/a"
 import VariantB from "@lab/variants/b"
 import VariantC from "@lab/variants/c"
@@ -21,6 +22,8 @@ import { type ComponentProps, useEffect } from "react"
 
 const VARIANT_SETUP = {
   a: { theme: schalterTheme, Component: VariantA },
+  /** Same screens as A, other colours. */
+  rot: { theme: schalterRotTheme, Component: VariantA },
   b: { theme: leitstandTheme, Component: VariantB },
   c: { theme: laufzettelTheme, Component: VariantC },
 }

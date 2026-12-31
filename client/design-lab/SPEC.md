@@ -51,7 +51,7 @@ token-backed Tailwind utilities.
 - No page-level horizontal scroll at 360 px. Touch targets at least 44 px on phones. Sticky action
   bars must not cover content (reserve the space). Text contrast at least 4.5:1 in both modes.
 - Both modes must work: tokens only, no raw colours in TSX. Theme-local tokens are available through
-  Tailwind's `bg-(--lab-navy)` syntax.
+  Tailwind's `bg-(--lab-bar)` syntax.
 - Loading: `Skeleton` or `Spinner`; error: `Banner`; empty database ("Leer" in the switcher): an
   `EmptyState` that says what is missing and offers the action that fixes it.
 - Style through props, theme and Tailwind utilities. No `style={{}}`, no imported CSS, no raw hex/px
@@ -93,24 +93,24 @@ Look at your screenshots and fix what looks wrong.
 **Stance:** the app is a counter in the gear room. Somebody comes back from a call, stands at a tablet
 or holds a phone, and wants one thing done. Task first, navigation second, one question per screen.
 Theme `themes/schalter.ts`: navy cloth, yellow reflective stripe, Barlow Condensed headings, big controls.
+"A · Rot" (id `rot`) is the same variant with `themes/schalterRot.ts`: the red (#c00000) and yellow of
+feuerwehr-quickborn.de instead of navy.
 
-- **Shell:** navy top bar (solid `--lab-navy` in both modes): flame icon and "OpenFireStationManager"
-  left; on desktop three destinations "Start", "Pool", "Verwaltung" (Verwaltung is a `TopNavMenu`:
+- **Shell:** navy top bar (solid `--lab-bar` in both modes): flame icon and "OpenFireStationManager"
+  left; on desktop two destinations "Start", "Verwaltung" (Verwaltung is a `TopNavMenu`:
   Klamotten Management, Kleidungsstücke, Kleidungstypen, Standorte, Mitglieder, Nutzer Management,
   Admin Einstellungen), avatar right. The current destination is marked by a yellow bar at the header's
-  bottom edge; that stripe is the signature, use it sparingly. On phones the same three destinations sit
+  bottom edge; that stripe is the signature, use it sparingly. On phones the same two destinations sit
   in a fixed bottom bar with icon and label, the header keeps mark and avatar, and "Verwaltung" opens a
   `BottomSheet` list. No breadcrumbs. Footer links stay, small, at the page end. Content max ~1120 px.
-- **Dashboard:** small line "Hallo Jana", h1 "Was möchtest du tun?". One dominant navy action panel
-  "Klamotten tauschen" (one line: "Frische Kleidung nehmen, getragene abgeben"; yellow "Starten"; whole
-  panel clickable), with two plain secondary actions "In die Wäsche geben" and "Zurück in den Pool
-  geben" as large rows with icon and arrow. Next "Ist meine Größe da?" (PROPOSAL): pick a type, see all
-  sizes as large tiles with the pool count, scarce/none distinguishable; default Einsatzjacke. No
-  management tiles; one quiet row with "Inventarisierung starten" and "Umlagerung starten".
-- **Pool Klamotten:** h1, primary "Klamotten tauschen", the two returns as secondary, Kleiderwart
-  actions in a menu "Weitere Aktionen". Location switch (tabs with totals: pools and laundry places,
-  scrollable on phones). One row per type: name and total, sizes as big tiles (size large, count
-  below), empty sizes dimmed. Dividers, not cards. "Details" link per location.
+- **Dashboard (Start and Pool in one page):** small line "Hallo Jana", h1 "Was möchtest du tun?". One
+  dominant navy action panel "Klamotten tauschen" (one line: "Frische Kleidung nehmen, getragene
+  abgeben"; yellow "Starten"; whole panel clickable), with two plain secondary actions "In die Wäsche
+  geben" and "Zurück in den Pool geben" as large rows with icon and arrow. Directly below, "Was ist da?"
+  shows the stock without a click: location tabs with totals (pools and laundry places, scrollable on
+  phones), then one row per type with name, total and sizes as big tiles, empty sizes dimmed. Dividers,
+  not cards. "Details" and the Kleiderwart menu "Weitere Aktionen" sit above the list. The lab screen
+  "Pool Klamotten" shows this same page.
 - **Klamotten Management:** three entries (Kleidungsstücke, Kleidungstypen, Standorte) as rows with
   counts where known, then station-wide stock per type with the same size tiles.
 - **Kleidungsstücke:** table for a touch device with merged columns: "Kleidungsstück" (type, below it

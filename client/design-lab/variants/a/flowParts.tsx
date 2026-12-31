@@ -15,7 +15,7 @@ import { Check, ScanBarcode, Search, Shirt, WashingMachine } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import BarcodeImagesGallery from "#/clothing/components/shared/BarcodeImagesGallery"
 import type { ResolvedClothingItem } from "#/clothing/model/clothingItems"
-import { NavyScope } from "./Shell"
+import { BarScope } from "./Shell"
 
 /** Focus mode: no navigation, one question, a fixed action bar. */
 export function FocusFrame({
@@ -39,11 +39,11 @@ export function FocusFrame({
 }) {
   return (
     <div className="flex h-dvh flex-col bg-body">
-      <header className="bg-(--lab-navy) text-(--lab-on-navy)">
-        <NavyScope>
+      <header className="bg-(--lab-bar) text-(--lab-on-bar)">
+        <BarScope>
           <div className="mx-auto flex w-full max-w-[960px] flex-col gap-2 px-4 pt-2 pb-3 sm:px-6">
             <div className="flex min-h-12 items-center justify-between gap-3">
-              <span className="min-w-0 font-bold font-heading text-(--lab-on-navy) text-xl leading-tight">
+              <span className="min-w-0 font-bold font-heading text-(--lab-on-bar) text-xl leading-tight">
                 {title}
               </span>
               <div className="shrink-0">
@@ -51,7 +51,7 @@ export function FocusFrame({
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <span className="shrink-0 text-(--lab-on-navy-soft) text-sm tabular-nums">
+              <span className="shrink-0 text-(--lab-on-bar-soft) text-sm tabular-nums">
                 Schritt {step} von {steps}
               </span>
               <div className="flex-1">
@@ -64,7 +64,7 @@ export function FocusFrame({
               </div>
             </div>
           </div>
-        </NavyScope>
+        </BarScope>
       </header>
 
       <main key={step} className="min-h-0 flex-1 overflow-y-auto">
@@ -340,7 +340,7 @@ export function Success({
   const secondsLeft = useSuccessRedirect(onLeave)
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-body p-6 text-center">
-      <span className="flex size-28 items-center justify-center rounded-full bg-(--lab-navy) text-(--lab-stripe)">
+      <span className="flex size-28 items-center justify-center rounded-full bg-(--lab-done) text-(--lab-stripe)">
         <Check className="size-16" strokeWidth={3} aria-hidden="true" />
       </span>
       <div className="flex flex-col gap-2">

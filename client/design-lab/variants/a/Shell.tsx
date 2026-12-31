@@ -15,6 +15,7 @@ import { Theme } from "@astryxdesign/core/theme"
 import { patchLabState, useLabState } from "@lab/frame/labStore"
 import type { ScreenId } from "@lab/protocol"
 import { schalterTheme } from "@lab/themes/schalter"
+import { schalterRotBarTheme } from "@lab/themes/schalterRot"
 import { useQuery } from "@tanstack/react-query"
 import {
   Boxes,
@@ -25,7 +26,7 @@ import {
   MapPin,
   Moon,
   Settings,
-  Shirt,
+  type Shirt,
   Sun,
   Tags,
   UserCog,
@@ -39,12 +40,11 @@ import Footer from "#/components/Footer"
 import type { UserRole } from "#/users/model/user"
 import { useIsPhone } from "./parts"
 
-type Destination = "start" | "pool" | "admin"
+type Destination = "start" | "admin"
 
 function destinationOf(screen: ScreenId): Destination {
-  if (screen === "dashboard") return "start"
   if (screen === "management" || screen === "items") return "admin"
-  return "pool"
+  return "start"
 }
 
 const ADMIN_LINKS: {
@@ -149,10 +149,14 @@ function AccountMenu() {
   )
 }
 
-/** The navy bar is dark in both modes, so its contents use the dark tokens. */
-export function NavyScope({ children }: { children: ReactNode }) {
+/** The bar is dark in both modes, so its contents use the dark tokens. */
+export function BarScope({ children }: { children: ReactNode }) {
+  const { variant } = useLabState()
   return (
-    <Theme theme={schalterTheme} mode="dark">
+    <Theme
+      theme={variant === "rot" ? schalterRotBarTheme : schalterTheme}
+      mode="dark"
+    >
       {children}
     </Theme>
   )
@@ -192,8 +196,8 @@ export function Shell({
 
   return (
     <div className="flex min-h-dvh flex-col bg-body">
-      <header className="sticky top-0 z-20 bg-(--lab-navy)">
-        <NavyScope>
+      <header className="sticky top-0 z-20 bg-(--lab-bar)">
+        <BarScope>
           <div className="mx-auto w-full max-w-[1120px] sm:px-2">
             <TopNav
               label="Hauptnavigation"
@@ -213,13 +217,6 @@ export function Shell({
                         label="Start"
                         href="/dashboard"
                         isSelected={current === "start"}
-                      />
-                    </Marked>
-                    <Marked isOn={current === "pool"}>
-                      <TopNavItem
-                        label="Pool"
-                        href="/pool-clothing"
-                        isSelected={current === "pool"}
                       />
                     </Marked>
                     {adminLinks.length > 0 && (
@@ -246,7 +243,7 @@ export function Shell({
               }
             />
           </div>
-        </NavyScope>
+        </BarScope>
       </header>
 
       <main className="flex-1">{children}</main>
@@ -265,12 +262,6 @@ export function Shell({
             icon={<House />}
             isOn={current === "start"}
             href="/dashboard"
-          />
-          <BottomDestination
-            label="Pool"
-            icon={<Shirt />}
-            isOn={current === "pool"}
-            href="/pool-clothing"
           />
           {adminLinks.length > 0 && (
             <BottomDestination
