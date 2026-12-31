@@ -253,7 +253,9 @@ class ClothingLocationController(
         description =
             "Removes a place from the station. Deleting a location clears the location " +
                 "assignment of its clothing items; the items themselves remain and can be " +
-                "assigned to another location later.",
+                "assigned to another location later.\n\n" +
+                "One `LOCATION_DELETED` movement is recorded per affected item, all sharing a " +
+                "`batchId`. Earlier movements keep the name of the deleted location.",
     )
     @ApiResponses(
         ApiResponse(responseCode = "204", description = "The location was deleted."),

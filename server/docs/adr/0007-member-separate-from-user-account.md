@@ -1,7 +1,7 @@
 
 # ADR-0007: Member as an entity separate from UserAccount
 
-**Status:** Accepted
+**Status:** Accepted — the statement on movements and members is amended by [ADR-0001](0001-clothing-movement-log.md#amendment-snapshots-and-complete-recording-2026-12-31)
 **Date:** 2026-08-30
 
 ## Context
@@ -52,7 +52,8 @@ Two people in one organisation genuinely can share a name — a father and son i
 - `ClothingLocation` gains a field, and it is hydrated in **two** places — from its own table by Spring Data JDBC, and from `resolved_clothing_item_view` by `ClothingItemResolver.buildClothingLocation`. Both must be updated, or locations embedded in a `ResolvedClothingItem` come back with a null member. The view was created with a plain `CREATE VIEW`, so it needs a `DROP`/`CREATE OR REPLACE`.
 - Only `memberId` crosses the wire; the client resolves names from the members list, which it needs anyway for the location form's member picker, the member views, and the delete warning. `formatClothingLocationLabel` gains a member argument, forcing updates at its ~14 call sites — compiler-enforced, so none can be missed.
 - A `KLEIDERWART` can create and delete members. If a `member.user_id` link is added later, this means a Kleiderwart could decide which login is which person. Acceptable — a Kleiderwart can already relocate every item in the building — but worth revisiting when the link lands.
-- Members are hard-deleted, not deactivated. `ClothingMovement` history references locations and never members, so deleting a member destroys no audit trail.
+- Members are hard-deleted, not deactivated. Deleting a member destroys no movement.
+  - **Amended 2026-12-31:** movements used to reference locations only. They now also store the owner of each location at the time of the move (`from_member_id`, `to_member_id`, `ON DELETE SET NULL`). Deleting a member clears these references, so the movement stays but no longer names the person.
 
 ## Alternatives Rejected
 

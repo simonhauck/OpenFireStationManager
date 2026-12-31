@@ -726,6 +726,8 @@ export interface paths {
      * Delete a clothing location
      * @description Removes a place from the station. Deleting a location clears the location assignment of its clothing items; the items themselves remain and can be assigned to another location later.
      *
+     *     One `LOCATION_DELETED` movement is recorded per affected item, all sharing a `batchId`. Earlier movements keep the name of the deleted location.
+     *
      *     **Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.
      */
     delete: operations["deleteClothingLocation"]
@@ -777,7 +779,7 @@ export interface paths {
      * Replace the details of a clothing item
      * @description Despite the `PATCH` verb this is a **full replacement**: every field of the request body is applied, and any optional field you omit is reset to null. Read the item first and resend the fields you want to keep.
      *
-     *     Changing `locationId` records a movement with reason `MANUAL_CORRECTION` (or `INITIAL_PLACEMENT` if the item had no location before). Clearing `locationId` to null records **nothing** — the item silently becomes unassigned. For moving garments as part of normal operations, prefer `checkoutClothingItems` or `relocateClothingItems`, which capture intent more precisely.
+     *     Changing `locationId` records a movement with reason `MANUAL_CORRECTION` (or `INITIAL_PLACEMENT` if the item had no location before). Clearing `locationId` to null records a `MANUAL_CORRECTION` without a target and leaves the item unassigned. Keeping the location records nothing. For moving garments as part of normal operations, prefer `checkoutClothingItems` or `relocateClothingItems`, which capture intent more precisely.
      *
      *     **Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.
      */

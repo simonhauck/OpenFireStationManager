@@ -242,8 +242,9 @@ class ClothingItemController(
                 "first and resend the fields you want to keep.\n\n" +
                 "Changing `locationId` records a movement with reason `MANUAL_CORRECTION` (or " +
                 "`INITIAL_PLACEMENT` if the item had no location before). Clearing `locationId` " +
-                "to null records **nothing** — the item silently becomes unassigned. For moving " +
-                "garments as part of normal operations, prefer `checkoutClothingItems` or " +
+                "to null records a `MANUAL_CORRECTION` without a target and leaves the item " +
+                "unassigned. Keeping the location records nothing. For moving garments as part " +
+                "of normal operations, prefer `checkoutClothingItems` or " +
                 "`relocateClothingItems`, which capture intent more precisely.",
     )
     @ApiResponses(

@@ -6,7 +6,7 @@ import io.github.simonhauck.openfirestationmanager.clothing.item.ClothingItemRes
 import io.github.simonhauck.openfirestationmanager.clothing.item.ResolvedClothingItem
 import io.github.simonhauck.openfirestationmanager.clothing.location.ClothingLocation
 import io.github.simonhauck.openfirestationmanager.clothing.location.ClothingLocationRepository
-import io.github.simonhauck.openfirestationmanager.clothing.movement.ClothingMovement
+import io.github.simonhauck.openfirestationmanager.clothing.movement.LocationChange
 import io.github.simonhauck.openfirestationmanager.clothing.movement.MovementReason
 import io.github.simonhauck.openfirestationmanager.clothing.movement.MovementService
 import io.github.simonhauck.openfirestationmanager.common.PublicApiException
@@ -68,52 +68,8 @@ class InventoryReconciliationService(
         val location = getLocationOrThrow(locationId)
         val batchId = UUID.randomUUID().toString()
 
-        val foundMovements =
-            request.foundItems.map { resolved ->
-                val item = getClothingItemOrThrow(resolved.clothingItem.id)
-                ClothingMovement(
-                    item.getIdAsReference(),
-                    item.locationId,
-                    location.getIdAsReference(),
-                    MovementReason.INVENTORY_RECONCILIATION,
-                    batchId,
-                )
-            }
-
-        val missingMovements =
-            request.missingItems.map { resolved ->
-                val item = getClothingItemOrThrow(resolved.clothingItem.id)
-                ClothingMovement(
-                    item.getIdAsReference(),
-                    location.getIdAsReference(),
-                    null,
-                    MovementReason.INVENTORY_RECONCILIATION,
-                    batchId,
-                )
-            }
-
-        val allMovements = foundMovements + missingMovements
-        if (allMovements.isNotEmpty()) {
-            movementService.recordMovements(allMovements)
-        }
-
-        if (request.foundItems.isNotEmpty()) {
-            val foundUpdates =
-                request.foundItems.map { resolved ->
-                    val item = getClothingItemOrThrow(resolved.clothingItem.id)
-                    item.copy(locationId = location.getIdAsReference())
-                }
-            itemRepository.saveAll(foundUpdates)
-        }
-
-        if (request.missingItems.isNotEmpty()) {
-            val missingUpdates =
-                request.missingItems.map { resolved ->
-                    val item = getClothingItemOrThrow(resolved.clothingItem.id)
-                    item.copy(locationId = null)
-                }
-            itemRepository.saveAll(missingUpdates)
-        }
+        moveItems(request.foundItems, location, batchId)
+        moveItems(request.missingItems, target = null, batchId)
 
         return InventoryReconciliationExecuteResponse(
             batchId = batchId,
@@ -121,6 +77,21 @@ class InventoryReconciliationService(
             missingItemsCount = request.missingItems.size,
             unchangedItemsCount = request.unchangedItems.size,
         )
+    }
+
+    private fun moveItems(
+        resolvedItems: List<ResolvedClothingItem>,
+        target: ClothingLocation?,
+        batchId: String,
+    ) {
+        val items =
+            resolvedItems.map { it.clothingItem.id }.distinct().map { getClothingItemOrThrow(it) }
+        movementService.recordMovements(
+            items.map { LocationChange(it.id, it.locationId?.id, target?.id) },
+            MovementReason.INVENTORY_RECONCILIATION,
+            batchId,
+        )
+        itemRepository.saveAll(items.map { it.copy(locationId = target?.getIdAsReference()) })
     }
 
     private fun getLocationOrThrow(id: Long): ClothingLocation {
