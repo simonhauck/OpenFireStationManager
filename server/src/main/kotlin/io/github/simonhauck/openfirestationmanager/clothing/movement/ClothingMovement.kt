@@ -5,11 +5,26 @@ import io.github.simonhauck.openfirestationmanager.clothing.location.ClothingLoc
 import io.github.simonhauck.openfirestationmanager.db.BaseEntity
 import io.github.simonhauck.openfirestationmanager.db.EntityMetaData
 import io.github.simonhauck.openfirestationmanager.member.Member
+import io.swagger.v3.oas.annotations.media.Schema
 import org.springframework.data.annotation.Id
 import org.springframework.data.jdbc.core.mapping.AggregateReference
 import org.springframework.data.relational.core.mapping.Embedded
 import org.springframework.data.relational.core.mapping.Table
 
+@Schema(
+    description =
+        """
+        Why a garment changed its location:
+
+        - `CHECKOUT` — taken to a personal location.
+        - `RETURN` — returned to the laundry or the pool.
+        - `RELOCATION` — moved in bulk by a `KLEIDERWART`.
+        - `INVENTORY_RECONCILIATION` — found at, or missing from, a checked location.
+        - `MANUAL_CORRECTION` — location changed or cleared by editing the item.
+        - `INITIAL_PLACEMENT` — an item without a location was given one.
+        - `LOCATION_DELETED` — the location of the item was deleted.
+        """,
+)
 enum class MovementReason {
     CHECKOUT,
     RETURN,

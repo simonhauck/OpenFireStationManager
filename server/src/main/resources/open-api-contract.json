@@ -40,6 +40,9 @@
     "name": "Clothing Overview",
     "description": "Read-only aggregated counts of garments by type and by location, for dashboards."
   }, {
+    "name": "Clothing Movements",
+    "description": "Read-only log of every location change of a garment (*Historie*). It links people, lockers, and times, so it requires the KLEIDERWART role."
+  }, {
     "name": "Members",
     "description": "People in the organisation (*Mitglied*) — the roster of who is in the brigade. Deliberately separate from user accounts: a member is a person, an account is a login, and the two are not linked. Requires the KLEIDERWART role to modify."
   }, {
@@ -3787,6 +3790,91 @@
         }
       }
     },
+    "/api/clothing/movements": {
+      "get": {
+        "tags": [ "Clothing Movements" ],
+        "summary": "List the recorded movements of clothing items",
+        "description": "Returns the movement log (`Historie`), newest first, one page at a time: which garment moved from where to where, when, why, and which login recorded it.\n\nLocation names and owners are those from the time of the move, so they can differ from the location's current data. Movements of deleted garments are not included, because deleting a garment deletes its history.\n\nThe log is append-only and has no write endpoint. To see where garments are now, use `listClothingItems` instead.\n\n**Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.",
+        "operationId": "listClothingMovements",
+        "parameters": [ {
+          "name": "page",
+          "in": "query",
+          "description": "Page to return, starting at 1.",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "default": 1,
+            "exclusiveMinimum": 0
+          },
+          "example": 1
+        }, {
+          "name": "size",
+          "in": "query",
+          "description": "Movements per page. Values above the server-side cap of 100 are silently reduced to 100.",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "default": 25,
+            "exclusiveMinimum": 0
+          },
+          "example": 25
+        } ],
+        "responses": {
+          "200": {
+            "description": "The requested page of movements.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClothingMovementPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated — no valid session cookie was supplied.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the account lacks the required role.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error. The response body carries no details.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation. The `errors` array names each offending field.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/clothing/locations/{id}/items": {
       "get": {
         "tags": [ "Clothing Locations" ],
@@ -5095,6 +5183,140 @@
           }
         },
         "required": [ "locationId", "locationName", "totalCount", "types" ]
+      },
+      "ClothingMovementEntry": {
+        "type": "object",
+        "description": "One recorded move of a garment. `from` and `to` describe the locations as they were at the time of the move; an absent side means the garment had no location.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Server-assigned identifier.",
+            "example": 815
+          },
+          "performedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the move was recorded."
+          },
+          "performedBy": {
+            "type": "string",
+            "description": "Username that recorded the move, or `System`. Station tablets use shared logins, so this is not proof of who handled the garment.",
+            "example": "tablet-halle"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the garment moved.",
+            "enum": [ "CHECKOUT", "RETURN", "MANUAL_CORRECTION", "INITIAL_PLACEMENT", "RELOCATION", "INVENTORY_RECONCILIATION", "LOCATION_DELETED" ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/MovedClothingItem",
+            "description": "The garment that moved, with its current properties."
+          },
+          "batchId": {
+            "type": "string",
+            "description": "Shared by all movements of one bulk action. Absent for single changes.",
+            "example": "0b2f6f0e-6c0b-4b3c-9d53-1f4f0f3c8a11"
+          },
+          "from": {
+            "$ref": "#/components/schemas/MovementLocation",
+            "description": "Where the garment came from. Absent if it had no location."
+          },
+          "to": {
+            "$ref": "#/components/schemas/MovementLocation",
+            "description": "Where the garment went. Absent if it has no location any more."
+          }
+        },
+        "required": [ "id", "item", "performedAt", "performedBy", "reason" ]
+      },
+      "ClothingMovementPage": {
+        "type": "object",
+        "description": "One page of the movement log, newest movement first.",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "The movements on this page. Empty when the page is past the end.",
+            "items": {
+              "$ref": "#/components/schemas/ClothingMovementEntry"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of this page, starting at 1.",
+            "example": 1
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Page size that was applied. Lower than requested when the maximum was exceeded.",
+            "example": 25
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of movements across all pages.",
+            "example": 1342
+          }
+        },
+        "required": [ "items", "page", "size", "totalItems" ]
+      },
+      "MovedClothingItem": {
+        "type": "object",
+        "description": "The garment of a movement. These are its current values, not a snapshot.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id of the clothing item.",
+            "example": 42
+          },
+          "typeName": {
+            "type": "string",
+            "description": "Name of the clothing type.",
+            "example": "Einsatzjacke"
+          },
+          "size": {
+            "type": "string",
+            "description": "Size label as printed on the garment.",
+            "example": "52"
+          },
+          "barcode": {
+            "type": "string",
+            "description": "Station-assigned barcode. Absent if untagged.",
+            "example": "1234567890128"
+          },
+          "manufacturerBarcode": {
+            "type": "string",
+            "description": "Manufacturer- or supplier-printed barcode. Absent if unknown.",
+            "example": "4006381333931"
+          }
+        },
+        "required": [ "id", "size", "typeName" ]
+      },
+      "MovementLocation": {
+        "type": "object",
+        "description": "One side of a movement: a location as it was at the time of the move.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name the location had at the time.",
+            "example": "Spind 12"
+          },
+          "locationId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id of the location. Absent if the location has been deleted since.",
+            "example": 7
+          },
+          "memberId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id of the member who owned the location at the time. Absent if nobody did, or if that member has been deleted since.",
+            "example": 5
+          }
+        },
+        "required": [ "name" ]
       }
     },
     "securitySchemes": {

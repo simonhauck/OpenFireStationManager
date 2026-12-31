@@ -1032,6 +1032,32 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/api/clothing/movements": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List the recorded movements of clothing items
+     * @description Returns the movement log (`Historie`), newest first, one page at a time: which garment moved from where to where, when, why, and which login recorded it.
+     *
+     *     Location names and owners are those from the time of the move, so they can differ from the location's current data. Movements of deleted garments are not included, because deleting a garment deletes its history.
+     *
+     *     The log is append-only and has no write endpoint. To see where garments are now, use `listClothingItems` instead.
+     *
+     *     **Authorisation:** requires the `KLEIDERWART` role. An `ADMIN` account implicitly holds every role and may also call this.
+     */
+    get: operations["listClothingMovements"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/api/clothing/locations/{id}/items": {
     parameters: {
       query?: never
@@ -1864,6 +1890,120 @@ export interface components {
        * @example 112
        */
       totalCount: number
+    }
+    /** @description One recorded move of a garment. `from` and `to` describe the locations as they were at the time of the move; an absent side means the garment had no location. */
+    ClothingMovementEntry: {
+      /**
+       * Format: int64
+       * @description Server-assigned identifier.
+       * @example 815
+       */
+      id: number
+      /**
+       * Format: date-time
+       * @description When the move was recorded.
+       */
+      performedAt: string
+      /**
+       * @description Username that recorded the move, or `System`. Station tablets use shared logins, so this is not proof of who handled the garment.
+       * @example tablet-halle
+       */
+      performedBy: string
+      /**
+       * @description Why the garment moved.
+       * @enum {string}
+       */
+      reason:
+        | "CHECKOUT"
+        | "RETURN"
+        | "MANUAL_CORRECTION"
+        | "INITIAL_PLACEMENT"
+        | "RELOCATION"
+        | "INVENTORY_RECONCILIATION"
+        | "LOCATION_DELETED"
+      /** @description The garment that moved, with its current properties. */
+      item: components["schemas"]["MovedClothingItem"]
+      /**
+       * @description Shared by all movements of one bulk action. Absent for single changes.
+       * @example 0b2f6f0e-6c0b-4b3c-9d53-1f4f0f3c8a11
+       */
+      batchId?: string
+      /** @description Where the garment came from. Absent if it had no location. */
+      from?: components["schemas"]["MovementLocation"]
+      /** @description Where the garment went. Absent if it has no location any more. */
+      to?: components["schemas"]["MovementLocation"]
+    }
+    /** @description One page of the movement log, newest movement first. */
+    ClothingMovementPage: {
+      /** @description The movements on this page. Empty when the page is past the end. */
+      items: components["schemas"]["ClothingMovementEntry"][]
+      /**
+       * Format: int32
+       * @description Number of this page, starting at 1.
+       * @example 1
+       */
+      page: number
+      /**
+       * Format: int32
+       * @description Page size that was applied. Lower than requested when the maximum was exceeded.
+       * @example 25
+       */
+      size: number
+      /**
+       * Format: int64
+       * @description Number of movements across all pages.
+       * @example 1342
+       */
+      totalItems: number
+    }
+    /** @description The garment of a movement. These are its current values, not a snapshot. */
+    MovedClothingItem: {
+      /**
+       * Format: int64
+       * @description Id of the clothing item.
+       * @example 42
+       */
+      id: number
+      /**
+       * @description Name of the clothing type.
+       * @example Einsatzjacke
+       */
+      typeName: string
+      /**
+       * @description Size label as printed on the garment.
+       * @example 52
+       */
+      size: string
+      /**
+       * @description Station-assigned barcode. Absent if untagged.
+       * @example 1234567890128
+       */
+      barcode?: string
+      /**
+       * @description Manufacturer- or supplier-printed barcode. Absent if unknown.
+       * @example 4006381333931
+       */
+      manufacturerBarcode?: string
+    }
+    /** @description One side of a movement: a location as it was at the time of the move. */
+    MovementLocation: {
+      /**
+       * @description Name the location had at the time.
+       * @example Spind 12
+       */
+      name: string
+      /**
+       * Format: int64
+       * @description Id of the location. Absent if the location has been deleted since.
+       * @example 7
+       */
+      locationId?: number
+      /**
+       * Format: int64
+       * @description Id of the member who owned the location at the time. Absent if nobody did, or if that member has been deleted since.
+       * @example 5
+       */
+      memberId?: number
     }
   }
   responses: never
@@ -5103,6 +5243,73 @@ export interface operations {
       }
       /** @description Not authenticated — no valid session cookie was supplied. */
       401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetail"]
+        }
+      }
+      /** @description Unexpected server error. The response body carries no details. */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetail"]
+        }
+      }
+    }
+  }
+  listClothingMovements: {
+    parameters: {
+      query?: {
+        /**
+         * @description Page to return, starting at 1.
+         * @example 1
+         */
+        page?: number
+        /**
+         * @description Movements per page. Values above the server-side cap of 100 are silently reduced to 100.
+         * @example 25
+         */
+        size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The requested page of movements. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "*/*": components["schemas"]["ClothingMovementPage"]
+        }
+      }
+      /** @description The request failed validation. The `errors` array names each offending field. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ValidationProblemDetail"]
+        }
+      }
+      /** @description Not authenticated — no valid session cookie was supplied. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetail"]
+        }
+      }
+      /** @description Authenticated, but the account lacks the required role. */
+      403: {
         headers: {
           [name: string]: unknown
         }

@@ -52,7 +52,7 @@ An append-only record of an item changing its location, including being placed f
 - `INITIAL_PLACEMENT` — item without a location was given one, on creation or later
 - `LOCATION_DELETED` — the item's location was deleted
 
-Each side (from, to) stores the location's name and owner (`Member`) as they were at the time. No name means "Kein Standort"; a name without a location id means the location has been deleted since. Only `MovementService` creates movements. German UI label for the log: "Historie". See ADR-0001.
+Each side (from, to) stores the location's name and owner (`Member`) as they were at the time. No name means "Kein Standort"; a name without a location id means the location has been deleted since. Only `MovementService` creates movements; `GET /api/clothing/movements` (Kleiderwart only, paginated) reads them, see ADR-0010. German UI label for the log: "Historie". See ADR-0001.
 
 ### Checkout
 

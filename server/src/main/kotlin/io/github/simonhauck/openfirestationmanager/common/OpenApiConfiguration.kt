@@ -41,6 +41,7 @@ object ApiTags {
     const val CLOTHING_RELOCATION = "Clothing Relocation"
     const val CLOTHING_INVENTORY = "Clothing Inventory"
     const val CLOTHING_OVERVIEW = "Clothing Overview"
+    const val CLOTHING_MOVEMENTS = "Clothing Movements"
     const val MEMBERS = "Members"
     const val AUTHENTICATION = "Authentication"
     const val SETUP = "Setup"
@@ -234,6 +235,12 @@ class OpenApiConfiguration(
                         .name(ApiTags.CLOTHING_OVERVIEW)
                         .description(
                             "Read-only aggregated counts of garments by type and by location, for dashboards.",
+                        ),
+                    Tag()
+                        .name(ApiTags.CLOTHING_MOVEMENTS)
+                        .description(
+                            "Read-only log of every location change of a garment (*Historie*). It links people, " +
+                                "lockers, and times, so it requires the KLEIDERWART role.",
                         ),
                     Tag()
                         .name(ApiTags.MEMBERS)
