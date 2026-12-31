@@ -20,7 +20,7 @@ export default function ClothingHistoryPage({
     <RoleGuard allowedRoles={["KLEIDERWART"]}>
       <PageSection
         title="Historie"
-        subtitle="Alle Standortwechsel, die seit Beginn der Aufzeichnung erfasst wurden."
+        subtitle="Alle Standortwechsel für die Ausrüstung."
       >
         <HistoryFilterBar filter={filter} onChange={onFilterChange} />
         <MovementHistoryTable filter={toMovementFilter(filter)} />
