@@ -139,7 +139,7 @@ export const deleteClothingLocationMutation = (queryClient: QueryClient) =>
           refetchType: "none",
         }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.clothingOverview(),
+          queryKey: queryKeys.clothingItems(),
         }),
       ])
     },

@@ -29,3 +29,20 @@ export function formatDate(
 
   return date.toLocaleDateString(locale, options)
 }
+
+export function formatDateTime(
+  value: string | Date,
+  locale = DEFAULT_LOCALE,
+): string | null {
+  const date = toValidDate(value)
+
+  if (date === null) {
+    return null
+  }
+
+  return date.toLocaleString(locale, {
+    ...DEFAULT_DATE_OPTIONS,
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+}

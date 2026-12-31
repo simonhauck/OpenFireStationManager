@@ -27,6 +27,18 @@ Outside pickers, a standalone Standort reference renders as a text link to the S
 
 The read-only detail page at `/clothing-management/locations/{id}` is KLEIDERWART-only. It shows the location's metadata (type, linked Mitglied, comment, Nur Kleiderwart and audit fields) in a **Details** section and every garment currently assigned to it in a **Kleidung** section. The clothing list reuses `ClothingItemsTable` with search, sorting and pagination; item type/size labels link to the item edit page through `ClothingItemLink` when the user may access clothing management. Deleting a Standort unassigns its clothing (`clothing_items.location_id` is set to null) but keeps the items, which the shared delete dialog makes explicit.
 
+### Historie
+
+User-facing label for the log of `ClothingMovement`s: which garment moved from where to where, when, why (**Vorgang**) and which login recorded it. KLEIDERWART-only.
+
+`/clothing-management/history` shows all movements, newest first, and is reached from the "Klamotten Management" page. `MovementHistoryTable` is the shared table. It pages on the server, because the log grows without limit (server ADR-0010), so `useClientPagination` does not apply here.
+
+- **Von / Nach** show the Standort name and owner as they were at the time. A deleted Standort keeps its name but has no link; a missing side reads "Kein Standort".
+- **Erfasst von** is the login, not the person who handled the garment, because station tablets share logins. That is why it is not called "Durchgeführt von".
+- The **Vorgang** is a non-interactive badge; garments, Standorte and Mitglieder are text links (ADR-0009).
+
+The query key lies below `queryKeys.clothingItems()`, so everything that moves items also refreshes the history.
+
 ### Klamotten / Kleidung
 
 Informal vs. formal labels for clothing items. Both appear in the UI; "Klamotten" tends to be used in headings/navigation, "Kleidung" in form labels.

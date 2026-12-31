@@ -30,6 +30,11 @@ export default function ClothingManagementOverviewPage() {
               variant="secondary"
               href="/clothing-management/locations"
             />
+            <Button
+              label="Historie"
+              variant="secondary"
+              href="/clothing-management/history"
+            />
           </>
         }
       >

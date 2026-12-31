@@ -10,6 +10,9 @@ export const queryKeys = {
   barcodeImages: () => ["clothing", "barcode-images"] as const,
   clothingItems: () => ["clothing", "items"] as const,
   clothingItem: (id: number) => ["clothing", "items", id] as const,
+  /** Below `clothingItems`, so everything that moves items refreshes it too. */
+  clothingMovements: (params: object) =>
+    ["clothing", "items", "movements", params] as const,
   clothingOverview: () => ["clothing", "items", "overview"] as const,
   clothingTypeSizeSummary: () => ["clothing", "items", "summary"] as const,
   clothingLocations: () => ["clothing", "locations"] as const,
