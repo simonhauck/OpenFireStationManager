@@ -1,0 +1,121 @@
+/* The switcher is deliberately plain and theme-free, so it never reads as
+   part of a variant. */
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+.lab {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: #26282b;
+  color: #e9eaec;
+  font:
+    500 12px / 1 system-ui,
+    sans-serif;
+}
+.lab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 5px 8px;
+}
+.lab-variants,
+.lab-tools {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.lab-tools {
+  margin-left: auto;
+}
+.lab button,
+.lab select {
+  height: 28px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.lab select {
+  background: #393c40;
+  min-width: 0;
+  max-width: 210px;
+}
+.lab button:hover:not(:disabled) {
+  background: #393c40;
+}
+.lab button[aria-pressed="true"] {
+  background: #e9eaec;
+  color: #1b1c1e;
+}
+.lab button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.lab button:focus-visible,
+.lab select:focus-visible {
+  outline: 2px solid #8ab4ff;
+  outline-offset: 1px;
+}
+.lab .lab-scan:not(:disabled) {
+  background: #2f5d3a;
+}
+.lab-short {
+  display: none;
+}
+.lab-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+}
+.lab-stage iframe {
+  flex: 1;
+  border: 0;
+  background: #fff;
+  min-width: 0;
+}
+.lab-stage.is-phone {
+  padding: 12px 0;
+}
+.lab-stage.is-phone iframe {
+  flex: 0 1 390px;
+  max-height: 844px;
+  border-radius: 14px;
+}
+@media (max-width: 860px) {
+  .lab-long {
+    display: none;
+  }
+  .lab-short {
+    display: inline;
+  }
+}
+@media (max-width: 520px) {
+  .lab-phone {
+    display: none;
+  }
+  .lab-bar {
+    gap: 4px 6px;
+    padding: 4px 6px;
+  }
+  .lab button,
+  .lab select {
+    padding: 0 7px;
+  }
+  .lab select {
+    flex: 1;
+    max-width: none;
+  }
+}
