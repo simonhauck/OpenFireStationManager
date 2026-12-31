@@ -106,6 +106,15 @@ class PersistentSessionIT : IntegrationTest() {
         assertThat(loadedRedirect).isEqualTo("/dashboard")
     }
 
+    @Test
+    fun `should treat a session cookie from before the JDBC store as signed out`() {
+        // Tomcat session ID that decodes to a zero byte, which PostgreSQL rejects in text values.
+        val me = authControllerCalls.me("OFSM_AUTH=0123456789ABCDEFAAAA456789ABCDEF")
+
+        assertThat(me.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(me.body?.authenticated).isFalse
+    }
+
     private fun sessionIdOf(cookie: String): String =
         String(Base64.getDecoder().decode(cookie.removePrefix("OFSM_AUTH=")))
 }
