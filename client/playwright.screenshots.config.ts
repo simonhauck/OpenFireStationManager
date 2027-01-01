@@ -1,5 +1,6 @@
-import { defineConfig, devices } from "@playwright/test"
+import { defineConfig } from "@playwright/test"
 import { API_URL, CLIENT_URL, DATABASE } from "./tests/screenshots/environment"
+import { BROWSER, SCREENS } from "./tests/screenshots/screens"
 
 const COMPOSE = "docker compose -f ../infrastructure/local/docker-compose.yml"
 const PSQL = `${COMPOSE} exec -T postgres psql -q -U postgres`
@@ -17,40 +18,8 @@ export default defineConfig({
   globalSetup: "./tests/screenshots/global-setup.ts",
   fullyParallel: true,
   reporter: "line",
-  use: {
-    ...devices["Desktop Chrome"],
-    baseURL: CLIENT_URL,
-    locale: "de-DE",
-    contextOptions: { reducedMotion: "reduce" },
-  },
-  projects: [
-    { name: "desktop", use: { viewport: { width: 1280, height: 900 } } },
-    {
-      name: "desktop-dark",
-      use: { viewport: { width: 1280, height: 900 }, colorScheme: "dark" },
-    },
-    {
-      name: "tablet",
-      use: { viewport: { width: 820, height: 1180 }, hasTouch: true },
-    },
-    {
-      name: "phone",
-      use: { viewport: { width: 390, height: 844 }, hasTouch: true },
-    },
-    {
-      name: "phone-dark",
-      use: {
-        viewport: { width: 390, height: 844 },
-        hasTouch: true,
-        colorScheme: "dark",
-      },
-    },
-    // The narrowest screen that is supported.
-    {
-      name: "phone-small",
-      use: { viewport: { width: 360, height: 740 }, hasTouch: true },
-    },
-  ],
+  use: { ...BROWSER, baseURL: CLIENT_URL },
+  projects: SCREENS,
   webServer: [
     {
       command: [

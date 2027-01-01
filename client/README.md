@@ -90,17 +90,18 @@ if you have one — it will not start a second copy.
 
 ## Commands
 
-|         Purpose          |        Command         |
-|--------------------------|------------------------|
-| Dev server               | `npm run dev`          |
-| Regenerate API bindings  | `npm run prepareEnv`   |
-| Production build         | `npm run build`        |
-| Type check               | `npm run build:check`  |
-| Lint and format check    | `npm run format:check` |
-| Lint and format auto-fix | `npm run format:fix`   |
-| Unit tests               | `npm run test`         |
-| End-to-end tests         | `npm run test:e2e`     |
-| Pictures of every page   | `npm run screenshots`  |
+|          Purpose          |          Command           |
+|---------------------------|----------------------------|
+| Dev server                | `npm run dev`              |
+| Regenerate API bindings   | `npm run prepareEnv`       |
+| Production build          | `npm run build`            |
+| Type check                | `npm run build:check`      |
+| Lint and format check     | `npm run format:check`     |
+| Lint and format auto-fix  | `npm run format:fix`       |
+| Unit tests                | `npm run test`             |
+| End-to-end tests          | `npm run test:e2e`         |
+| Pictures of every page    | `npm run screenshots`      |
+| Pictures of a running app | `npm run screenshots:live` |
 
 ---
 

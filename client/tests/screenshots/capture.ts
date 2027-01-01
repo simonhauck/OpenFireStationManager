@@ -2,19 +2,26 @@ import { test as base, type Page, type Request } from "@playwright/test"
 import { OUTPUT_DIR } from "./environment"
 import type { Station } from "./station"
 
+/** Two of these fit into the time limit of one test. */
+const LOADING_LIMIT_MS = 12_000
+
 interface Fixtures {
+  /** Where pictures go, with one folder per screen in it. */
+  pictureDir: string
   station: Station
   /** Saves a picture of the page as it is now. */
   capture: (name: string) => Promise<void>
 }
 
 export const test = base.extend<Fixtures>({
+  pictureDir: [OUTPUT_DIR, { option: true }],
+
   // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a pattern
   station: async ({}, use) => {
     await use(JSON.parse(process.env.SCREENSHOT_STATION ?? "{}") as Station)
   },
 
-  capture: async ({ page }, use, testInfo) => {
+  capture: async ({ page, pictureDir }, use, testInfo) => {
     const project = testInfo.project.name
     const problems = new Set<string>()
     page.on("pageerror", (error) => problems.add(`crash: ${error.message}`))
@@ -25,12 +32,14 @@ export const test = base.extend<Fixtures>({
     const waitForRequests = trackRequests(page)
 
     await use(async (name) => {
-      await settle(page, waitForRequests)
+      if (!(await settle(page, waitForRequests))) {
+        problems.add(`"${name}": the page did not finish loading`)
+      }
       for (const problem of await page.evaluate(findCutOffContent)) {
         problems.add(`"${name}": ${problem}`)
       }
       await page.screenshot({
-        path: `${OUTPUT_DIR}/${project}/${name}.png`,
+        path: `${pictureDir}/${project}/${name}.png`,
         fullPage: true,
         animations: "disabled",
       })
@@ -42,15 +51,27 @@ export const test = base.extend<Fixtures>({
   },
 })
 
-async function settle(page: Page, waitForRequests: () => Promise<void>) {
+/** False when the page is still empty or loading after a while. */
+async function settle(page: Page, waitForRequests: () => Promise<boolean>) {
   // Until the app has started there are no requests to wait for either.
-  await page.getByRole("main").getByRole("heading").first().waitFor()
-  await waitForRequests()
+  // A page without access shows an alert and no heading.
+  const main = page.getByRole("main")
+  const hasContent = await main
+    .getByRole("heading")
+    .or(main.getByRole("alert"))
+    .first()
+    .waitFor({ timeout: LOADING_LIMIT_MS })
+    .then(
+      () => true,
+      () => false,
+    )
+  const isQuiet = await waitForRequests()
   await page.addStyleTag({
     content:
       "[data-testid=tanstack_devtools], .tsqd-parent-container { display: none !important }",
   })
   await page.evaluate(() => document.fonts.ready)
+  return hasContent && isQuiet
 }
 
 /**
@@ -75,10 +96,13 @@ function trackRequests(page: Page) {
   page.on("requestfailed", onEnd)
 
   return async () => {
-    lastChange = Date.now()
+    const start = Date.now()
+    lastChange = start
     while (open.size > 0 || Date.now() - lastChange < QUIET_MS) {
+      if (Date.now() - start > LOADING_LIMIT_MS) return false
       await page.waitForTimeout(50)
     }
+    return true
   }
 }
 

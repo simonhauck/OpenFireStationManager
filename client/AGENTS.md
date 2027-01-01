@@ -125,6 +125,36 @@ npm run screenshots -- --project=phone -g "item|checkout"  # fewer pages
 - **New route:** add it to `tests/screenshots/pages.shots.ts`. New wizard steps go to
   `wizards.shots.ts`, which uses the page objects of the E2E tests.
 
+#### Reproducing a problem in a running app
+
+`npm run screenshots:live` opens pages of an app that is already running, with the data that is in
+it. Use it when somebody reports a problem they see. `PAGES` takes paths or addresses copied from
+the browser, separated by spaces.
+
+```bash
+PAGES="http://localhost:3000/clothing-management/items/42" npm run screenshots:live
+PAGES="/members /dashboard" APP_USER=user npm run screenshots:live -- --project=phone
+```
+
+- **Output:** `screenshots/live/<project>/<path>.png` and the same `⚠` lines.
+- **Sign-in:** through Keycloak as `APP_USER` (`admin`, `kleiderwart` or `user`; default `admin`).
+  `APP_PASSWORD` defaults to the user name, as in the local realm.
+- **Other address:** `APP_URL`, default `http://localhost:3000`.
+- **Data is safe:** requests that would change something are blocked and reported.
+  `ALLOW_CHANGES=1` lifts this; only use it when the person agreed to it.
+- **Problems that need clicks:** write the steps to `tests/screenshots/repro.live.ts` (gitignored)
+  and run the command without `PAGES`:
+
+```ts
+import { test } from "./live"
+
+test("repro", async ({ page, capture }) => {
+  await page.goto("/clothing-management/items")
+  await page.getByPlaceholder("Suchen").fill("Jacke")
+  await capture("search")
+})
+```
+
 ### Folder structure
 
 ```text
