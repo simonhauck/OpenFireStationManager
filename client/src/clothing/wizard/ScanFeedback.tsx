@@ -65,7 +65,14 @@ function LastItem({
 }) {
   return (
     <>
-      <span className="bg-accent-bg font-heading text-on-accent flex min-h-20 min-w-20 shrink-0 items-center justify-center rounded-md px-3 text-4xl font-bold whitespace-nowrap tabular-nums sm:min-h-24 sm:min-w-24">
+      <span
+        className={cn(
+          "bg-accent-bg font-heading text-on-accent flex min-h-20 min-w-20 shrink-0 items-center justify-center rounded-md px-3 text-center font-bold tabular-nums sm:min-h-24 sm:min-w-24",
+          item.clothingItem.size.length > 5
+            ? "max-w-32 text-xl leading-tight"
+            : "text-4xl whitespace-nowrap",
+        )}
+      >
         {item.clothingItem.size}
       </span>
       <div className="flex min-w-0 flex-col">

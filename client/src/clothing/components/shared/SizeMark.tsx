@@ -1,16 +1,23 @@
 import { cn } from "#/lib/utils"
 
-/** The size of a garment as the first thing to read in a row. */
+/**
+ * The size of a garment as the first thing to read in a row. All marks are
+ * equally wide, so that the rows line up; long sizes wrap and add height.
+ */
 export default function SizeMark({ size }: { size: string }) {
   return (
     <span
       title={`Größe ${size}`}
       className={cn(
-        "bg-muted text-primary font-heading flex h-12 w-16 shrink-0 items-center justify-center rounded-md px-1 text-center leading-none font-bold tabular-nums",
-        size.length > 5 ? "text-base" : "text-2xl",
+        "bg-muted text-primary font-heading flex min-h-12 w-20 shrink-0 items-center justify-center rounded-md p-1 text-center font-bold tabular-nums",
+        size.length > 5
+          ? "text-base leading-tight"
+          : "text-2xl leading-none whitespace-nowrap",
       )}
     >
-      <span className="hyphens-manual">{breakable(size)}</span>
+      <span className="min-w-0 wrap-break-word hyphens-manual">
+        {breakable(size)}
+      </span>
     </span>
   )
 }

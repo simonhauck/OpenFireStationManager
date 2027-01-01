@@ -73,8 +73,10 @@ const COLUMNS: DataColumn<ClothingItemRow>[] = [
     renderCell: ({ clothingItem: { size } }) => (
       <span
         className={cn(
-          "font-heading font-bold whitespace-nowrap tabular-nums",
-          size.length > 5 ? "text-lg" : "text-2xl",
+          "font-heading font-bold tabular-nums",
+          size.length > 5
+            ? "block text-lg leading-tight whitespace-normal"
+            : "text-2xl whitespace-nowrap",
         )}
       >
         {size}
