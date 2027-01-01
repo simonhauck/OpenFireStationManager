@@ -43,7 +43,8 @@ export const test = base.extend<Fixtures>({
 })
 
 async function settle(page: Page, waitForRequests: () => Promise<void>) {
-  await page.waitForLoadState("load")
+  // Until the app has started there are no requests to wait for either.
+  await page.getByRole("main").getByRole("heading").first().waitFor()
   await waitForRequests()
   await page.addStyleTag({
     content:
