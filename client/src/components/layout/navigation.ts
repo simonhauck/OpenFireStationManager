@@ -2,9 +2,11 @@ import {
   Boxes,
   ClipboardList,
   History,
+  LayoutGrid,
   type LucideIcon,
   MapPin,
   Settings,
+  Shirt,
   Tags,
   Users,
 } from "lucide-react"
@@ -16,73 +18,99 @@ export interface NavigationLink {
   title: string
   href: string
   icon: LucideIcon
-  allowedRoles: UserRole[]
 }
 
-/** Everything behind "Verwaltung", in menu order. */
-const MANAGEMENT_LINKS: NavigationLink[] = [
+export type Destination = "pool" | "clothing" | "members"
+
+interface DestinationBase {
+  id: Destination
+  title: string
+  icon: LucideIcon
+  /** Open to every signed-in user when missing. */
+  allowedRoles?: UserRole[]
+  /** The addresses that belong to the destination, including their subpages. */
+  prefixes: string[]
+}
+
+/** Leads to one page, or opens a menu of several. */
+export type NavigationDestination = DestinationBase &
+  (
+    | { href: string; links?: undefined }
+    | { href?: undefined; links: NavigationLink[] }
+  )
+
+/** The main navigation, in display order. */
+const DESTINATIONS: NavigationDestination[] = [
   {
-    title: "Klamotten Management",
-    href: "/clothing-management",
+    id: "pool",
+    title: "Pool",
+    icon: Shirt,
+    prefixes: ["/dashboard", "/pool-clothing"],
+    href: "/dashboard",
+  },
+  {
+    id: "clothing",
+    title: "Kleidung",
     icon: Boxes,
     allowedRoles: ["KLEIDERWART"],
+    prefixes: ["/clothing-management"],
+    links: [
+      { title: "Übersicht", href: "/clothing-management", icon: LayoutGrid },
+      {
+        title: "Kleidungsstücke",
+        href: "/clothing-management/items",
+        icon: ClipboardList,
+      },
+      {
+        title: "Kleidungstypen",
+        href: "/clothing-management/types",
+        icon: Tags,
+      },
+      {
+        title: "Standorte",
+        href: "/clothing-management/locations",
+        icon: MapPin,
+      },
+      {
+        title: "Historie",
+        href: "/clothing-management/history",
+        icon: History,
+      },
+    ],
   },
   {
-    title: "Kleidungsstücke",
-    href: "/clothing-management/items",
-    icon: ClipboardList,
-    allowedRoles: ["KLEIDERWART"],
-  },
-  {
-    title: "Kleidungstypen",
-    href: "/clothing-management/types",
-    icon: Tags,
-    allowedRoles: ["KLEIDERWART"],
-  },
-  {
-    title: "Standorte",
-    href: "/clothing-management/locations",
-    icon: MapPin,
-    allowedRoles: ["KLEIDERWART"],
-  },
-  {
-    title: "Historie",
-    href: "/clothing-management/history",
-    icon: History,
-    allowedRoles: ["KLEIDERWART"],
-  },
-  {
+    id: "members",
     title: "Mitglieder",
-    href: "/members",
     icon: Users,
     allowedRoles: ["KLEIDERWART"],
-  },
-  {
-    title: "Admin Einstellungen",
-    href: "/admin/settings",
-    icon: Settings,
-    allowedRoles: ["ADMIN"],
+    prefixes: ["/members"],
+    href: "/members",
   },
 ]
 
-export function managementLinksFor(roles: UserRole[]): NavigationLink[] {
-  return MANAGEMENT_LINKS.filter((link) =>
-    hasRequiredRole(roles, link.allowedRoles),
+const ADMIN_SETTINGS: NavigationLink = {
+  title: "Admin Einstellungen",
+  href: "/admin/settings",
+  icon: Settings,
+}
+
+export function destinationsFor(roles: UserRole[]): NavigationDestination[] {
+  return DESTINATIONS.filter(
+    ({ allowedRoles }) =>
+      allowedRoles === undefined || hasRequiredRole(roles, allowedRoles),
   )
 }
 
-export type Destination = "start" | "management"
-
-const DESTINATION_PREFIXES: Record<Destination, string[]> = {
-  start: ["/dashboard", "/pool-clothing"],
-  management: ["/clothing-management", "/members", "/admin"],
+/** Pages reached from the account menu, because they are rarely needed. */
+export function accountLinksFor(roles: UserRole[]): NavigationLink[] {
+  return hasRequiredRole(roles, ["ADMIN"]) ? [ADMIN_SETTINGS] : []
 }
 
 /** The main destination a page belongs to; undefined for e.g. the Impressum. */
 export function destinationOf(pathname: string): Destination | undefined {
-  const isBelow = (prefix: string) =>
-    pathname === prefix || pathname.startsWith(`${prefix}/`)
-  if (DESTINATION_PREFIXES.start.some(isBelow)) return "start"
-  if (DESTINATION_PREFIXES.management.some(isBelow)) return "management"
-  return undefined
+  return DESTINATIONS.find(({ prefixes }) =>
+    prefixes.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    ),
+  )?.id
 }

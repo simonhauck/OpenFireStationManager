@@ -1,5 +1,5 @@
 
-# ADR-0010: Visual redesign and two-destination navigation
+# ADR-0010: Visual redesign and navigation by content
 
 **Status:** Proposed
 **Date:** 2027-01-01
@@ -10,8 +10,9 @@ The app looked like a generic component-library demo, and firefighters had to pa
 
 ## Decision
 
-- **Look.** Dark blue cloth and the yellow reflective stripe of a firefighter's jacket; Barlow and Barlow Condensed, bundled with the app. Colours live only in `src/theme/appTheme.ts`, so the blue can be exchanged for red without touching components. Yellow marks where you are and the main action of the Start page, nothing else.
-- **Two destinations.** Start holds what everyone does and the stock; Verwaltung is a role-filtered menu. This replaces the dashboard tiles and the burger menu. Phones get a bottom bar.
+- **Look.** Dark blue cloth and the yellow reflective stripe of a firefighter's jacket; Barlow and Barlow Condensed, bundled with the app. Colours live only in `src/theme/appTheme.ts`, so the blue can be exchanged for red without touching components. Yellow marks where you are and the main action of the Pool page, nothing else.
+- **Destinations named after their content.** Pool holds what everyone does and the stock; Kleidung is a menu of the clothing pages; Mitglieder is a direct link. The admin settings are in the account menu, because they are rarely needed. This replaces the dashboard tiles and the burger menu. Phones get a bottom bar.
+- **Stock as a grid.** Two-part sizes such as "L-2" are arranged by letter and number, so that a size is always in the same place and its neighbours are next to it.
 - **Parent link instead of breadcrumbs.** The hierarchy is at most two levels deep, so one link back to the list says the same in less space.
 - **Focus mode for wizards.** One question and one primary button per step, in fixed positions, without navigation.
 - **One surface per content group.** Lists, tables and forms sit on a single bordered surface; cards are never nested.
@@ -23,10 +24,12 @@ The app looked like a generic component-library demo, and firefighters had to pa
 
 - On phones, the swap screen shows Ausgabe and Rückgabe as tabs. [ADR-0005](0005-combined-swap-screen.md) rejected tabs because they hide one side; stacked columns push the second one off a phone screen anyway. Counts in the tab labels and switching to the side a scan landed on make up for it. Tablets and desktops keep both columns.
 - ID, Hersteller-Barcode and some Standort columns are hidden until chosen under "Spalten".
-- `/pool-clothing` shows the Start page.
+- `/pool-clothing` shows the Pool page.
 - New pages must be built for 360 px width and for dark mode.
 
 ## Alternatives rejected
 
+- **"Start" and "Verwaltung" as the only destinations.** "Start" says nothing about clothing once the app covers other areas, and "Verwaltung" mixed clothing, people and settings in one list.
+- **One tile per size in a running list.** With about 30 sizes per type, the same letter wraps at a different place on every screen.
 - **Merging the prototype.** It was written to compare looks, with mock data and duplicated components.
 - **Keeping breadcrumbs.** They repeated the page title and wrapped on phones.

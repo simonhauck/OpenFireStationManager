@@ -11,7 +11,7 @@ import { useCurrentUser } from "#/api/useCurrentUser"
 import PoolStock from "#/clothing/components/pool-klamotten/PoolStock"
 import PageSubSection from "#/components/base/PageSubSection"
 
-/** Start and pool in one page: the actions, then the stock without a click. */
+/** The pool: what people come to do, then the stock without a click. */
 export default function Dashboard() {
   const { firstName } = useCurrentUser()
 

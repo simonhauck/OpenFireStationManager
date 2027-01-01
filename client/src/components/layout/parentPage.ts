@@ -2,7 +2,7 @@ import type { FileRoutesByTo } from "#/routeTree.gen"
 
 /** Pages that have subpages, named as in the navigation. */
 const PARENT_LABELS = {
-  "/clothing-management": "Klamotten Management",
+  "/clothing-management": "Kleidung",
   "/clothing-management/items": "Kleidungsstücke",
   "/clothing-management/types": "Kleidungstypen",
   "/clothing-management/locations": "Standorte",

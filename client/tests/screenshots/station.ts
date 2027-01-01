@@ -24,7 +24,13 @@ export interface Station {
 // Long names, many sizes and missing values are on purpose: they show what
 // breaks a layout.
 const TYPES = [
-  { name: "Einsatzjacke HuPF Teil 1", sizes: ["46", "50", "52", "56", "102"] },
+  {
+    name: "Einsatzjacke HuPF Teil 1",
+    sizes: [
+      ...["S-0", "S-1", "M-0", "M-1", "M-2", "M-4", "L-1", "L-2", "L-3"],
+      ...["XL-2", "XL-5", "2XL-3", "4XL-2", "2XL SOGR-12cm Arm", "?"],
+    ],
+  },
   { name: "Einsatzüberhose HuPF Teil 4", sizes: ["48", "50", "52", "58"] },
   {
     name: "Feuerwehrschutzhandschuhe Technische Hilfeleistung",

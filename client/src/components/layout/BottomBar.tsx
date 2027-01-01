@@ -2,74 +2,103 @@ import { BottomSheet } from "@astryxdesign/core/BottomSheet"
 import { Heading } from "@astryxdesign/core/Heading"
 import { useLinkComponent } from "@astryxdesign/core/Link"
 import { List, ListItem } from "@astryxdesign/core/List"
-import { House, type LucideIcon, Wrench } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 import { useState } from "react"
-import RenderIf from "#/components/base/RenderIf"
 import { cn } from "#/lib/utils"
-import type { Destination, NavigationLink } from "./navigation"
+import type {
+  Destination,
+  NavigationDestination,
+  NavigationLink,
+} from "./navigation"
 
 interface BottomBarProps {
   current: Destination | undefined
-  managementLinks: NavigationLink[]
+  destinations: NavigationDestination[]
 }
 
-/** The two main destinations within thumb reach on phones. */
-export default function BottomBar({
-  current,
-  managementLinks,
-}: BottomBarProps) {
+/** The main destinations within thumb reach on phones. */
+export default function BottomBar({ current, destinations }: BottomBarProps) {
+  return (
+    <nav
+      aria-label="Bereiche"
+      className="border-border bg-surface fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t pb-[env(safe-area-inset-bottom)]"
+    >
+      {destinations.map((destination) => (
+        <Entry
+          key={destination.id}
+          destination={destination}
+          isCurrent={destination.id === current}
+        />
+      ))}
+    </nav>
+  )
+}
+
+function Entry({
+  destination: { title, icon, href, links },
+  isCurrent,
+}: {
+  destination: NavigationDestination
+  isCurrent: boolean
+}) {
+  const entry = { title, icon, isCurrent }
+
+  if (links === undefined) return <LinkEntry {...entry} href={href} />
+  return <MenuEntry {...entry} links={links} />
+}
+
+interface EntryProps {
+  title: string
+  icon: LucideIcon
+  isCurrent: boolean
+}
+
+function LinkEntry({ href, ...entry }: EntryProps & { href: string }) {
   const LinkComponent = useLinkComponent()
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+  return (
+    <LinkComponent
+      href={href}
+      className={entryClassName(entry.isCurrent)}
+      aria-current={entry.isCurrent ? "page" : undefined}
+    >
+      <EntryContent {...entry} />
+    </LinkComponent>
+  )
+}
+
+function MenuEntry({
+  links,
+  ...entry
+}: EntryProps & { links: NavigationLink[] }) {
+  const [isOpen, setIsOpen] = useState(false)
 
   return (
     <>
-      <nav
-        aria-label="Bereiche"
-        className="border-border bg-surface fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t pb-[env(safe-area-inset-bottom)]"
+      <button
+        type="button"
+        className={entryClassName(entry.isCurrent)}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen(true)}
       >
-        <LinkComponent
-          href="/dashboard"
-          className={entryClassName(current === "start")}
-          aria-current={current === "start" ? "page" : undefined}
-        >
-          <EntryContent
-            label="Start"
-            icon={House}
-            isCurrent={current === "start"}
-          />
-        </LinkComponent>
-        <RenderIf when={managementLinks.length > 0}>
-          <button
-            type="button"
-            className={entryClassName(current === "management")}
-            aria-haspopup="dialog"
-            aria-expanded={isMenuOpen}
-            onClick={() => setIsMenuOpen(true)}
-          >
-            <EntryContent
-              label="Verwaltung"
-              icon={Wrench}
-              isCurrent={current === "management"}
-            />
-          </button>
-        </RenderIf>
-      </nav>
-
+        <EntryContent {...entry} />
+      </button>
       <BottomSheet
-        isOpen={isMenuOpen}
-        onOpenChange={setIsMenuOpen}
-        label="Verwaltung"
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        label={entry.title}
         height="hug"
       >
         <div className="flex flex-col gap-2 pb-4">
-          <Heading level={2}>Verwaltung</Heading>
+          <Heading level={2}>{entry.title}</Heading>
           <List hasDividers>
-            {managementLinks.map(({ title, href, icon: LinkIcon }) => (
+            {links.map(({ title, href, icon: LinkIcon }) => (
               <ListItem
                 key={href}
                 label={title}
                 href={href}
-                onClick={() => setIsMenuOpen(false)}
+                onClick={() => setIsOpen(false)}
                 startContent={<LinkIcon className="size-5" />}
               />
             ))}
@@ -87,15 +116,7 @@ function entryClassName(isCurrent: boolean) {
   )
 }
 
-function EntryContent({
-  label,
-  icon: EntryIcon,
-  isCurrent,
-}: {
-  label: string
-  icon: LucideIcon
-  isCurrent: boolean
-}) {
+function EntryContent({ title, icon: EntryIcon, isCurrent }: EntryProps) {
   return (
     <>
       <span
@@ -105,7 +126,7 @@ function EntryContent({
         )}
       />
       <EntryIcon className="size-6" aria-hidden="true" />
-      <span className="text-sm">{label}</span>
+      <span className="text-sm">{title}</span>
     </>
   )
 }

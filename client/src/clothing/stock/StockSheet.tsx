@@ -3,6 +3,8 @@ import RenderIf from "#/components/base/RenderIf"
 import Sheet from "#/components/base/Sheet"
 import { countLabel } from "#/lib/countLabel"
 import { cn } from "#/lib/utils"
+import SizeGridTable from "./SizeGridTable"
+import { arrangeSizes } from "./sizeGrid"
 import type { SizeStock, TypeStock } from "./stock"
 
 /** One clothing type per row: name and total left, its sizes right. */
@@ -13,7 +15,7 @@ export default function StockSheet({ types }: { types: TypeStock[] }) {
         <section
           key={type.typeId}
           aria-label={type.typeName}
-          className="grid gap-3 p-4 md:grid-cols-[16rem_minmax(0,1fr)] md:items-center md:gap-6"
+          className="grid gap-3 p-4 md:grid-cols-[16rem_minmax(0,1fr)] md:items-start md:gap-6"
         >
           <div className="flex min-w-0 items-baseline justify-between gap-3 md:flex-col md:items-start md:gap-0">
             <Text weight="semibold" className="hyphens-auto">
@@ -23,10 +25,28 @@ export default function StockSheet({ types }: { types: TypeStock[] }) {
               {countLabel(type.totalCount)}
             </span>
           </div>
-          <SizeTiles sizes={type.sizes} />
+          <TypeSizes type={type} />
         </section>
       ))}
     </Sheet>
+  )
+}
+
+function TypeSizes({ type }: { type: TypeStock }) {
+  const { grid, others } = arrangeSizes(type.sizes)
+
+  if (grid === undefined) return <SizeTiles sizes={others} />
+
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <SizeGridTable label={`Größen ${type.typeName}`} grid={grid} />
+      <RenderIf when={others.length > 0}>
+        <div className="flex flex-col gap-1.5">
+          <Text type="supporting">Weitere Größen</Text>
+          <SizeTiles sizes={others} />
+        </div>
+      </RenderIf>
+    </div>
   )
 }
 

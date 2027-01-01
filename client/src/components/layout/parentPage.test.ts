@@ -12,7 +12,7 @@ describe("parentPage", () => {
 
   it("leads from a list to its overview", () => {
     expect(parentPage("/clothing-management/types")).toEqual({
-      label: "Klamotten Management",
+      label: "Kleidung",
       href: "/clothing-management",
     })
   })

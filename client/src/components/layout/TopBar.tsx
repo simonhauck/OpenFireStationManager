@@ -11,21 +11,21 @@ import { cn } from "#/lib/utils"
 import AccountMenu from "./AccountMenu"
 import BarScope from "./BarScope"
 import GuestActions from "./GuestActions"
-import type { Destination, NavigationLink } from "./navigation"
+import type { Destination, NavigationDestination } from "./navigation"
 
 interface TopBarProps {
   isAuthenticated: boolean
   /** Phones show the destinations in the bottom bar instead. */
   hasDestinations: boolean
   current: Destination | undefined
-  managementLinks: NavigationLink[]
+  destinations: NavigationDestination[]
 }
 
 export default function TopBar({
   isAuthenticated,
   hasDestinations,
   current,
-  managementLinks,
+  destinations,
 }: TopBarProps) {
   return (
     <div className="bg-(--color-bar)">
@@ -45,27 +45,17 @@ export default function TopBar({
             startContent={
               <RenderIf when={hasDestinations}>
                 <div className="ml-4 flex">
-                  <MarkedDestination isCurrent={current === "start"}>
-                    <TopNavItem
-                      label="Start"
-                      href="/dashboard"
-                      isSelected={current === "start"}
-                    />
-                  </MarkedDestination>
-                  <RenderIf when={managementLinks.length > 0}>
-                    <MarkedDestination isCurrent={current === "management"}>
-                      <TopNavMenu
-                        label="Verwaltung"
-                        items={managementLinks.map(
-                          ({ title, href, icon: LinkIcon }) => ({
-                            title,
-                            href,
-                            icon: <LinkIcon className="size-5" />,
-                          }),
-                        )}
+                  {destinations.map((destination) => (
+                    <MarkedDestination
+                      key={destination.id}
+                      isCurrent={destination.id === current}
+                    >
+                      <DestinationEntry
+                        destination={destination}
+                        isCurrent={destination.id === current}
                       />
                     </MarkedDestination>
-                  </RenderIf>
+                  ))}
                 </div>
               </RenderIf>
             }
@@ -78,6 +68,34 @@ export default function TopBar({
         </div>
       </BarScope>
     </div>
+  )
+}
+
+function DestinationEntry({
+  destination,
+  isCurrent,
+}: {
+  destination: NavigationDestination
+  isCurrent: boolean
+}) {
+  if (destination.links === undefined) {
+    return (
+      <TopNavItem
+        label={destination.title}
+        href={destination.href}
+        isSelected={isCurrent}
+      />
+    )
+  }
+  return (
+    <TopNavMenu
+      label={destination.title}
+      items={destination.links.map(({ title, href, icon: LinkIcon }) => ({
+        title,
+        href,
+        icon: <LinkIcon className="size-5" />,
+      }))}
+    />
   )
 }
 

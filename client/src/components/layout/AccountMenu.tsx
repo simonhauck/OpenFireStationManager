@@ -5,9 +5,10 @@ import { useRef } from "react"
 import { LOGOUT_ENDPOINT } from "#/api/auth.utils"
 import { useCurrentUser } from "#/api/useCurrentUser"
 import { useThemeMode } from "#/theme/AppThemeProvider"
+import { accountLinksFor } from "./navigation"
 
 export default function AccountMenu() {
-  const { fullName, username } = useCurrentUser()
+  const { fullName, username, roles } = useCurrentUser()
   const { mode, toggleMode } = useThemeMode()
   const logoutForm = useRef<HTMLFormElement>(null)
   const isDark = mode === "dark"
@@ -44,6 +45,13 @@ export default function AccountMenu() {
             type: "section",
             title: username ? `${fullName} (${username})` : fullName,
             items: [
+              ...accountLinksFor(roles).map(
+                ({ title, href, icon: LinkIcon }) => ({
+                  label: title,
+                  href,
+                  icon: <LinkIcon className="size-4" />,
+                }),
+              ),
               {
                 label: isDark ? "Helles Design" : "Dunkles Design",
                 icon: isDark ? (

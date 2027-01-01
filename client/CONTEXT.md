@@ -5,15 +5,19 @@ Domain language for the React / TypeScript frontend.
 
 ## Terms
 
-### Start
+### Pool
 
-The page after signing in, at `/dashboard`. It asks "Was möchtest du tun?" and offers the three flows open to everyone ("Klamotten tauschen", "In die Wäsche geben", "Zurück in den Pool geben"). Below, **Was ist da?** shows the stock of each `POOL` and `WAESCHE` location as the number of pieces per type and size. The stock is read-only. Kleiderwarte also get the location's details and "Weitere Aktionen" there, which holds Umlagerung and Inventarisierung.
+The page after signing in, at `/dashboard`. It asks "Was möchtest du tun?" and offers the three flows open to everyone ("Klamotten tauschen", "In die Wäsche geben", "Zurück in den Pool geben"). Below, **Was ist da?** shows the stock of each `POOL` and `WAESCHE` location as the number of pieces per type and size (see Größenraster). The stock is read-only. Kleiderwarte also get the location's details and "Weitere Aktionen" there, which holds Umlagerung and Inventarisierung.
 
-`/pool-clothing`, formerly the separate "Pool Klamotten" page, shows the same page so that bookmarks keep working.
+`/pool-clothing` shows the same page so that bookmarks keep working.
 
-### Verwaltung
+### Größenraster (Size Grid)
 
-The second main destination besides Start: a menu in the top bar, a bottom sheet on phones. It lists only pages the user's roles allow and is missing when there are none. `navigation.ts` is the single list of these pages.
+The stock of a type whose sizes have two parts, such as "L-2": letters down, numbers across, so that every size has a fixed place. A dashed 0 means the station owns the size but none is left at this location; a blank field means it owns no such size. Sizes that do not fit, such as "M SOGR-7cm Arm" or "?", follow as tiles under **Weitere Größen**. Types that mostly use simple sizes ("52", "XL") show tiles only. `arrangeSizes` decides.
+
+### Navigation
+
+The main destinations, in the top bar or in a bottom bar on phones: **Pool** for everyone, **Kleidung** (a menu with Übersicht, Kleidungsstücke, Kleidungstypen, Standorte and Historie) and **Mitglieder** for the KLEIDERWART. "Admin Einstellungen" is in the account menu. Each destination is named after its content, so that other areas of the station can be added next to it. `navigation.ts` is the single list.
 
 ### Standort
 
@@ -37,7 +41,7 @@ The read-only detail page at `/clothing-management/locations/{id}` is KLEIDERWAR
 
 User-facing label for the log of `ClothingMovement`s: which garment moved from where to where, when, why (**Vorgang**) and which login recorded it. KLEIDERWART-only.
 
-`/clothing-management/history` shows all movements, newest first, and is reached from the "Verwaltung" menu and the "Klamotten Management" page. `MovementHistoryTable` is the shared table. It pages on the server, because the log grows without limit (server ADR-0010), so `useClientPagination` does not apply here.
+`/clothing-management/history` shows all movements, newest first, and is reached from the "Kleidung" menu and its "Übersicht" page. `MovementHistoryTable` is the shared table. It pages on the server, because the log grows without limit (server ADR-0010), so `useClientPagination` does not apply here.
 
 - **Von / Nach** show the Standort name and owner as they were at the time. A deleted Standort keeps its name but has no link; a missing side reads "Kein Standort".
 - **Erfasst von** is the login, not the person who handled the garment, because station tablets share logins. That is why it is not called "Durchgeführt von".
@@ -83,7 +87,7 @@ The `/pool-clothing/checkout` route is a single route that runs an internal step
 
 The combined screen (ADR-0005) sorts every scanned or selected item automatically: items recorded at the chosen Standort are return candidates and are selected in the right Rückgabe column; everything else goes to the left Ausgabe column. Phones show the two columns as tabs and switch to the one the scanned item landed in. The right column lists the Standort's full contents with a per-item checkbox; items of a taken type are pre-selected (type match, size ignored). Each Ausgabe row has a swap action ("Zur Rückgabe verschieben") to force a return; forced returns appear below the Spind inventory under "Nicht im Spind" as bordered rows with an origin chip and the mirrored swap action ("Zur Ausgabe verschieben"). The recorded location of non-POOL items is shown inline as a chip — there is no confirmation dialog. Unticking a locker row keeps the item; the swap icon moves a forced return back to Ausgabe. Continue is enabled while either column has content, so a return-only batch can run through the swap flow.
 
-The route is reached from "Klamotten tauschen" on the Start page; it is also reachable by direct URL. Every signed-in user may use it.
+The route is reached from "Klamotten tauschen" on the Pool page; it is also reachable by direct URL. Every signed-in user may use it.
 
 Picker UI scales by cardinality:
 
@@ -96,19 +100,19 @@ The barcode guide on every scanner screen: a "Wo finde ich den Barcode?" button 
 
 ### Inventarisierung (Inventory Reconciliation)
 
-The `/pool-clothing/inventory-reconciliation` route is a KLEIDERWART-only wizard for reconciling the system's records for a location against physical reality. Reached from "Weitere Aktionen" on the Start page. The route is `RoleGuard`-ed for the `KLEIDERWART` role.
+The `/pool-clothing/inventory-reconciliation` route is a KLEIDERWART-only wizard for reconciling the system's records for a location against physical reality. Reached from "Weitere Aktionen" on the Pool page. The route is `RoleGuard`-ed for the `KLEIDERWART` role.
 
 4-step wizard: 1) Standort wählen → 2) Kleidung scannen (running count) → 3) Alles richtig? (preview of Fehlend, Gefunden and Unverändert; missing items end up with Kein Standort) → 4) Fertig (summary with auto-redirect).
 
 ### Umlagerung (Relocation)
 
-The `/pool-clothing/relocation` route is a KLEIDERWART-only batch operation for moving items between locations of any type. Reached from "Weitere Aktionen" on the Start page. The route is `RoleGuard`-ed for the `KLEIDERWART` role.
+The `/pool-clothing/relocation` route is a KLEIDERWART-only batch operation for moving items between locations of any type. Reached from "Weitere Aktionen" on the Pool page. The route is `RoleGuard`-ed for the `KLEIDERWART` role.
 
 ### Rückgabe (Return)
 
 The word also labels the second list of the combined swap screen (see Checkout flow); this section covers the return-only route.
 
-The `/pool-clothing/return` route handles clothing returns without taking new items. Two variants reached from the Start page:
+The `/pool-clothing/return` route handles clothing returns without taking new items. Two variants reached from the Pool page:
 
 - **"In die Wäsche geben"** → `?returnTarget=WAESCHE` — return items to a laundry basket.
 - **"Zurück in den Pool geben"** → `?returnTarget=POOL` — return clean items to the pool.
@@ -125,7 +129,7 @@ A titled content group inside a `Page Section`, with an optional subtitle and ri
 
 ### Admin Settings
 
-The `/admin/settings` route (ADMIN-only via `RoleGuard`, reached from "Admin Einstellungen" in the Verwaltung menu) hosts application-wide configuration. It renders a `Page Section` containing the `Datenschutzerklärung` sub-section: it shows the currently active privacy policy document's name and upload date (or a "no document uploaded yet" empty state), a file picker plus upload button, a delete action, and a "Vorschau" link to the public `/privacy-policy` URL. Data and mutations use TanStack Query (`privacyPolicyQuery`, `uploadPrivacyPolicyMutation`, `deletePrivacyPolicyMutation`); a 404 from the metadata endpoint is treated as the empty state rather than an error.
+The `/admin/settings` route (ADMIN-only via `RoleGuard`, reached from "Admin Einstellungen" in the account menu) hosts application-wide configuration. It renders a `Page Section` containing the `Datenschutzerklärung` sub-section: it shows the currently active privacy policy document's name and upload date (or a "no document uploaded yet" empty state), a file picker plus upload button, a delete action, and a "Vorschau" link to the public `/privacy-policy` URL. Data and mutations use TanStack Query (`privacyPolicyQuery`, `uploadPrivacyPolicyMutation`, `deletePrivacyPolicyMutation`); a 404 from the metadata endpoint is treated as the empty state rather than an error.
 
 ### Datenschutzerklärung (Privacy Policy Document)
 
@@ -135,7 +139,7 @@ The admin-uploadable privacy policy document, managed under `/admin/settings`. A
 
 User-facing label for `Member` — a person in the organisation. Deliberately distinct from the signed-in user: sign-in happens at the OpenID Connect provider and there is no user management in the app, so Mitglieder are people on the roster and the two are not linked.
 
-Top-level route `/members`, `KLEIDERWART`-guarded, with an entry in `MANAGEMENT_LINKS` (`navigation.ts`) and, because it has subpages, in `PARENT_LABELS` (`parentPage.ts`). Four routes: list, `/new`, `/$memberId` (detail), `/$memberId/edit`.
+Top-level route `/members`, `KLEIDERWART`-guarded, with an entry in `DESTINATIONS` (`navigation.ts`) and, because it has subpages, in `PARENT_LABELS` (`parentPage.ts`). Four routes: list, `/new`, `/$memberId` (detail), `/$memberId/edit`.
 
 The **detail page** is the "what gear does this person have?" screen and is the reason a detail view exists at all. Three sections: Kopf (name, audit metadata, Bearbeiten/Löschen actions); Standorte (the member's locations, each linking to the location detail page — assignment is only ever written from the location side); Kleidung (every item currently in those locations, from `GET /api/clothing/locations/{id}/items`, one call per locker). Each clothing group heading keeps the Standort name plain and adds an explicit **Details** action to the location detail page.
 

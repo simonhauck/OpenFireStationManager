@@ -9,7 +9,7 @@ import Footer from "#/components/Footer"
 import { cn } from "#/lib/utils"
 import BottomBar from "./BottomBar"
 import { FocusModeProvider, useIsFocusMode } from "./FocusModeContext"
-import { destinationOf, managementLinksFor } from "./navigation"
+import { destinationOf, destinationsFor } from "./navigation"
 import TopBar from "./TopBar"
 
 interface DefaultLayoutProps {
@@ -31,7 +31,7 @@ function LayoutFrame({ children }: DefaultLayoutProps) {
   const isPhone = useIsPhone()
 
   const current = destinationOf(pathname)
-  const managementLinks = managementLinksFor(roles)
+  const destinations = destinationsFor(roles)
   const hasBottomBar = isPhone && isAuthenticated && !isFocusMode
 
   return (
@@ -46,7 +46,7 @@ function LayoutFrame({ children }: DefaultLayoutProps) {
             isAuthenticated={isAuthenticated}
             hasDestinations={isAuthenticated && !isPhone}
             current={current}
-            managementLinks={managementLinks}
+            destinations={destinations}
           />
         )
       }
@@ -69,7 +69,7 @@ function LayoutFrame({ children }: DefaultLayoutProps) {
           <BottomBar
             key={pathname}
             current={current}
-            managementLinks={managementLinks}
+            destinations={destinations}
           />
         </RenderIf>
       </div>

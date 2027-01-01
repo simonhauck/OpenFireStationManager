@@ -35,7 +35,7 @@ function ClothingManagementOverview() {
   const itemCount = types.reduce((sum, type) => sum + type.totalCount, 0)
 
   return (
-    <PageSection title="Klamotten Management">
+    <PageSection title="Kleidung">
       <Sheet>
         <AreaRow
           title="Kleidungsstücke"
