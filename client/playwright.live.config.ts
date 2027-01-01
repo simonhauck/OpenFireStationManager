@@ -1,12 +1,17 @@
 import { defineConfig } from "@playwright/test"
-import { APP_URL, LIVE_AUTH_FILE } from "./tests/screenshots/live"
+import type { Fixtures } from "./tests/screenshots/capture"
+import {
+  AUTH_FILES,
+  LIVE_URL,
+  OUTPUT_DIR,
+} from "./tests/screenshots/environment"
 import { BROWSER, SCREENS } from "./tests/screenshots/screens"
 
 /**
  * Takes pictures of an app that is already running, with its own data; see
- * "Reproducing a problem in a running app" in AGENTS.md.
+ * "Pictures of a running app" in AGENTS.md.
  */
-export default defineConfig({
+export default defineConfig<Fixtures>({
   testDir: "./tests/screenshots",
   testMatch: "*.live.ts",
   outputDir: "./test-results/live",
@@ -15,10 +20,9 @@ export default defineConfig({
   reporter: "line",
   use: {
     ...BROWSER,
-    baseURL: APP_URL,
-    storageState: LIVE_AUTH_FILE,
-    // Requests of a service worker would get past the write protection.
-    serviceWorkers: "block",
+    baseURL: LIVE_URL,
+    storageState: AUTH_FILES.live,
+    pictureDir: `${OUTPUT_DIR}/live`,
   },
   projects: SCREENS,
 })

@@ -19,6 +19,5 @@ playwright/.auth/
 playwright/.backup/
 playwright-report/
 /screenshots/
-/tests/screenshots/repro*.live.ts
 
 test-results/
