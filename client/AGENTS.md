@@ -117,8 +117,9 @@ npm run screenshots -- --project=phone -g "item|checkout"  # fewer pages
 ```
 
 - **Projects:** `desktop`, `desktop-dark`, `tablet`, `phone`, `phone-dark`, `phone-small`.
-- **Output:** lines starting with `⚠` report crashes, console errors and sideways scrolling. They
-  do not fail the run; a failed run means that a picture is missing.
+- **Output:** lines starting with `⚠` report crashes, console errors, sideways scrolling and
+  text that does not fit into its box. They do not fail the run; a failed run means that a picture
+  is missing.
 - **Data:** every run starts its own server (ports 8090 and 3010) on the database
   `ofsm_screenshots`, which it drops and fills with the same sample station. Development data is
   never touched, and development servers can keep running.

@@ -1,9 +1,10 @@
-import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { Text } from "@astryxdesign/core/Text"
 import LocationName from "#/clothing/components/shared/LocationName"
 import type { ClothingLocation } from "#/clothing/model/clothingLocations.ts"
 import PageSubSection from "#/components/base/PageSubSection"
+import PhoneRow from "#/components/base/PhoneRow"
 import RenderIf from "#/components/base/RenderIf"
+import Sheet from "#/components/base/Sheet"
 
 interface MemberLocationsSectionProps {
   locations: ClothingLocation[]
@@ -12,34 +13,26 @@ interface MemberLocationsSectionProps {
 export default function MemberLocationsSection({
   locations,
 }: MemberLocationsSectionProps) {
-  const columns: TableColumn<ClothingLocation>[] = [
-    {
-      key: "name",
-      header: "Standort",
-      renderCell: (location) => (
-        <LocationName locationId={location.id} name={location.name} />
-      ),
-    },
-    {
-      key: "comment",
-      header: "Kommentar",
-      renderCell: (location) => location.comment || "-",
-    },
-  ]
-
   return (
-    <PageSubSection
-      title="Standorte"
-      subtitle="Standorte, die diesem Mitglied zugewiesen sind"
-    >
+    <PageSubSection title="Standorte">
       <RenderIf when={locations.length === 0}>
-        <Text type="supporting" as="p">
+        <Text color="secondary" as="p">
           Keine Standorte zugewiesen.
         </Text>
       </RenderIf>
 
       <RenderIf when={locations.length > 0}>
-        <Table data={locations} columns={columns} idKey="id" />
+        <Sheet>
+          {locations.map((location) => (
+            <PhoneRow
+              key={location.id}
+              title={
+                <LocationName locationId={location.id} name={location.name} />
+              }
+              details={[location.comment]}
+            />
+          ))}
+        </Sheet>
       </RenderIf>
     </PageSubSection>
   )

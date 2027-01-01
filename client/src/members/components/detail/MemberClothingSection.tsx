@@ -1,14 +1,14 @@
 import { Button } from "@astryxdesign/core/Button"
 import { Heading } from "@astryxdesign/core/Heading"
-import { HStack } from "@astryxdesign/core/HStack"
 import { Text } from "@astryxdesign/core/Text"
 import ClothingItemRow from "#/clothing/components/shared/ClothingItemRow"
 import type { ResolvedClothingItem } from "#/clothing/model/clothingItems.ts"
 import type { ClothingLocation } from "#/clothing/model/clothingLocations.ts"
 import ErrorState from "#/components/base/ErrorState"
-import LoadingIndicator from "#/components/base/LoadingIndicator"
+import ListSkeleton from "#/components/base/ListSkeleton"
 import PageSubSection from "#/components/base/PageSubSection"
 import RenderIf from "#/components/base/RenderIf"
+import Sheet from "#/components/base/Sheet"
 
 export interface MemberClothingGroupData {
   location: ClothingLocation
@@ -25,10 +25,7 @@ export default function MemberClothingSection({
   groups,
 }: MemberClothingSectionProps) {
   return (
-    <PageSubSection
-      title="Kleidung"
-      subtitle="Kleidungsstücke in den Standorten dieses Mitglieds"
-    >
+    <PageSubSection title="Kleidung">
       <RenderIf when={groups.length === 0}>
         <Text type="supporting" as="p">
           Keine Kleidung, da keine Standorte zugewiesen sind.
@@ -53,18 +50,17 @@ function MemberClothingGroup({ group }: MemberClothingGroupProps) {
 
   return (
     <div data-testid="clothing-group" className="space-y-2">
-      <HStack gap={2} vAlign="center">
+      <div className="flex items-center justify-between gap-3">
         <Heading level={3}>{location.name}</Heading>
         <Button
           label="Details"
-          size="sm"
           variant="secondary"
           href={`/clothing-management/locations/${location.id}`}
         />
-      </HStack>
+      </div>
 
       <RenderIf when={isLoading}>
-        <LoadingIndicator label="Kleidung wird geladen..." />
+        <ListSkeleton label="Kleidung wird geladen..." />
       </RenderIf>
 
       <RenderIf when={isError}>
@@ -77,9 +73,13 @@ function MemberClothingGroup({ group }: MemberClothingGroupProps) {
         </Text>
       </RenderIf>
 
-      {(items ?? []).map((item) => (
-        <ClothingItemRow key={item.clothingItem.id} item={item} />
-      ))}
+      <RenderIf when={items !== undefined && items.length > 0}>
+        <Sheet>
+          {(items ?? []).map((item) => (
+            <ClothingItemRow key={item.clothingItem.id} item={item} />
+          ))}
+        </Sheet>
+      </RenderIf>
     </div>
   )
 }

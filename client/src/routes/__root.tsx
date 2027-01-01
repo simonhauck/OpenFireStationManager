@@ -6,10 +6,12 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 
 import "../styles.css"
 import DefaultLayout from "#/components/layout/DefaultLayout"
+import NotFoundPage from "#/components/layout/NotFoundPage"
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
     component: RootComponent,
+    notFoundComponent: NotFoundPage,
   },
 )
 

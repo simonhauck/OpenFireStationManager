@@ -123,5 +123,62 @@ function findCutOffContent(): string[] {
       problems.push(`a table is cut off by ${overflow} px`)
     }
   }
-  return problems
+  return [...problems, ...findEscapingText()]
+
+  /** Text that leaves the box it is written in, or is cut off by it. */
+  function findEscapingText() {
+    // The box of a letter is a little taller than the letter itself.
+    const TOLERANCE_PX = 4
+    const found = new Set<string>()
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    while (texts.nextNode()) {
+      const text = texts.currentNode
+      const label = text.textContent?.trim()
+      const parent = text.parentElement
+      // Text for screen readers only is squeezed into one pixel.
+      if (!label || !parent?.checkVisibility() || parent.clientWidth === 1) {
+        continue
+      }
+      const box = boxOf(parent)
+      if (!box) continue
+
+      const range = document.createRange()
+      range.selectNodeContents(text)
+      const inner = range.getBoundingClientRect()
+      const outer = box.getBoundingClientRect()
+      const excess = Math.max(
+        outer.left - inner.left,
+        inner.right - outer.right,
+        outer.top - inner.top,
+        inner.bottom - outer.bottom,
+      )
+      if (inner.width > 0 && excess > TOLERANCE_PX) {
+        found.add(
+          `"${label}" does not fit into its box by ${Math.round(excess)} px`,
+        )
+      }
+    }
+    return found
+  }
+
+  /** The closest visible or clipping box; none where the excess is on purpose. */
+  function boxOf(start: Element) {
+    for (
+      let element: Element | null = start;
+      element && element !== document.body;
+      element = element.parentElement
+    ) {
+      const style = getComputedStyle(element)
+      if (style.textOverflow === "ellipsis") return undefined
+      if (/auto|scroll/.test(style.overflowX)) return undefined
+      if (
+        /hidden|clip/.test(style.overflowX) ||
+        style.backgroundColor !== "rgba(0, 0, 0, 0)" ||
+        style.borderTopWidth !== "0px"
+      ) {
+        return element
+      }
+    }
+    return undefined
+  }
 }

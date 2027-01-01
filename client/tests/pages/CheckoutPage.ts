@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import { clothingItemRow } from "./clothingItemRow"
 
 export class CheckoutPage {
   constructor(private readonly page: Page) {}
@@ -27,19 +28,22 @@ export class CheckoutPage {
 
   /** The left column: items that will be issued (taken). */
   ausgabeColumn() {
-    return this.page.getByTestId("checkout-ausgabe")
+    return this.page.getByRole("region", { name: "Ausgabe" })
   }
 
   /** The right column: locker contents and selected returns. */
   rueckgabeColumn() {
-    return this.page.getByTestId("checkout-rueckgabe")
+    return this.page.getByRole("region", { name: "Rückgabe" })
   }
 
-  /** The row for a take item in the Ausgabe column, matched by type+size label. */
-  ausgabeRow(label: string) {
-    return this.ausgabeColumn()
-      .locator(".rounded-lg.border")
-      .filter({ hasText: label })
+  /** A piece in the Ausgabe list, matched by type and size. */
+  ausgabeRow(typeName: string, size: string) {
+    return clothingItemRow(this.page, typeName, size, this.ausgabeColumn())
+  }
+
+  /** A piece in the Rückgabe list of the review. */
+  rueckgabeRow(typeName: string, size: string) {
+    return clothingItemRow(this.page, typeName, size, this.rueckgabeColumn())
   }
 
   /** The checkbox for a row in the Rückgabe column, matched by type+size label. */
@@ -62,16 +66,17 @@ export class CheckoutPage {
   }
 
   async clickWeiter() {
-    await this.page.getByRole("button", { name: "Weiter →" }).click()
+    await this.page.getByRole("button", { name: "Weiter", exact: true }).click()
   }
 
   // ─── Step 4: Überprüfen ─────────────────────────────────────────────────────
 
+  question(text: string) {
+    return this.page.getByRole("heading", { name: text, level: 1 })
+  }
+
   async submitCheckout() {
-    // Exact: the wizard's "Zu Schritt 5: Bestätigen" step is a button too.
-    await this.page
-      .getByRole("button", { name: "Bestätigen", exact: true })
-      .click()
+    await this.page.getByRole("button", { name: "Bestätigen" }).click()
   }
 
   // ─── Step 5: Success ────────────────────────────────────────────────────────

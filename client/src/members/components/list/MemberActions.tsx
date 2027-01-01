@@ -1,14 +1,12 @@
 import { AlertDialog } from "@astryxdesign/core/AlertDialog"
-import { HStack } from "@astryxdesign/core/HStack"
-import { IconButton } from "@astryxdesign/core/IconButton"
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
-import { Pencil, Trash2 } from "lucide-react"
 import { useState } from "react"
 import type { ClothingLocation } from "#/clothing/model/clothingLocations.ts"
 import { getClothingLocationItemsQuery } from "#/clothing/service/clothingLocationsQueries"
+import RowMenu from "#/components/base/RowMenu"
+import { countLabel } from "#/lib/countLabel"
 import type { Member } from "#/members/model/member.ts"
-import { formatCount } from "#/members/model/memberFilters.ts"
+
 import { deleteMemberMutation } from "#/members/service/memberQueries"
 
 interface MemberActionsProps {
@@ -20,7 +18,6 @@ export default function MemberActions({
   member,
   locations,
 }: MemberActionsProps) {
-  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -42,8 +39,8 @@ export default function MemberActions({
     deleteMemberMutation(queryClient),
   )
 
-  const locationsText = formatCount(locations.length, "Standort", "Standorte")
-  const itemsText = formatCount(itemCount, "Kleidungsstück", "Kleidungsstücke")
+  const locationsText = countLabel(locations.length, "Standort", "Standorte")
+  const itemsText = countLabel(itemCount, "Kleidungsstück", "Kleidungsstücke")
   const deleteBodyText = `Beim Löschen von "${member.name}" werden ${locationsText} und ${itemsText} freigegeben. Die Standorte bleiben erhalten, aber die Kleidung muss anschließend umgelagert werden.`
 
   async function handleDelete() {
@@ -60,27 +57,11 @@ export default function MemberActions({
   }
 
   return (
-    <HStack gap={1} hAlign="end">
-      <IconButton
-        label={`Mitglied ${member.name} bearbeiten`}
-        tooltip="Bearbeiten"
-        icon={<Pencil className="size-4" />}
-        variant="secondary"
-        size="lg"
-        onClick={() => {
-          void navigate({
-            to: "/members/$memberId/edit",
-            params: { memberId: String(member.id) },
-          })
-        }}
-      />
-      <IconButton
-        label={`Mitglied ${member.name} löschen`}
-        tooltip="Löschen"
-        icon={<Trash2 className="size-4" />}
-        variant="destructive"
-        size="lg"
-        onClick={() => setIsDeleteDialogOpen(true)}
+    <>
+      <RowMenu
+        subject={`Mitglied ${member.name}`}
+        editHref={`/members/${member.id}/edit`}
+        onDelete={() => setIsDeleteDialogOpen(true)}
       />
       <AlertDialog
         isOpen={isDeleteDialogOpen}
@@ -93,6 +74,6 @@ export default function MemberActions({
         cancelLabel="Abbrechen"
         actionVariant="destructive"
       />
-    </HStack>
+    </>
   )
 }

@@ -3,19 +3,29 @@ import { Text } from "@astryxdesign/core/Text"
 import { useQuery } from "@tanstack/react-query"
 import ErrorState from "#/components/base/ErrorState"
 import LoadingIndicator from "#/components/base/LoadingIndicator"
+import PageFrame from "#/components/base/PageFrame"
 import PageSection from "#/components/base/PageSection"
 import RenderIf from "#/components/base/RenderIf"
+import { Panel } from "#/components/base/Sheet"
 import { impressumPublicQuery } from "#/legal/impressum/service/impressumQueries"
 
 export default function ImpressumPage() {
   const { data, isLoading, isError } = useQuery(impressumPublicQuery())
 
   if (isLoading) {
-    return <LoadingIndicator label="Impressum wird geladen..." />
+    return (
+      <PageFrame>
+        <LoadingIndicator label="Impressum wird geladen..." />
+      </PageFrame>
+    )
   }
 
   if (isError) {
-    return <ErrorState message="Fehler beim Laden des Impressums." />
+    return (
+      <PageFrame>
+        <ErrorState message="Fehler beim Laden des Impressums." />
+      </PageFrame>
+    )
   }
 
   return (
@@ -27,7 +37,7 @@ export default function ImpressumPage() {
       </RenderIf>
 
       <RenderIf when={data?.exists === true}>
-        <div className="flex flex-col gap-2">
+        <Panel className="flex max-w-2xl flex-col gap-2">
           <Heading level={2}>{data?.impressum?.name}</Heading>
           <Text type="supporting" className="whitespace-pre-line">
             {data?.impressum?.address}
@@ -36,7 +46,7 @@ export default function ImpressumPage() {
           <RenderIf when={!!data?.impressum?.phone}>
             <Text type="supporting">{data?.impressum?.phone}</Text>
           </RenderIf>
-        </div>
+        </Panel>
       </RenderIf>
     </PageSection>
   )

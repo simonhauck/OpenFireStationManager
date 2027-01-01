@@ -4,6 +4,7 @@ import ClothingItemForm from "#/clothing/components/shared/ClothingItemForm"
 import { useClothingItemById } from "#/clothing/service/clothingItemsQueries"
 import ErrorState from "#/components/base/ErrorState"
 import LoadingIndicator from "#/components/base/LoadingIndicator"
+import PageFrame from "#/components/base/PageFrame"
 
 export default function EditClothingItemPage() {
   const { clothingItemId } = useParams({
@@ -19,25 +20,25 @@ export default function EditClothingItemPage() {
 
   if (!Number.isFinite(numericClothingItemId)) {
     return (
-      <div className="px-4 py-12">
+      <PageFrame>
         <ErrorState message="Ungültige Kleidungsstück-ID." />
-      </div>
+      </PageFrame>
     )
   }
 
   if (isLoading) {
     return (
-      <div className="px-4 py-12">
+      <PageFrame>
         <LoadingIndicator label="Kleidungsstück wird geladen..." />
-      </div>
+      </PageFrame>
     )
   }
 
   if (isError || !resolvedItem) {
     return (
-      <div className="px-4 py-12">
+      <PageFrame>
         <ErrorState message="Kleidungsstück konnte nicht geladen werden." />
-      </div>
+      </PageFrame>
     )
   }
 

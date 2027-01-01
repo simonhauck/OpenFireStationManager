@@ -1,229 +1,155 @@
-import { Button } from "@astryxdesign/core/Button"
-import { Card } from "@astryxdesign/core/Card"
-import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList"
-import {
-  pixel,
-  proportional,
-  Table,
-  type TableColumn,
-} from "@astryxdesign/core/Table"
-import { TextArea } from "@astryxdesign/core/TextArea"
+import { Text } from "@astryxdesign/core/Text"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import ImportedItemRow from "#/clothing/components/items/batch-import/ImportedItemRow"
+import CsvInput from "#/clothing/components/shared/batch-import/CsvInput"
+import ImportPreview from "#/clothing/components/shared/batch-import/ImportPreview"
+import ImportResult from "#/clothing/components/shared/batch-import/ImportResult"
 import { parseClothingItemsCsv } from "#/clothing/components/shared/batchImportCsv"
 import type { CreateOrUpdateClothingItemRequest } from "#/clothing/model/clothingItems"
 import type { ClothingType } from "#/clothing/model/clothingType"
-import type { ClothingItem } from "#/clothing/service/clothingItemsQueries"
 import { createBatchClothingItemsMutation } from "#/clothing/service/clothingItemsQueries"
 import { useClothingTypes } from "#/clothing/service/clothingTypesQueries"
 import ErrorState from "#/components/base/ErrorState"
 import PageSection from "#/components/base/PageSection"
 import RenderIf from "#/components/base/RenderIf"
 import RoleGuard from "#/components/base/RoleGuard"
+import { Panel } from "#/components/base/Sheet"
 
-const previewColumns: TableColumn<CreateOrUpdateClothingItemRequest>[] = [
-  {
-    key: "typeId",
-    header: "Typ-ID",
-    width: pixel(96),
-  },
-  {
-    key: "size",
-    header: "Größe",
-    width: proportional(1),
-  },
-  {
-    key: "barcode",
-    header: "Barcode",
-    width: proportional(1),
-    renderCell: (item) => item.barcode || "—",
-  },
-  {
-    key: "manufacturerBarcode",
-    header: "Hersteller-Barcode",
-    width: proportional(1),
-    renderCell: (item) => item.manufacturerBarcode || "—",
-  },
-]
-
-const resultColumns: TableColumn<ClothingItem>[] = [
-  {
-    key: "id",
-    header: "ID",
-    width: pixel(96),
-  },
-  {
-    key: "typeId",
-    header: "Typ-ID",
-    width: pixel(96),
-  },
-  {
-    key: "size",
-    header: "Größe",
-    width: proportional(1),
-  },
-  {
-    key: "barcode",
-    header: "Barcode",
-    width: proportional(1),
-    renderCell: (item) => item.barcode || "—",
-  },
-  {
-    key: "manufacturerBarcode",
-    header: "Hersteller-Barcode",
-    width: proportional(1),
-    renderCell: (item) => item.manufacturerBarcode || "—",
-  },
-]
+const OVERVIEW_HREF = "/clothing-management/items"
 
 export default function ClothingItemBatchImportPage() {
   return (
     <RoleGuard allowedRoles={["KLEIDERWART"]}>
-      <ClothingItemBatchImportPageContent />
+      <PageSection
+        title="Massenimport von Kleidungsstücken"
+        subtitle="Lege viele Kleidungsstücke eines Kleidungstyps auf einmal an."
+      >
+        <ClothingItemBatchImport />
+      </PageSection>
     </RoleGuard>
   )
 }
 
-function ClothingItemBatchImportPageContent() {
-  const queryClient = useQueryClient()
-  const navigate = useNavigate()
-  const [selectedTypeId, setSelectedTypeId] = useState<number | null>(null)
-  const [csvInput, setCsvInput] = useState("")
+function ClothingItemBatchImport() {
+  const [typeId, setTypeId] = useState<number>()
+  const [csv, setCsv] = useState("")
   const [parseErrors, setParseErrors] = useState<string[]>([])
-  const [preview, setPreview] = useState<
-    CreateOrUpdateClothingItemRequest[] | null
-  >(null)
-  const [createdItems, setCreatedItems] = useState<ClothingItem[] | null>(null)
-  const [mutationError, setMutationError] = useState<Error | null>(null)
-
-  const { data: clothingTypes } = useClothingTypes()
-
-  const { mutateAsync: createBatch, isPending } = useMutation(
-    createBatchClothingItemsMutation(queryClient),
+  const [preview, setPreview] = useState<CreateOrUpdateClothingItemRequest[]>(
+    [],
   )
+  const { data: clothingTypes = [] } = useClothingTypes()
+  const {
+    mutate: createItems,
+    data: createdItems,
+    error,
+    isPending,
+    reset: resetMutation,
+  } = useMutation(createBatchClothingItemsMutation(useQueryClient()))
+  const typeName = clothingTypes.find(({ id }) => id === typeId)?.name ?? ""
 
-  function handlePreview() {
-    if (selectedTypeId === null) return
-
-    const { rows, errors } = parseClothingItemsCsv(csvInput)
-    setParseErrors(errors)
-    setPreview(null)
-
-    if (errors.length > 0 || rows.length === 0) return
-
-    const requests: CreateOrUpdateClothingItemRequest[] = rows.map((row) => ({
-      typeId: selectedTypeId,
-      size: row.size,
-      barcode: row.barcode,
-      manufacturerBarcode: row.manufacturerBarcode,
-    }))
-
-    setPreview(requests)
+  function resetPreview() {
+    setPreview([])
+    setParseErrors([])
+    resetMutation()
   }
 
-  async function handleSubmit() {
-    if (!preview || preview.length === 0) return
+  function handlePreview() {
+    if (typeId === undefined) return
+    resetPreview()
+    const { rows, errors } = parseClothingItemsCsv(csv)
+    setParseErrors(errors)
+    if (errors.length === 0) setPreview(rows.map((row) => ({ typeId, ...row })))
+  }
 
-    setMutationError(null)
-
-    try {
-      const results = await createBatch(preview)
-      setCreatedItems(results)
-      setCsvInput("")
-      setPreview(null)
-    } catch (err) {
-      setMutationError(err instanceof Error ? err : new Error(String(err)))
-    }
+  if (createdItems !== undefined) {
+    return (
+      <ImportResult
+        message={`${createdItems.length} Kleidungsstück(e) erfolgreich erstellt.`}
+        overviewHref={OVERVIEW_HREF}
+      >
+        {createdItems.map((item) => (
+          <ImportedItemRow key={item.id} item={item} typeName={typeName} />
+        ))}
+      </ImportResult>
+    )
   }
 
   return (
-    <PageSection
-      title="Massenimport von Kleidungsstücken"
-      subtitle="Importiere mehrere Kleidungsstücke auf einmal. Wähle zuerst einen Kleidungstyp, dann gib die CSV-Daten ein."
-    >
-      <Card maxWidth={768} className="mx-auto w-full">
-        <div className="space-y-6">
-          <RenderIf when={createdItems === null}>
-            <TypeSelectionSection
-              clothingTypes={clothingTypes ?? []}
-              selectedTypeId={selectedTypeId}
-              onSelect={(id) => {
-                setSelectedTypeId(id)
-                setPreview(null)
-                setParseErrors([])
-              }}
+    <div className="flex max-w-2xl flex-col gap-8">
+      <Panel className="flex flex-col gap-8">
+        <TypeChoice
+          clothingTypes={clothingTypes}
+          selectedId={typeId}
+          onSelect={(id) => {
+            setTypeId(id)
+            resetPreview()
+          }}
+        />
+        <RenderIf when={typeId !== undefined}>
+          <CsvInput
+            title="CSV-Daten eingeben"
+            format="Größe*, Barcode, Hersteller-Barcode"
+            example="L,ExampleBarcode1,4006381333931"
+            placeholder={"L,BARCODE001\nM\nXL,BARCODE003,4006381333931"}
+            value={csv}
+            onChange={(value) => {
+              setCsv(value)
+              resetPreview()
+            }}
+            onPreview={handlePreview}
+          />
+        </RenderIf>
+      </Panel>
+
+      <RenderIf when={parseErrors.length > 0}>
+        <ErrorState
+          message={`Fehler in der Eingabe:\n${parseErrors.join("\n")}`}
+        />
+      </RenderIf>
+
+      <RenderIf when={preview.length > 0}>
+        <ImportPreview
+          count={preview.length}
+          isPending={isPending}
+          errorMessage={error?.message}
+          cancelHref={OVERVIEW_HREF}
+          onSubmit={() => createItems(preview)}
+        >
+          {preview.map((item, index) => (
+            <ImportedItemRow
+              // biome-ignore lint/suspicious/noArrayIndexKey: entries have no ID before they are created and never change order.
+              key={index}
+              item={item}
+              typeName={typeName}
             />
-
-            <RenderIf when={selectedTypeId !== null}>
-              <CsvInputSection
-                value={csvInput}
-                onChange={(val) => {
-                  setCsvInput(val)
-                  setPreview(null)
-                  setParseErrors([])
-                }}
-                onPreview={handlePreview}
-                disabled={!csvInput.trim()}
-              />
-            </RenderIf>
-
-            <RenderIf when={parseErrors.length > 0}>
-              <ErrorState
-                message={`Fehler in der Eingabe:\n${parseErrors.join("\n")}`}
-              />
-            </RenderIf>
-
-            <RenderIf when={preview !== null && preview.length > 0}>
-              <BatchPreviewSection
-                items={preview ?? []}
-                isPending={isPending}
-                errorMessage={mutationError?.message ?? null}
-                onSubmit={() => void handleSubmit()}
-                onCancel={() =>
-                  void navigate({ to: "/clothing-management/items" })
-                }
-              />
-            </RenderIf>
-          </RenderIf>
-
-          <RenderIf when={createdItems !== null}>
-            <ImportSuccessResult
-              items={createdItems ?? []}
-              onDone={() => void navigate({ to: "/clothing-management/items" })}
-            />
-          </RenderIf>
-        </div>
-      </Card>
-    </PageSection>
+          ))}
+        </ImportPreview>
+      </RenderIf>
+    </div>
   )
 }
 
-interface TypeSelectionSectionProps {
+interface TypeChoiceProps {
   clothingTypes: ClothingType[]
-  selectedTypeId: number | null
+  selectedId: number | undefined
   onSelect: (id: number) => void
 }
 
-function TypeSelectionSection({
-  clothingTypes,
-  selectedTypeId,
-  onSelect,
-}: TypeSelectionSectionProps) {
+function TypeChoice({ clothingTypes, selectedId, onSelect }: TypeChoiceProps) {
   return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium">Schritt 1: Kleidungstyp auswählen</p>
+    <>
       <RenderIf when={clothingTypes.length === 0}>
-        <p className="text-muted-foreground text-sm">
+        <Text as="p" color="secondary">
           Keine Kleidungstypen vorhanden.
-        </p>
+        </Text>
       </RenderIf>
       <RenderIf when={clothingTypes.length > 0}>
         <RadioList
           label="Kleidungstyp"
           isRequired
-          value={selectedTypeId !== null ? String(selectedTypeId) : ""}
+          value={selectedId === undefined ? "" : String(selectedId)}
           onChange={(value) => onSelect(Number(value))}
         >
           {clothingTypes.map((type) => (
@@ -235,139 +161,6 @@ function TypeSelectionSection({
           ))}
         </RadioList>
       </RenderIf>
-    </div>
-  )
-}
-
-interface CsvInputSectionProps {
-  value: string
-  onChange: (value: string) => void
-  onPreview: () => void
-  disabled: boolean
-}
-
-function CsvInputSection({
-  value,
-  onChange,
-  onPreview,
-  disabled,
-}: CsvInputSectionProps) {
-  return (
-    <>
-      <div className="space-y-1.5">
-        <p className="text-sm font-medium">Schritt 2: CSV-Daten eingeben</p>
-        <p className="text-muted-foreground text-sm">
-          Gib die weiteren Parameter im CSV-Format ein. Werte mit{" "}
-          <code>
-            <sup>*</sup>
-          </code>{" "}
-          sind Pflichtfelder.
-          <br />
-          Format:{" "}
-          <code>
-            Größe<sup>*</sup>,Barcode,Hersteller-Barcode
-          </code>
-          <br />
-        </p>
-        <p className="text-sm italic">
-          Beispiel: L,ExampleBarcode1,4006381333931
-        </p>
-        <TextArea
-          label="CSV-Daten"
-          placeholder={"L,BARCODE001\nM\nXL,BARCODE003,4006381333931"}
-          rows={8}
-          value={value}
-          onChange={onChange}
-        />
-      </div>
-
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          label="Vorschau"
-          variant="secondary"
-          onClick={onPreview}
-          isDisabled={disabled}
-        />
-      </div>
     </>
-  )
-}
-
-interface BatchPreviewSectionProps {
-  items: CreateOrUpdateClothingItemRequest[]
-  isPending: boolean
-  errorMessage: string | null
-  onSubmit: () => void
-  onCancel: () => void
-}
-
-function BatchPreviewSection({
-  items,
-  isPending,
-  errorMessage,
-  onSubmit,
-  onCancel,
-}: BatchPreviewSectionProps) {
-  return (
-    <>
-      <p className="text-sm font-medium">Vorschau ({items.length} Einträge)</p>
-      <Table
-        data={items}
-        columns={previewColumns}
-        emptyState={<EmptyState title="Keine Einträge vorhanden." isCompact />}
-      />
-
-      <RenderIf when={errorMessage !== null}>
-        <ErrorState message={errorMessage ?? "Unbekannter Fehler."} />
-      </RenderIf>
-
-      <div className="flex flex-wrap justify-end gap-2 pt-2">
-        <Button
-          type="button"
-          label="Abbrechen"
-          variant="secondary"
-          onClick={onCancel}
-        />
-        <Button
-          type="button"
-          label={isPending ? "Wird importiert..." : "Importieren"}
-          variant="primary"
-          onClick={onSubmit}
-          isLoading={isPending}
-        />
-      </div>
-    </>
-  )
-}
-
-interface ImportSuccessResultProps {
-  items: ClothingItem[]
-  onDone: () => void
-}
-
-function ImportSuccessResult({ items, onDone }: ImportSuccessResultProps) {
-  return (
-    <div className="space-y-4">
-      <p className="text-sm font-medium text-green-600">
-        {items.length} Kleidungsstück(e) erfolgreich erstellt.
-      </p>
-      <Table
-        data={items}
-        columns={resultColumns}
-        idKey="id"
-        emptyState={
-          <EmptyState title="Keine Kleidungsstücke erstellt." isCompact />
-        }
-      />
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          label="Zur Übersicht"
-          variant="primary"
-          onClick={onDone}
-        />
-      </div>
-    </div>
   )
 }

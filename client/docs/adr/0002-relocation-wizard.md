@@ -1,6 +1,8 @@
 
 # ADR-0002: Relocation wizard — target-first step order and shared ClothingItemScanner
 
+**Note (2027-01-01):** `ClothingItemScanner` was replaced by the parts in `clothing/wizard/` (`ScanZone`, `RecordedItemList`), see [ADR-0010](0010-visual-redesign.md).
+
 **Status:** Accepted
 **Date:** 2026-05-05
 **Note (2026-10-10):** Written while Checkout still had its two-phase discrepancy protocol ([server ADR-0002](../../../server/docs/adr/0002-two-phase-checkout.md)); that protocol was removed in #134, and the Checkout discrepancy dialog was later replaced by inline origin badges (ADR-0005). The scanner interface described here has since gained an optional `showItemList` prop.

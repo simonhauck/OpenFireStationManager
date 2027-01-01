@@ -62,22 +62,22 @@ test.describe("Umlagerung (Relocation)", () => {
     const poolPage = new PoolKlamottenPage(page)
 
     await relocationPage.goto()
-    await expect(page.getByText("Schritt 1: Ziel wählen")).toBeVisible()
+    await expect(relocationPage.question("Wohin umlagern?")).toBeVisible()
     await relocationPage.selectTargetLocation(targetLocationName)
 
-    await expect(page.getByText("Schritt 2: Kleidung scannen")).toBeVisible()
+    await expect(relocationPage.question("Kleidung scannen")).toBeVisible()
     await relocationPage.scanBarcode(barcode1)
-    await expect(relocationPage.scannedItem(`${typeName} – L`)).toBeVisible()
+    await expect(relocationPage.scannedItem(typeName, "L")).toBeVisible()
 
     await relocationPage.scanBarcode(barcode2)
-    await expect(relocationPage.scannedItem(`${typeName} – XL`)).toBeVisible()
+    await expect(relocationPage.scannedItem(typeName, "XL")).toBeVisible()
 
     await relocationPage.clickWeiter()
 
-    await expect(page.getByText("Schritt 3: Überprüfen")).toBeVisible()
+    await expect(relocationPage.question("Alles richtig?")).toBeVisible()
     await expect(page.getByText(targetLocationName)).toBeVisible()
-    await expect(page.getByText(`${typeName} – L`)).toBeVisible()
-    await expect(page.getByText(`${typeName} – XL`)).toBeVisible()
+    await expect(relocationPage.scannedItem(typeName, "L")).toBeVisible()
+    await expect(relocationPage.scannedItem(typeName, "XL")).toBeVisible()
     await relocationPage.submitRelocation()
 
     await expect(relocationPage.successHeading()).toBeVisible()

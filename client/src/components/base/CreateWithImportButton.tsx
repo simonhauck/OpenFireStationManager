@@ -1,5 +1,4 @@
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu"
-import { useNavigate } from "@tanstack/react-router"
 import { Plus } from "lucide-react"
 
 type CreateWithImportButtonProps = {
@@ -13,24 +12,23 @@ export default function CreateWithImportButton({
   createTo,
   importTo,
 }: CreateWithImportButtonProps) {
-  const navigate = useNavigate()
-
   return (
     <DropdownMenu
       button={{
         label,
-        icon: <Plus className="size-4" />,
+        icon: <Plus className="size-5" />,
         variant: "primary",
+        size: "lg",
       }}
       alignment="end"
       items={[
         {
           label: "Einzeln erstellen",
-          onClick: () => void navigate({ to: createTo }),
+          href: createTo,
         },
         {
           label: "Massenimport",
-          onClick: () => void navigate({ to: importTo }),
+          href: importTo,
         },
       ]}
     />

@@ -1,5 +1,6 @@
 import { Button } from "@astryxdesign/core/Button"
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog"
+import { Layout, LayoutContent, LayoutFooter } from "@astryxdesign/core/Layout"
 import { TextArea } from "@astryxdesign/core/TextArea"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { useToast } from "@astryxdesign/core/Toast"
@@ -74,62 +75,73 @@ export default function ImpressumDialog({
       width={512}
       purpose="form"
     >
-      <VStack gap={4}>
-        <DialogHeader
-          title={
-            initialValues !== null
-              ? "Impressum bearbeiten"
-              : "Impressum erstellen"
-          }
-          onOpenChange={handleOpenChange}
-        />
-
-        <TextInput
-          label="Name"
-          isRequired
-          value={name}
-          onChange={setName}
-          placeholder="z. B. Freiwillige Feuerwehr Musterstadt"
-        />
-        <TextArea
-          label="Adresse"
-          isRequired
-          value={address}
-          onChange={setAddress}
-          placeholder={"Musterstraße 1\n12345 Musterstadt"}
-          rows={3}
-        />
-        <TextInput
-          label="Kontakt-E-Mail"
-          type="email"
-          isRequired
-          value={contactEmail}
-          onChange={setContactEmail}
-          placeholder="info@feuerwehr-musterstadt.de"
-        />
-        <TextInput
-          label="Telefonnummer (optional)"
-          value={phone}
-          onChange={setPhone}
-          placeholder="+49 123 456789"
-        />
-
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button
-            label="Abbrechen"
-            variant="secondary"
-            onClick={() => onOpenChange(false)}
-            isDisabled={isSaving}
+      <Layout
+        header={
+          <DialogHeader
+            title={
+              initialValues !== null
+                ? "Impressum bearbeiten"
+                : "Impressum erstellen"
+            }
+            onOpenChange={handleOpenChange}
           />
-          <Button
-            label="Speichern"
-            variant="primary"
-            onClick={handleSave}
-            isDisabled={!name || !address || !contactEmail || isSaving}
-            isLoading={isSaving}
-          />
-        </div>
-      </VStack>
+        }
+        content={
+          <LayoutContent>
+            <VStack gap={4}>
+              <TextInput
+                label="Name"
+                isRequired
+                value={name}
+                onChange={setName}
+                placeholder="z. B. Freiwillige Feuerwehr Musterstadt"
+              />
+              <TextArea
+                label="Adresse"
+                isRequired
+                value={address}
+                onChange={setAddress}
+                placeholder={"Musterstraße 1\n12345 Musterstadt"}
+                rows={3}
+              />
+              <TextInput
+                label="Kontakt-E-Mail"
+                type="email"
+                isRequired
+                value={contactEmail}
+                onChange={setContactEmail}
+                placeholder="info@feuerwehr-musterstadt.de"
+              />
+              <TextInput
+                label="Telefonnummer (optional)"
+                value={phone}
+                onChange={setPhone}
+                placeholder="+49 123 456789"
+              />
+            </VStack>
+          </LayoutContent>
+        }
+        footer={
+          <LayoutFooter>
+            {" "}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button
+                label="Abbrechen"
+                variant="secondary"
+                onClick={() => onOpenChange(false)}
+                isDisabled={isSaving}
+              />
+              <Button
+                label="Speichern"
+                variant="primary"
+                onClick={handleSave}
+                isDisabled={!name || !address || !contactEmail || isSaving}
+                isLoading={isSaving}
+              />
+            </div>
+          </LayoutFooter>
+        }
+      />
     </Dialog>
   )
 }

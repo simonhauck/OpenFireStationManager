@@ -1,12 +1,12 @@
-import { Badge } from "@astryxdesign/core/Badge"
 import { Button } from "@astryxdesign/core/Button"
-import { Card } from "@astryxdesign/core/Card"
 import { Heading } from "@astryxdesign/core/Heading"
 import { Text } from "@astryxdesign/core/Text"
 import { createFileRoute, redirect } from "@tanstack/react-router"
-import { Building2, Flame, ShieldCheck, Users } from "lucide-react"
+import { ShieldCheck, Shirt, Users } from "lucide-react"
 
 import { meQuery } from "#/api/auth.queries"
+import PageSection from "#/components/base/PageSection"
+import Sheet from "#/components/base/Sheet"
 
 export const Route = createFileRoute("/")({
   beforeLoad: async ({ context }) => {
@@ -18,69 +18,49 @@ export const Route = createFileRoute("/")({
   component: App,
 })
 
+const HIGHLIGHTS = [
+  {
+    title: "Schutzkleidung",
+    text: "Schutzkleidungstypen und Bestände zentral verwalten.",
+    icon: Shirt,
+  },
+  {
+    title: "Mitglieder",
+    text: "Personen der Feuerwehr zentral pflegen.",
+    icon: Users,
+  },
+  {
+    title: "Zugriff nach Rolle",
+    text: "Admin- und Nutzerrollen schützen sensible Arbeitsbereiche.",
+    icon: ShieldCheck,
+  },
+]
+
 function App() {
-  const highlights = [
-    {
-      title: "Schutzkleidung Management",
-      text: "Zentrale Verwaltung von Schutzkleidungstypen und -beständen.",
-      icon: Building2,
-    },
-    {
-      title: "Rollenbasierter Zugriff",
-      text: "Admin- und Nutzerrollen schützen sensible Arbeitsbereiche.",
-      icon: ShieldCheck,
-    },
-    {
-      title: "Mitgliederverwaltung",
-      text: "Personen der Feuerwehr zentral pflegen.",
-      icon: Users,
-    },
-  ]
-
   return (
-    <>
-      <Card padding={6} className="relative overflow-hidden">
-        <div className="flex flex-col items-start gap-4">
-          <Badge label="Öffentliche Projektübersicht" variant="neutral" />
-          <Heading level={1}>OpenFireStationManager</Heading>
-          <Text type="large" as="p">
-            OpenFireStationManager hilft Feuerwehrstationen dabei, Nutzer,
-            Aufgaben und die tägliche Verwaltung sicher und zentral in einer
-            browserbasierten Plattform zu koordinieren.
-          </Text>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              label="Quellcode ansehen"
-              variant="secondary"
-              href="https://github.com/simonhauck/OpenFireStationManager"
-              target="_blank"
-              rel="noopener noreferrer"
-            />
-            <span className="inline-flex items-center gap-2 pl-1">
-              <Flame className="size-4" aria-hidden="true" />
-              <Text type="supporting">
-                Für transparentes, praktisches Stationsmanagement.
-              </Text>
-            </span>
-          </div>
-        </div>
-      </Card>
-
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
-        {highlights.map((item) => (
-          <Card key={item.title}>
-            <div className="flex flex-col gap-2">
-              <Badge
-                label="Funktion"
-                variant="neutral"
-                icon={<item.icon className="size-3.5" aria-hidden="true" />}
-              />
-              <Heading level={2}>{item.title}</Heading>
-              <Text type="supporting">{item.text}</Text>
+    <PageSection
+      title="OpenFireStationManager"
+      subtitle="OpenFireStationManager hilft Feuerwehrstationen dabei, Nutzer, Aufgaben und die tägliche Verwaltung sicher und zentral im Browser zu koordinieren."
+      buttons={
+        <Button
+          label="Quellcode ansehen"
+          href="https://github.com/simonhauck/OpenFireStationManager"
+          target="_blank"
+          rel="noopener noreferrer"
+        />
+      }
+    >
+      <Sheet>
+        {HIGHLIGHTS.map(({ title, text, icon: HighlightIcon }) => (
+          <div key={title} className="flex items-center gap-4 p-4 sm:p-6">
+            <HighlightIcon className="size-9 shrink-0" aria-hidden="true" />
+            <div className="flex min-w-0 flex-col">
+              <Heading level={2}>{title}</Heading>
+              <Text color="secondary">{text}</Text>
             </div>
-          </Card>
+          </div>
         ))}
-      </div>
-    </>
+      </Sheet>
+    </PageSection>
   )
 }

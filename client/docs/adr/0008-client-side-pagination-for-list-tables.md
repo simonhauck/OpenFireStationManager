@@ -4,6 +4,8 @@
 **Status:** Accepted
 **Date:** 2026-10-16
 
+**Note (2027-01-01):** The tables now share `DataTable`, which also shows a list instead of a table on phones, see [ADR-0010](0010-visual-redesign.md).
+
 ## Context
 
 The Kleidungsstücke, Standorte and Mitglieder tables each rendered their whole collection in one commit. The list endpoints deliberately return every row in resolved form — see [server ADR-0006](../../server/docs/adr/0006-resolved-clothing-item-view.md) — and each table's search, sorting and column filtering run client-side over that full array. The Kleidungsstücke rows are the heaviest: each mounts two icon buttons and an `AlertDialog`, and the Mitglied column resolves names through the members list query, whose fetch only starts after the table's first commit, after which resolving the names re-renders the whole table ([client ADR-0006](0006-member-name-resolution-and-rendering.md)).

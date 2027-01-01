@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import { RowMenu } from "./RowMenu"
 
 const LOCATION_TYPE_LABELS = {
   POOL: "Pool",
@@ -23,7 +24,7 @@ export class ClothingLocationsPage {
   }
 
   async openCreateDropdown() {
-    await this.page.getByRole("button", { name: "Neuen Standort" }).click()
+    await this.page.getByRole("button", { name: "Neuer Standort" }).click()
   }
 
   async clickCreateSingle() {
@@ -63,9 +64,7 @@ export class ClothingLocationsPage {
   }
 
   async clickEditForLocation(name: string) {
-    await this.page
-      .getByRole("button", { name: `Standort ${name} bearbeiten` })
-      .click()
+    await new RowMenu(this.page, this.locationRow(name)).clickEdit()
   }
 
   locationRow(name: string) {

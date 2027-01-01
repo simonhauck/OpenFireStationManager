@@ -36,7 +36,7 @@ export default function DeleteClothingLocationDialog({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title="Standort löschen"
-      description={`Möchten Sie den Standort „${location.name}“ wirklich löschen? Kleidungsstücke an diesem Standort verlieren dabei ihre Standortzuordnung. Diese Aktion kann nicht rückgängig gemacht werden.`}
+      description={`Möchtest du den Standort „${location.name}“ wirklich löschen? Kleidungsstücke an diesem Standort verlieren dabei ihre Standortzuordnung. Diese Aktion kann nicht rückgängig gemacht werden.`}
       actionLabel="Löschen"
       onAction={handleDelete}
       cancelLabel="Abbrechen"

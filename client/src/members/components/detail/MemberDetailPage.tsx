@@ -12,9 +12,11 @@ import {
 import ErrorState from "#/components/base/ErrorState"
 import FormattedDate from "#/components/base/FormattedDate"
 import LoadingIndicator from "#/components/base/LoadingIndicator"
+import PageFrame from "#/components/base/PageFrame"
 import PageSection from "#/components/base/PageSection"
 import RenderIf from "#/components/base/RenderIf"
 import RoleGuard from "#/components/base/RoleGuard"
+import { countLabel } from "#/lib/countLabel"
 import type { MemberClothingGroupData } from "#/members/components/detail/MemberClothingSection"
 import MemberClothingSection from "#/members/components/detail/MemberClothingSection"
 import MemberLocationsSection from "#/members/components/detail/MemberLocationsSection"
@@ -42,15 +44,27 @@ function MemberDetailPageContent() {
     useClothingLocations()
 
   if (!Number.isFinite(numericMemberId)) {
-    return <ErrorState message="Ungültige Mitglied-ID." />
+    return (
+      <PageFrame>
+        <ErrorState message="Ungültige Mitglied-ID." />
+      </PageFrame>
+    )
   }
 
   if (isLoading || areLocationsLoading) {
-    return <LoadingIndicator label="Mitglied wird geladen..." />
+    return (
+      <PageFrame>
+        <LoadingIndicator label="Mitglied wird geladen..." />
+      </PageFrame>
+    )
   }
 
   if (isError || !member) {
-    return <ErrorState message="Mitglied konnte nicht geladen werden." />
+    return (
+      <PageFrame>
+        <ErrorState message="Mitglied konnte nicht geladen werden." />
+      </PageFrame>
+    )
   }
 
   return <MemberDetailContent member={member} locations={locations ?? []} />
@@ -93,12 +107,12 @@ function MemberDetailContent({ member, locations }: MemberDetailContentProps) {
     deleteMemberMutation(queryClient),
   )
 
-  const locationsText = formatCount(
+  const locationsText = countLabel(
     memberLocations.length,
     "Standort",
     "Standorte",
   )
-  const itemsText = formatCount(itemCount, "Kleidungsstück", "Kleidungsstücke")
+  const itemsText = countLabel(itemCount, "Kleidungsstück", "Kleidungsstücke")
   const deleteBodyText = `Beim Löschen von "${member.name}" werden ${locationsText} und ${itemsText} freigegeben. Die Standorte bleiben erhalten, aber die Kleidung muss anschließend umgelagert werden.`
 
   async function handleDelete() {
@@ -134,7 +148,7 @@ function MemberDetailContent({ member, locations }: MemberDetailContentProps) {
             <Button
               label="Löschen"
               icon={<Trash2 className="size-4" />}
-              variant="destructive"
+              variant="secondary"
               isDisabled={areItemsLoading}
               onClick={() => setIsDeleteDialogOpen(true)}
             />
@@ -143,7 +157,7 @@ function MemberDetailContent({ member, locations }: MemberDetailContentProps) {
       >
         <div
           data-testid="member-metadata"
-          className="text-muted-foreground flex flex-wrap gap-x-6 gap-y-1 text-sm"
+          className="text-secondary flex flex-wrap gap-x-6 gap-y-1 text-sm"
         >
           <span>
             Erstellt am <FormattedDate value={member.metaData.createdAt} /> von{" "}
@@ -177,8 +191,4 @@ function MemberDetailContent({ member, locations }: MemberDetailContentProps) {
       />
     </>
   )
-}
-
-function formatCount(count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`
 }

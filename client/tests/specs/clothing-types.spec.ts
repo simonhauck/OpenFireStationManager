@@ -59,7 +59,7 @@ test.describe("Clothing Types", () => {
 
     await expect(typesPage.deleteDialogErrorMessage()).toBeVisible()
     await expect(typesPage.deleteDialog()).toContainText(
-      "Möchten Sie den Kleidungstyp",
+      "Möchtest du den Kleidungstyp",
     )
   })
 })

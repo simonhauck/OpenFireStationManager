@@ -61,15 +61,15 @@ test.describe("Checkout", () => {
     // ── Step 2: Scan the clothing item by barcode ─────────────────────────────
     await checkoutPage.scanBarcode(barcode)
     // The pool item is auto-sorted into the Ausgabe column
-    await expect(checkoutPage.ausgabeRow(`${typeName} – M`)).toBeVisible()
+    await expect(checkoutPage.ausgabeRow(typeName, "M")).toBeVisible()
 
     // No returns → the wash step is skipped and the wizard lands on review
     // (step 4).
     await checkoutPage.clickWeiter()
 
     // ── Step 4: Review and submit ─────────────────────────────────────────────
-    await expect(page.getByText("Schritt 4: Überprüfen")).toBeVisible()
-    await expect(page.getByText(`${typeName} – M`)).toBeVisible()
+    await expect(checkoutPage.question("Alles richtig?")).toBeVisible()
+    await expect(checkoutPage.ausgabeRow(typeName, "M")).toBeVisible()
     await checkoutPage.submitCheckout()
 
     // ── Step 5: Success screen ────────────────────────────────────────────────
@@ -79,11 +79,11 @@ test.describe("Checkout", () => {
     await expect(page).toHaveURL(/\/pool-clothing/)
 
     // ── Verify item is no longer in the pool ─────────────────────────────────
-    const typePanelHeader = poolPage.typePanel(poolLocationName, typeName)
-    await expect(typePanelHeader).toBeVisible({ timeout: 10000 })
-    await expect(typePanelHeader.getByText("(0)")).toBeVisible({
-      timeout: 10000,
-    })
+    await poolPage.selectLocation(poolLocationName)
+    await expect(poolPage.typeStock(poolLocationName, typeName)).toContainText(
+      "0 Teile",
+      { timeout: 10000 },
+    )
   })
 })
 
@@ -134,7 +134,7 @@ test.describe("Checkout – items not recorded at the target location", () => {
 
     await checkoutPage.scanBarcode(barcode)
 
-    const row = checkoutPage.ausgabeRow(`${typeName} – L`)
+    const row = checkoutPage.ausgabeRow(typeName, "L")
     await expect(row).toBeVisible()
     await expect(row).toContainText(washLocationName)
   })

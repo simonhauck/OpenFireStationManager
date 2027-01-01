@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import { RowMenu } from "./RowMenu"
 
 export class ClothingItemsPage {
   constructor(private readonly page: Page) {}
@@ -81,12 +82,8 @@ export class ClothingItemsPage {
     await this.page.getByRole("button", { name: "Speichern" }).click()
   }
 
-  async clickEditForItem(id: string | number) {
-    await this.page
-      .getByRole("button", {
-        name: `Kleidungsstück ${id} bearbeiten`,
-      })
-      .click()
+  async clickEditForItem(barcode: string) {
+    await new RowMenu(this.page, this.itemRow(barcode)).clickEdit()
   }
 
   itemRow(barcode: string) {
@@ -134,6 +131,10 @@ export class ClothingItemsPage {
 
   async clickImport() {
     await this.page.getByRole("button", { name: "Importieren" }).click()
+  }
+
+  importedItem(manufacturerBarcode: string) {
+    return this.page.getByText(`Hersteller-Barcode ${manufacturerBarcode}`)
   }
 
   successMessage() {

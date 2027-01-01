@@ -1,48 +1,43 @@
-import { EmptyState } from "@astryxdesign/core/EmptyState"
-import { HStack } from "@astryxdesign/core/HStack"
-import { IconButton } from "@astryxdesign/core/IconButton"
 import {
   pixel,
   proportional,
-  Table,
-  type TableColumn,
   type TableSortState,
-  useTableColumnSettings,
-  useTableColumnSettingsState,
-  useTableSortable,
-  useTableSortableState,
 } from "@astryxdesign/core/Table"
-import { useNavigate } from "@tanstack/react-router"
-import { Pencil, Trash2 } from "lucide-react"
 import { useMemo, useState } from "react"
 import DeleteClothingItemDialog from "#/clothing/components/items/shared/DeleteClothingItemDialog"
+import { displayBarcode } from "#/clothing/components/shared/barcodeDisplay"
 import ClothingItemLink from "#/clothing/components/shared/ClothingItemLink"
 import LocationName from "#/clothing/components/shared/LocationName"
+import SizeMark from "#/clothing/components/shared/SizeMark"
 import type { ResolvedClothingItem } from "#/clothing/model/clothingItems"
+import { compareSizes } from "#/clothing/stock/compareSizes"
+import DataTable, { type DataColumn } from "#/components/base/DataTable"
 import FormattedDate from "#/components/base/FormattedDate"
-import TableToolbar from "#/components/base/TableToolbar"
-import { useClientPagination } from "#/components/base/useClientPagination"
+import PhoneRow from "#/components/base/PhoneRow"
+import RenderIf from "#/components/base/RenderIf"
+import RowMenu from "#/components/base/RowMenu"
 import { formatDate } from "#/lib/date"
+import { matchesSearch } from "#/lib/searchTerms"
+import { cn } from "#/lib/utils"
 import MemberName from "#/members/components/shared/MemberName"
 import { useMemberNameLookup } from "#/members/service/memberQueries"
+import LocationKindFilterControl from "./LocationKindFilterControl"
+import { type LocationKindFilter, matchesLocationKind } from "./locationKind"
 
 export type ClothingItemColumnKey =
-  | "id"
-  | "barcode"
-  | "manufacturerBarcode"
   | "type"
   | "size"
   | "location"
-  | "member"
   | "createdAt"
+  | "manufacturerBarcode"
+  | "id"
   | "actions"
 
 interface ClothingItemsTableProps {
   items: ResolvedClothingItem[]
   columnKeys?: ReadonlyArray<ClothingItemColumnKey>
-  linkItemLabels?: boolean
+  hasLocationFilter?: boolean
   searchLabel?: string
-  searchPlaceholder?: string
   emptyStateTitle?: string
   defaultSort?: TableSortState
 }
@@ -51,34 +46,101 @@ type ClothingItemRow = ResolvedClothingItem & {
   memberName?: string
 }
 
-const ITEM_COLUMN_LABELS: Record<ClothingItemColumnKey, string> = {
-  id: "ID",
-  barcode: "Barcode",
-  manufacturerBarcode: "Hersteller-Barcode",
-  type: "Typ",
-  size: "Größe",
-  location: "Standort",
-  member: "Mitglied",
-  createdAt: "Erstellt am",
-  actions: "Aktionen",
-}
-
-const ITEM_COLUMN_KEYS: ReadonlyArray<ClothingItemColumnKey> = [
-  "id",
-  "barcode",
-  "manufacturerBarcode",
-  "type",
-  "size",
-  "location",
-  "member",
-  "createdAt",
-  "actions",
+const COLUMNS: DataColumn<ClothingItemRow>[] = [
+  {
+    key: "type",
+    label: "Kleidungsstück",
+    width: proportional(3, { minWidth: 190 }),
+    isAlwaysVisible: true,
+    compare: (a, b) =>
+      a.clothingType.name.localeCompare(b.clothingType.name, "de") ||
+      compareSizes(a.clothingItem.size, b.clothingItem.size),
+    renderCell: (item) => (
+      <div className="flex flex-col">
+        <ItemName item={item} />
+        <span className="text-secondary text-sm tabular-nums">
+          {item.clothingItem.barcode ?? "Ohne Barcode"}
+        </span>
+      </div>
+    ),
+  },
+  {
+    key: "size",
+    label: "Größe",
+    width: pixel(136),
+    align: "end",
+    compare: (a, b) => compareSizes(a.clothingItem.size, b.clothingItem.size),
+    renderCell: ({ clothingItem: { size } }) => (
+      <span
+        className={cn(
+          "font-heading font-bold tabular-nums",
+          size.length > 5
+            ? "block text-lg leading-tight whitespace-normal"
+            : "text-2xl whitespace-nowrap",
+        )}
+      >
+        {size}
+      </span>
+    ),
+  },
+  {
+    key: "location",
+    label: "Standort",
+    width: proportional(2, { minWidth: 140 }),
+    compare: (a, b) =>
+      (a.location?.name ?? "").localeCompare(b.location?.name ?? "", "de", {
+        numeric: true,
+      }),
+    renderCell: (item) => <ItemLocation item={item} />,
+  },
+  {
+    key: "createdAt",
+    label: "Erstellt am",
+    width: pixel(140),
+    compare: (a, b) =>
+      a.clothingItem.metaData.createdAt.localeCompare(
+        b.clothingItem.metaData.createdAt,
+      ),
+    renderCell: (item) => (
+      <FormattedDate value={item.clothingItem.metaData.createdAt} />
+    ),
+  },
+  {
+    key: "manufacturerBarcode",
+    label: "Hersteller-Barcode",
+    width: proportional(2, { minWidth: 150 }),
+    isHiddenByDefault: true,
+    compare: (a, b) =>
+      (a.clothingItem.manufacturerBarcode ?? "").localeCompare(
+        b.clothingItem.manufacturerBarcode ?? "",
+      ),
+    renderCell: (item) => item.clothingItem.manufacturerBarcode ?? "–",
+  },
+  {
+    key: "id",
+    label: "ID",
+    width: pixel(88),
+    align: "end",
+    isHiddenByDefault: true,
+    compare: (a, b) => a.clothingItem.id - b.clothingItem.id,
+    renderCell: (item) => (
+      <span className="tabular-nums">{item.clothingItem.id}</span>
+    ),
+  },
+  {
+    key: "actions",
+    label: "Aktionen",
+    width: pixel(72),
+    align: "end",
+    isAlwaysVisible: true,
+    isLabelHidden: true,
+    renderCell: (item) => <ClothingItemActions item={item} />,
+  },
 ]
 
-const ALWAYS_VISIBLE_COLUMN_KEYS: ReadonlySet<ClothingItemColumnKey> = new Set([
-  "type",
-  "actions",
-])
+const ALL_COLUMN_KEYS = COLUMNS.map(
+  (column) => column.key as ClothingItemColumnKey,
+)
 
 const DEFAULT_SORT: TableSortState = [
   { sortKey: "id", direction: "descending" },
@@ -86,268 +148,157 @@ const DEFAULT_SORT: TableSortState = [
 
 export default function ClothingItemsTable({
   items,
-  columnKeys = ITEM_COLUMN_KEYS,
-  linkItemLabels = false,
+  columnKeys = ALL_COLUMN_KEYS,
+  hasLocationFilter = false,
   searchLabel = "Suchen",
-  searchPlaceholder = "Suchen...",
   emptyStateTitle = "Keine Kleidungsstücke gefunden.",
   defaultSort = DEFAULT_SORT,
 }: ClothingItemsTableProps) {
   const [searchTerm, setSearchTerm] = useState("")
-  const [activeColumnKeys, setActiveColumnKeys] = useState<string[]>([
-    ...columnKeys,
-  ])
+  const [locationKind, setLocationKind] = useState<LocationKindFilter>("ALL")
   const lookupMemberName = useMemberNameLookup()
 
-  const columnOptions = columnKeys.map((key) => ({
-    key,
-    label: ITEM_COLUMN_LABELS[key],
-    isAlwaysVisible: ALWAYS_VISIBLE_COLUMN_KEYS.has(key),
-  }))
-
-  const columnSettings = useTableColumnSettingsState({
-    columns: columnOptions,
-    activeColumnKeys,
-    onChangeActiveColumnKeys: (keys) => setActiveColumnKeys([...keys]),
-  })
-  const columnSettingsPlugin = useTableColumnSettings<ClothingItemRow>(
-    columnSettings.columnSettingsConfig,
-  )
-
-  const rows = useMemo<ClothingItemRow[]>(
+  const columns = useMemo(
     () =>
-      items.map((item) => ({
-        ...item,
-        memberName: lookupMemberName(item.location?.memberId),
-      })),
-    [items, lookupMemberName],
+      COLUMNS.filter((column) =>
+        columnKeys.includes(column.key as ClothingItemColumnKey),
+      ),
+    [columnKeys],
   )
-
-  const filteredItems = useMemo(() => {
-    const terms = searchTerm
-      .toLowerCase()
-      .split(",")
-      .map((term) => term.trim())
-      .filter((term) => term.length > 0)
-
-    if (terms.length === 0) {
-      return rows
-    }
-
-    return rows.filter((item) => {
-      const haystack = [
-        String(item.clothingItem.id),
-        item.clothingItem.barcode ?? "-",
-        item.clothingItem.manufacturerBarcode ?? "-",
-        item.clothingType.name,
-        item.clothingItem.size,
-        item.location?.name ?? "-",
-        item.memberName ?? "",
-        formatDate(item.clothingItem.metaData.createdAt) ?? "-",
-      ]
-        .join(" ")
-        .toLowerCase()
-
-      return terms.every((term) => haystack.includes(term))
-    })
-  }, [rows, searchTerm])
-
-  const { sortedData, sortConfig } = useTableSortableState<ClothingItemRow>({
-    data: filteredItems,
-    defaultSort,
-    allowUnsortedState: false,
-    comparators: {
-      id: (a, b) => a.clothingItem.id - b.clothingItem.id,
-      barcode: (a, b) =>
-        (a.clothingItem.barcode ?? "").localeCompare(
-          b.clothingItem.barcode ?? "",
-        ),
-      manufacturerBarcode: (a, b) =>
-        (a.clothingItem.manufacturerBarcode ?? "").localeCompare(
-          b.clothingItem.manufacturerBarcode ?? "",
-        ),
-      type: (a, b) => a.clothingType.name.localeCompare(b.clothingType.name),
-      size: (a, b) => a.clothingItem.size.localeCompare(b.clothingItem.size),
-      location: (a, b) =>
-        (a.location?.name ?? "").localeCompare(b.location?.name ?? ""),
-      member: (a, b) => (a.memberName ?? "").localeCompare(b.memberName ?? ""),
-      createdAt: (a, b) =>
-        new Date(a.clothingItem.metaData.createdAt).getTime() -
-        new Date(b.clothingItem.metaData.createdAt).getTime(),
-    },
-  })
-  const sortPlugin = useTableSortable<ClothingItemRow>(sortConfig)
-
-  const { pageData, paginationPlugin, rowIndexStart, rowCount, resetPage } =
-    useClientPagination(sortedData)
-
-  const columns: TableColumn<ClothingItemRow>[] = [
-    {
-      key: "id",
-      header: "ID",
-      width: pixel(72),
-      sortable: true,
-      resizable: false,
-      renderCell: (item) => item.clothingItem.id,
-    },
-    {
-      key: "barcode",
-      header: "Barcode",
-      width: proportional(1),
-      sortable: true,
-      resizable: false,
-      renderCell: (item) => item.clothingItem.barcode ?? "-",
-    },
-    {
-      key: "manufacturerBarcode",
-      header: "Hersteller-Barcode",
-      width: proportional(1),
-      sortable: true,
-      resizable: false,
-      renderCell: (item) => item.clothingItem.manufacturerBarcode ?? "-",
-    },
-    {
-      key: "type",
-      header: "Typ",
-      width: proportional(1),
-      sortable: true,
-      resizable: false,
-      renderCell: (item) => (
-        <ClothingItemLink
-          clothingItemId={item.clothingItem.id}
-          enabled={linkItemLabels}
-        >
-          {item.clothingType.name}
-        </ClothingItemLink>
-      ),
-    },
-    {
-      key: "size",
-      header: "Größe",
-      width: pixel(96),
-      sortable: true,
-      resizable: false,
-      renderCell: (item) => (
-        <ClothingItemLink
-          clothingItemId={item.clothingItem.id}
-          enabled={linkItemLabels}
-        >
-          {item.clothingItem.size}
-        </ClothingItemLink>
-      ),
-    },
-    {
-      key: "location",
-      header: "Standort",
-      width: proportional(1),
-      sortable: true,
-      resizable: false,
-      renderCell: (item) => (
-        <LocationName
-          locationId={item.location?.id}
-          name={item.location?.name}
-        />
-      ),
-    },
-    {
-      key: "member",
-      header: "Mitglied",
-      width: proportional(1),
-      sortable: true,
-      resizable: false,
-      renderCell: (item) => (
-        <MemberName memberId={item.location?.memberId} name={item.memberName} />
-      ),
-    },
-    {
-      key: "createdAt",
-      header: "Erstellt am",
-      width: pixel(130),
-      sortable: true,
-      resizable: false,
-      renderCell: (item) => (
-        <FormattedDate value={item.clothingItem.metaData.createdAt} />
-      ),
-    },
-    {
-      key: "actions",
-      header: "Aktionen",
-      width: pixel(112),
-      align: "end",
-      resizable: false,
-      renderCell: (item) => <ClothingItemActions item={item} />,
-    },
-  ]
+  const foundItems = useMemo<ClothingItemRow[]>(
+    () =>
+      items
+        .map((item) => ({
+          ...item,
+          memberName: lookupMemberName(item.location?.memberId),
+        }))
+        .filter((item) => matchesSearch(searchTerm, searchableTexts(item))),
+    [items, lookupMemberName, searchTerm],
+  )
+  const rows = useMemo(
+    () => foundItems.filter((item) => matchesLocationKind(item, locationKind)),
+    [foundItems, locationKind],
+  )
 
   return (
-    <div className="space-y-3">
-      <TableToolbar
-        searchLabel={searchLabel}
-        searchPlaceholder={searchPlaceholder}
-        searchValue={searchTerm}
-        onSearchChange={(term) => {
-          setSearchTerm(term)
-          resetPage()
-        }}
-        columnOptions={columnOptions}
-        activeColumnKeys={columnSettings.activeColumnKeys}
-        onChangeActiveColumnKeys={columnSettings.setActiveColumnKeys}
-      />
-      <Table
-        data={pageData}
-        columns={columns}
-        idKey={(item) => item.clothingItem.id}
-        rowIndexStart={rowIndexStart}
-        rowCount={rowCount}
-        plugins={{
-          sort: sortPlugin,
-          columnSettings: columnSettingsPlugin,
-          pagination: paginationPlugin,
-        }}
-        emptyState={<EmptyState title={emptyStateTitle} isCompact />}
-      />
-    </div>
+    <DataTable
+      rows={rows}
+      columns={columns}
+      getRowId={(item) => item.clothingItem.id}
+      renderPhoneRow={(item, isShown) => (
+        <ClothingItemPhoneRow item={item} isShown={isShown} />
+      )}
+      defaultSort={defaultSort}
+      noun={{ singular: "Kleidungsstück", plural: "Kleidungsstücke" }}
+      emptyStateTitle={emptyStateTitle}
+      search={{
+        label: searchLabel,
+        value: searchTerm,
+        onChange: setSearchTerm,
+      }}
+      filter={
+        <RenderIf when={hasLocationFilter}>
+          <LocationKindFilterControl
+            items={foundItems}
+            value={locationKind}
+            onChange={setLocationKind}
+          />
+        </RenderIf>
+      }
+      filterKey={locationKind}
+    />
   )
 }
 
-interface ClothingItemActionsProps {
-  item: ResolvedClothingItem
+function searchableTexts(item: ClothingItemRow) {
+  return [
+    String(item.clothingItem.id),
+    item.clothingItem.barcode ?? "-",
+    item.clothingItem.manufacturerBarcode ?? "-",
+    item.clothingType.name,
+    item.clothingItem.size,
+    item.location?.name ?? "-",
+    item.memberName,
+    formatDate(item.clothingItem.metaData.createdAt) ?? "-",
+  ]
 }
 
-function ClothingItemActions({ item }: ClothingItemActionsProps) {
-  const navigate = useNavigate()
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+interface ClothingItemPhoneRowProps {
+  item: ClothingItemRow
+  isShown: (columnKey: ClothingItemColumnKey) => boolean
+}
 
+function ClothingItemPhoneRow({ item, isShown }: ClothingItemPhoneRowProps) {
+  const { clothingItem } = item
+
+  return (
+    <PhoneRow
+      leading={isShown("size") && <SizeMark size={clothingItem.size} />}
+      title={<ItemName item={item} />}
+      details={[
+        displayBarcode(clothingItem) ?? "Ohne Barcode",
+        isShown("location") && <ItemLocation item={item} />,
+        isShown("createdAt") && (
+          <>
+            Erstellt am{" "}
+            <FormattedDate value={clothingItem.metaData.createdAt} />
+          </>
+        ),
+        isShown("manufacturerBarcode") &&
+          `Hersteller-Barcode ${clothingItem.manufacturerBarcode ?? "–"}`,
+        isShown("id") && `ID ${clothingItem.id}`,
+      ]}
+      trailing={isShown("actions") && <ClothingItemActions item={item} />}
+    />
+  )
+}
+
+function ItemName({ item }: { item: ClothingItemRow }) {
+  return (
+    <span className="leading-snug font-semibold hyphens-auto">
+      <ClothingItemLink clothingItemId={item.clothingItem.id}>
+        {item.clothingType.name}
+      </ClothingItemLink>
+    </span>
+  )
+}
+
+function ItemLocation({ item }: { item: ClothingItemRow }) {
+  if (!item.location) {
+    return <span className="text-secondary">Kein Standort</span>
+  }
+
+  return (
+    <span className="flex flex-col">
+      <LocationName locationId={item.location.id} name={item.location.name} />
+      <RenderIf when={item.memberName !== undefined}>
+        <span className="text-sm">
+          <MemberName
+            memberId={item.location.memberId}
+            name={item.memberName}
+          />
+        </span>
+      </RenderIf>
+    </span>
+  )
+}
+
+function ClothingItemActions({ item }: { item: ClothingItemRow }) {
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const itemId = item.clothingItem.id
 
   return (
-    <HStack gap={1} hAlign="end">
-      <IconButton
-        label={`Kleidungsstück ${itemId} bearbeiten`}
-        tooltip="Bearbeiten"
-        icon={<Pencil className="size-4" />}
-        variant="secondary"
-        size="lg"
-        onClick={() => {
-          void navigate({
-            to: "/clothing-management/items/$clothingItemId/edit",
-            params: { clothingItemId: String(itemId) },
-          })
-        }}
-      />
-      <IconButton
-        label={`Kleidungsstück ${itemId} löschen`}
-        tooltip="Löschen"
-        icon={<Trash2 className="size-4" />}
-        variant="destructive"
-        size="lg"
-        onClick={() => setIsDeleteDialogOpen(true)}
+    <>
+      <RowMenu
+        subject={`Kleidungsstück ${itemId}`}
+        editHref={`/clothing-management/items/${itemId}/edit`}
+        onDelete={() => setIsDeleteDialogOpen(true)}
       />
       <DeleteClothingItemDialog
         itemId={itemId}
         isOpen={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
       />
-    </HStack>
+    </>
   )
 }

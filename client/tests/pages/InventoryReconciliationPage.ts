@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import { clothingItemRow } from "./clothingItemRow"
 
 export class InventoryReconciliationPage {
   constructor(private readonly page: Page) {}
@@ -27,27 +28,33 @@ export class InventoryReconciliationPage {
     await this.page.keyboard.press("Enter")
   }
 
-  scannedItem(label: string) {
-    return this.page.locator(".rounded-lg.border").filter({ hasText: label })
+  scannedItem(typeName: string, size: string) {
+    return clothingItemRow(this.page, typeName, size)
   }
 
   async clickWeiter() {
-    await this.page.getByRole("button", { name: "Weiter →" }).click()
+    await this.page.getByRole("button", { name: "Weiter", exact: true }).click()
   }
 
   // ─── Step 3: Differenzen & Bestätigen ───────────────────────────────────────
 
   diffSection(title: string) {
-    return this.page.getByText(title, { exact: true })
+    return this.page.getByRole("region", { name: title })
+  }
+
+  diffItem(section: string, typeName: string, size: string) {
+    return clothingItemRow(this.page, typeName, size, this.diffSection(section))
   }
 
   async submitReconciliation() {
-    await this.page
-      .getByRole("button", { name: "Inventarisierung abschließen" })
-      .click()
+    await this.page.getByRole("button", { name: "Bestätigen" }).click()
   }
 
   // ─── Step 4: Success ────────────────────────────────────────────────────────
+
+  question(text: string) {
+    return this.page.getByRole("heading", { name: text, level: 1 })
+  }
 
   successHeading() {
     return this.page.getByText("Inventarisierung abgeschlossen")

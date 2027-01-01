@@ -1,7 +1,7 @@
 import { Heading } from "@astryxdesign/core/Heading"
-import { Section } from "@astryxdesign/core/Section"
 import { Text } from "@astryxdesign/core/Text"
 import type { ReactNode } from "react"
+import RenderIf from "#/components/base/RenderIf"
 
 interface PageSubSectionProps {
   title: string
@@ -17,28 +17,25 @@ export default function PageSubSection({
   children,
 }: PageSubSectionProps) {
   return (
-    <Section
-      variant="transparent"
-      padding={0}
+    <section
       data-testid={`section-${title}`}
-      className="border-border pb-6 last:pb-0 [&:not(:first-child)]:border-t [&:not(:first-child)]:pt-6"
+      aria-label={title}
+      className="flex flex-col gap-3"
     >
-      {/* Header */}
-      <div className="border-border mb-4 flex flex-wrap items-start justify-between gap-3 border-b pb-3">
-        <div>
-          <Heading level={2}>{title}</Heading>
-          {subtitle && (
-            <Text type="supporting" as="p" className="mt-0.5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <Heading level={2} className="hyphens-auto">
+            {title}
+          </Heading>
+          <RenderIf when={subtitle !== undefined}>
+            <Text as="p" color="secondary">
               {subtitle}
             </Text>
-          )}
+          </RenderIf>
         </div>
-
-        {right && <div className="flex items-center">{right}</div>}
+        <RenderIf when={right !== undefined}>{right}</RenderIf>
       </div>
-
-      {/* Body */}
       {children}
-    </Section>
+    </section>
   )
 }

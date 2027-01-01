@@ -43,7 +43,12 @@ test.describe("Clothing Items", () => {
     await expect(page).toHaveURL(/\/clothing-management\/items$/)
     const row = itemsPage.itemRow(barcode)
     await expect(row).toBeVisible()
-    await expect(row).toContainText(manufacturerBarcode)
+    await expect(row).toContainText("L")
+
+    await itemsPage.itemLink(barcode, typeName).click()
+    await expect(
+      new ClothingItemDetailPage(page).detailsSection(),
+    ).toContainText(manufacturerBarcode)
   })
 
   test("shows German error when creating an item with a duplicate barcode", async ({
@@ -82,12 +87,7 @@ test.describe("Clothing Items", () => {
     await itemsPage.submitForm()
     await expect(page).toHaveURL(/\/clothing-management\/items$/)
 
-    const row = itemsPage.itemRow(barcode)
-    const idCell = row.getByRole("cell").first()
-    const id = await idCell.textContent()
-
-    if (!id) throw new Error("Expected the item ID cell to contain text")
-    await itemsPage.clickEditForItem(id.trim())
+    await itemsPage.clickEditForItem(barcode)
     await itemsPage.fillSize("XL")
     await itemsPage.submitForm()
 

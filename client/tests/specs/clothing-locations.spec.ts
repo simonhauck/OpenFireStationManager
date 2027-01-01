@@ -114,7 +114,7 @@ test.describe("Clothing Locations", () => {
 
     await relocationPage.goto()
     await relocationPage.selectTargetLocation(personalLocation.name)
-    await expect(page.getByText("Schritt 2: Kleidung scannen")).toBeVisible()
+    await expect(relocationPage.question("Kleidung scannen")).toBeVisible()
     await relocationPage.scanBarcode(barcode)
     await relocationPage.clickWeiter()
     await relocationPage.submitRelocation()
@@ -209,7 +209,7 @@ test.describe("Clothing Locations", () => {
     await detailPage.clickDelete()
 
     await expect(detailPage.deleteDialog()).toContainText(
-      `Möchten Sie den Standort „${name}“ wirklich löschen?`,
+      `Möchtest du den Standort „${name}“ wirklich löschen?`,
     )
     await expect(detailPage.deleteDialog()).toContainText(
       "Kleidungsstücke an diesem Standort verlieren dabei ihre Standortzuordnung.",

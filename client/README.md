@@ -131,7 +131,7 @@ The **user interface is in German** — labels, routes, and component names ofte
 like *Kleiderwart*, *Standort*, and *Umlagerung*. The code and comments are English.
 
 [`CONTEXT.md`](CONTEXT.md) is the glossary for those terms and explains what each screen is for. Read
-it before working on a feature; it will save you guessing what *Inventarisierung* or *Pool Klamotten*
+it before working on a feature; it will save you guessing what *Inventarisierung* or *Umlagerung*
 mean.
 
 ---

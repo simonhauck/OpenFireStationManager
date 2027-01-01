@@ -1,12 +1,10 @@
 import { Button } from "@astryxdesign/core/Button"
-import { Card } from "@astryxdesign/core/Card"
-import { Heading } from "@astryxdesign/core/Heading"
-import { Text } from "@astryxdesign/core/Text"
 import { createFileRoute, redirect } from "@tanstack/react-router"
 
 import { fetchFreshSession } from "#/api/auth.queries"
 import { loginUrl } from "#/api/auth.utils"
 import { redirectToLogin } from "#/api/session"
+import PageSection from "#/components/base/PageSection"
 
 interface LoginSearch {
   redirect?: string
@@ -36,25 +34,18 @@ function Login() {
   const { redirect: redirectTo } = Route.useSearch()
 
   return (
-    <div className="flex items-center">
-      <Card maxWidth={512} className="mx-auto w-full">
-        <div className="flex flex-col gap-4">
-          <div>
-            <Heading level={1}>Anmeldung fehlgeschlagen</Heading>
-            <Text type="supporting" as="p" className="mt-1">
-              Die Anmeldung wurde abgebrochen oder ist fehlgeschlagen. Bitte
-              versuchen Sie es erneut.
-            </Text>
-          </div>
-
-          <Button
-            label="Erneut anmelden"
-            variant="primary"
-            width="100%"
-            href={loginUrl(redirectTo ?? "/dashboard")}
-          />
-        </div>
-      </Card>
-    </div>
+    <PageSection
+      title="Anmeldung fehlgeschlagen"
+      subtitle="Die Anmeldung wurde abgebrochen oder ist fehlgeschlagen. Bitte versuche es erneut."
+    >
+      <div>
+        <Button
+          label="Erneut anmelden"
+          variant="primary"
+          size="lg"
+          href={loginUrl(redirectTo ?? "/dashboard")}
+        />
+      </div>
+    </PageSection>
   )
 }

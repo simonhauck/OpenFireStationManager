@@ -21,7 +21,7 @@ export default function ItemHistorySection({ item }: { item: ClothingItem }) {
         showItem={false}
         emptyStateTitle="Keine Standortwechsel erfasst."
       />
-      <Text as="p" type="supporting" className="mt-4" data-testid="item-origin">
+      <Text as="p" type="supporting" data-testid="item-origin">
         Erfasst am <FormattedDate value={item.metaData.createdAt} showTime />{" "}
         von {item.metaData.createdBy}
       </Text>

@@ -1,6 +1,5 @@
 import { Button } from "@astryxdesign/core/Button"
 import type { TableSortState } from "@astryxdesign/core/Table"
-import { Text } from "@astryxdesign/core/Text"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate, useParams } from "@tanstack/react-router"
 import { Pencil, Trash2 } from "lucide-react"
@@ -20,21 +19,22 @@ import {
 import DetailList, { DetailRow } from "#/components/base/DetailList"
 import ErrorState from "#/components/base/ErrorState"
 import FormattedDate from "#/components/base/FormattedDate"
+import ListSkeleton from "#/components/base/ListSkeleton"
 import LoadingIndicator from "#/components/base/LoadingIndicator"
+import PageFrame from "#/components/base/PageFrame"
 import PageSection from "#/components/base/PageSection"
 import PageSubSection from "#/components/base/PageSubSection"
 import RenderIf from "#/components/base/RenderIf"
 import RoleGuard from "#/components/base/RoleGuard"
+import { Panel } from "#/components/base/Sheet"
 import MemberName from "#/members/components/shared/MemberName"
 
 const LOCATION_ITEM_COLUMNS: ReadonlyArray<ClothingItemColumnKey> = [
-  "id",
   "type",
   "size",
-  "barcode",
-  "manufacturerBarcode",
-  "member",
   "createdAt",
+  "manufacturerBarcode",
+  "id",
 ]
 
 const LOCATION_DEFAULT_SORT: TableSortState = [
@@ -64,15 +64,27 @@ function LocationDetailPageContent() {
   } = useClothingLocationById(numericLocationId)
 
   if (!hasValidId) {
-    return <ErrorState message="Ungültige Standort-ID." />
+    return (
+      <PageFrame>
+        <ErrorState message="Ungültige Standort-ID." />
+      </PageFrame>
+    )
   }
 
   if (isLoading) {
-    return <LoadingIndicator label="Standort wird geladen..." />
+    return (
+      <PageFrame>
+        <LoadingIndicator label="Standort wird geladen..." />
+      </PageFrame>
+    )
   }
 
   if (isError || !location) {
-    return <ErrorState message="Standort konnte nicht geladen werden." />
+    return (
+      <PageFrame>
+        <ErrorState message="Standort konnte nicht geladen werden." />
+      </PageFrame>
+    )
   }
 
   return <LocationDetailContent location={location} />
@@ -98,7 +110,7 @@ function LocationDetailContent({ location }: { location: ClothingLocation }) {
             <Button
               label="Löschen"
               icon={<Trash2 className="size-4" />}
-              variant="destructive"
+              variant="secondary"
               onClick={() => setIsDeleteDialogOpen(true)}
             />
           </div>
@@ -126,46 +138,42 @@ function LocationDetailContent({ location }: { location: ClothingLocation }) {
 function LocationDetailsSection({ location }: { location: ClothingLocation }) {
   return (
     <PageSubSection title="Details">
-      <DetailList>
-        <DetailRow label="Typ">{LOCATION_TYPE_LABELS[location.type]}</DetailRow>
-        <DetailRow label="Mitglied">
-          <MemberName memberId={location.memberId} />
-        </DetailRow>
-        <DetailRow label="Kommentar">{location.comment || "–"}</DetailRow>
-        <DetailRow label="Nur Kleiderwart">
-          {location.onlyVisibleForKleiderwart ? "Ja" : "Nein"}
-        </DetailRow>
-        <DetailRow label="Erstellt am">
-          <FormattedDate value={location.metaData.createdAt} /> von{" "}
-          {location.metaData.createdBy}
-        </DetailRow>
-        <DetailRow label="Zuletzt geändert am">
-          <FormattedDate value={location.metaData.lastModifiedAt} /> von{" "}
-          {location.metaData.lastModifiedBy}
-        </DetailRow>
-      </DetailList>
+      <Panel>
+        <DetailList>
+          <DetailRow label="Typ">
+            {LOCATION_TYPE_LABELS[location.type]}
+          </DetailRow>
+          <DetailRow label="Mitglied">
+            <MemberName memberId={location.memberId} />
+          </DetailRow>
+          <DetailRow label="Kommentar">{location.comment || "–"}</DetailRow>
+          <DetailRow label="Nur Kleiderwart">
+            {location.onlyVisibleForKleiderwart ? "Ja" : "Nein"}
+          </DetailRow>
+          <DetailRow label="Erstellt am">
+            <FormattedDate value={location.metaData.createdAt} /> von{" "}
+            {location.metaData.createdBy}
+          </DetailRow>
+          <DetailRow label="Zuletzt geändert am">
+            <FormattedDate value={location.metaData.lastModifiedAt} /> von{" "}
+            {location.metaData.lastModifiedBy}
+          </DetailRow>
+        </DetailList>
+      </Panel>
     </PageSubSection>
   )
 }
 
 function LocationClothingSection({ locationId }: { locationId: number }) {
   const itemsQuery = useQuery(getClothingLocationItemsQuery(locationId))
-  const itemCount = itemsQuery.data?.length
 
   return (
     <PageSubSection
       title="Kleidung"
       subtitle="Kleidungsstücke an diesem Standort"
-      right={
-        itemCount === undefined ? undefined : (
-          <Text as="span" type="supporting">
-            {formatCount(itemCount, "Kleidungsstück", "Kleidungsstücke")}
-          </Text>
-        )
-      }
     >
       <RenderIf when={itemsQuery.isLoading}>
-        <LoadingIndicator label="Kleidung wird geladen..." />
+        <ListSkeleton label="Kleidung wird geladen..." />
       </RenderIf>
 
       <RenderIf when={itemsQuery.isError}>
@@ -176,9 +184,7 @@ function LocationClothingSection({ locationId }: { locationId: number }) {
         <ClothingItemsTable
           items={itemsQuery.data ?? []}
           columnKeys={LOCATION_ITEM_COLUMNS}
-          linkItemLabels
           searchLabel="Kleidung durchsuchen"
-          searchPlaceholder="Kleidung durchsuchen..."
           emptyStateTitle="Keine Kleidung an diesem Standort."
           defaultSort={LOCATION_DEFAULT_SORT}
         />
@@ -199,8 +205,4 @@ function LocationHistorySection({ locationId }: { locationId: number }) {
       />
     </PageSubSection>
   )
-}
-
-function formatCount(count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`
 }

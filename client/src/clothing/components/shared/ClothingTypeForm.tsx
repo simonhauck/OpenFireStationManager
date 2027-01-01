@@ -1,11 +1,11 @@
 import { Button } from "@astryxdesign/core/Button"
-import { Card } from "@astryxdesign/core/Card"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import type { ReactNode } from "react"
 
 import ErrorState from "#/components/base/ErrorState"
 import PageSection from "#/components/base/PageSection"
 import RenderIf from "#/components/base/RenderIf"
+import { Panel } from "#/components/base/Sheet"
 
 type ClothingTypeFormProps = {
   title: string
@@ -35,8 +35,8 @@ export default function ClothingTypeForm({
 }: ClothingTypeFormProps) {
   return (
     <PageSection title={title} subtitle={description}>
-      <Card maxWidth={672} className="mx-auto w-full">
-        <form onSubmit={onSubmit} className="space-y-4">
+      <Panel className="w-full max-w-2xl">
+        <form onSubmit={onSubmit} className="flex flex-col gap-5">
           <TextInput
             label="Bezeichnung"
             isRequired
@@ -64,7 +64,7 @@ export default function ClothingTypeForm({
             />
           </div>
         </form>
-      </Card>
+      </Panel>
     </PageSection>
   )
 }

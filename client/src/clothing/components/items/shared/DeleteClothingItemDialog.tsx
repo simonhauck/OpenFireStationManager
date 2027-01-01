@@ -35,7 +35,7 @@ export default function DeleteClothingItemDialog({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title="Kleidungsstück löschen"
-      description={`Möchten Sie das Kleidungsstück mit der ID ${itemId} wirklich löschen? Seine Historie wird ebenfalls gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.`}
+      description={`Möchtest du das Kleidungsstück mit der ID ${itemId} wirklich löschen? Seine Historie wird ebenfalls gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.`}
       actionLabel="Löschen"
       onAction={handleDelete}
       cancelLabel="Abbrechen"

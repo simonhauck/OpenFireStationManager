@@ -9,6 +9,7 @@ import ErrorState from "#/components/base/ErrorState"
 import LoadingIndicator from "#/components/base/LoadingIndicator"
 import PageSubSection from "#/components/base/PageSubSection"
 import RenderIf from "#/components/base/RenderIf"
+import { Panel } from "#/components/base/Sheet"
 import ImpressumDetails from "#/legal/impressum/components/ImpressumDetails"
 import ImpressumDialog from "#/legal/impressum/components/ImpressumDialog"
 import {
@@ -58,28 +59,25 @@ export default function ImpressumSection() {
       <RenderIf when={!isLoading && !isError}>
         <div className="flex flex-col gap-4">
           <RenderIf when={!!impressum}>
-            <div
-              data-testid="impressum-current"
-              className="border-border bg-card flex flex-wrap items-start justify-between gap-3 rounded-md border px-3 py-2"
-            >
-              <ImpressumDetails impressum={impressum} />
-              <div className="flex gap-2">
-                <Button
-                  label="Bearbeiten"
-                  icon={<Pencil className="size-4" />}
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setIsDialogOpen(true)}
-                />
-                <Button
-                  label="Löschen"
-                  icon={<Trash2 className="size-4" />}
-                  variant="destructive"
-                  size="sm"
-                  isDisabled={isDeleting}
-                  onClick={() => setIsDeleteDialogOpen(true)}
-                />
-              </div>
+            <div data-testid="impressum-current">
+              <Panel className="flex flex-wrap items-start justify-between gap-4">
+                <ImpressumDetails impressum={impressum} />
+                <div className="flex gap-2">
+                  <Button
+                    label="Bearbeiten"
+                    icon={<Pencil className="size-4" />}
+                    variant="secondary"
+                    onClick={() => setIsDialogOpen(true)}
+                  />
+                  <Button
+                    label="Löschen"
+                    icon={<Trash2 className="size-4" />}
+                    variant="secondary"
+                    isDisabled={isDeleting}
+                    onClick={() => setIsDeleteDialogOpen(true)}
+                  />
+                </div>
+              </Panel>
             </div>
           </RenderIf>
 

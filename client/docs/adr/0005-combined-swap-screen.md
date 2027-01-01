@@ -4,6 +4,8 @@
 **Status:** Accepted
 **Date:** 2026-10-10
 
+**Note (2027-01-01):** Phones now show the two columns as tabs, see [ADR-0010](0010-visual-redesign.md).
+
 ## Context
 
 User feedback in #321: the checkout wizard's two scanning steps — "Kleidung scannen" (take new clothing) and "Rückgabe wählen" (return old clothing) — were not clear about when to scan new items and when to scan old ones. The issue proposed stronger copy and per-step hints as one direction, while leaving the door open for a combined interaction.

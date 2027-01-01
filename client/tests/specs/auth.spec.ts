@@ -97,8 +97,10 @@ test.describe("Auth", () => {
     await signInAtKeycloak(page, "user")
 
     const main = page.getByRole("main")
-    await expect(main.getByText("Pool Klamotten")).toBeVisible()
-    await expect(main.getByText("Klamotten Management")).toBeHidden()
+    await expect(main.getByText("Klamotten tauschen")).toBeVisible()
+    const navigation = page.getByRole("navigation", { name: "Hauptnavigation" })
+    await expect(navigation.getByText("Pool", { exact: true })).toBeVisible()
+    await expect(navigation.getByText("Kleidung", { exact: true })).toBeHidden()
 
     await page.goto(protectedRoute)
     await expect(page).toHaveURL(new RegExp(`${protectedRoute}$`))
