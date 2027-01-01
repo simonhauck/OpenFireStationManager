@@ -28,9 +28,14 @@ describe("stockByType", () => {
     const stock = stockByType([jackets, helmets])
 
     expect(stock.map(({ typeName }) => typeName)).toEqual(["Helm", "Überjacke"])
-    expect(stock[1]?.sizes).toEqual([
-      { size: "M", count: 4 },
-      { size: "XL", count: 1 },
+    expect(stock[1]?.groups).toEqual([
+      {
+        name: "Alle",
+        sizes: [
+          { size: "M", count: 4 },
+          { size: "XL", count: 1 },
+        ],
+      },
     ])
   })
 })
@@ -48,9 +53,14 @@ describe("stockByLocation", () => {
 
     expect(location?.types[0]).toMatchObject({
       totalCount: 3,
-      sizes: [
-        { size: "M", count: 3 },
-        { size: "XL", count: 0 },
+      groups: [
+        {
+          name: "Alle",
+          sizes: [
+            { size: "M", count: 3 },
+            { size: "XL", count: 0 },
+          ],
+        },
       ],
     })
   })

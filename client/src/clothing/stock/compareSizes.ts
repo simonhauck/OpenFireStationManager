@@ -20,8 +20,15 @@ const LETTER_ORDER = [
 /** Orders sizes the way people read them: XS to 5XL first, then numbers. */
 export function compareSizes(a: string, b: string): number {
   return (
-    letterRank(a) - letterRank(b) || a.localeCompare(b, "de", { numeric: true })
+    letterRank(a) - letterRank(b) ||
+    Number(hasAddition(a)) - Number(hasAddition(b)) ||
+    a.localeCompare(b, "de", { numeric: true })
   )
+}
+
+/** "M lang" and "M SOGR-7cm Arm" follow the regular sizes of their letter. */
+function hasAddition(size: string): boolean {
+  return /\s/.test(size.trim())
 }
 
 /** "XL/56" and "XL lang" rank like "XL"; anything else comes last. */

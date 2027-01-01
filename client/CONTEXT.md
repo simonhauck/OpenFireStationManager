@@ -7,13 +7,13 @@ Domain language for the React / TypeScript frontend.
 
 ### Pool
 
-The page after signing in, at `/dashboard`. It asks "Was möchtest du tun?" and offers the three flows open to everyone ("Klamotten tauschen", "In die Wäsche geben", "Zurück in den Pool geben"). Below, **Was ist da?** shows the stock of each `POOL` and `WAESCHE` location as the number of pieces per type and size (see Größenraster). The stock is read-only. Kleiderwarte also get the location's details and "Weitere Aktionen" there, which holds Umlagerung and Inventarisierung.
+The page after signing in, at `/dashboard`. It asks "Was möchtest du tun?" and offers the three flows open to everyone ("Klamotten tauschen", "In die Wäsche geben", "Zurück in den Pool geben"). Below, **Was ist da?** shows the stock of each `POOL` and `WAESCHE` location as the number of pieces per type and size (see Größengruppe). The stock is read-only. Kleiderwarte also get the location's details and "Weitere Aktionen" there, which holds Umlagerung and Inventarisierung.
 
 `/pool-clothing` shows the same page so that bookmarks keep working.
 
-### Größenraster (Size Grid)
+### Größengruppe (Size Group)
 
-The stock of a type whose sizes have two parts, such as "L-2": letters down, numbers across, so that every size has a fixed place. A dashed 0 means the station owns the size but none is left at this location; a blank field means it owns no such size. Sizes that do not fit, such as "M SOGR-7cm Arm" or "?", follow as tiles under **Weitere Größen**. Types that mostly use simple sizes ("52", "XL") show tiles only. `arrangeSizes` decides.
+Related sizes of a type, such as everything in "XL". The server forms the groups, so the client makes no assumption about how a station writes its sizes. The stock shows one row per group; a type gets a single row without group names when no group has more than one size. Every size the station owns is listed, with a dashed 0 when none is left at the location.
 
 ### Navigation
 

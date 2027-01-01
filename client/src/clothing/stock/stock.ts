@@ -9,11 +9,17 @@ export interface SizeStock {
   count: number
 }
 
+/** Related sizes as the server groups them, e.g. everything in "XL". */
+export interface SizeGroupStock {
+  name: string
+  sizes: SizeStock[]
+}
+
 export interface TypeStock {
   typeId: number
   typeName: string
   totalCount: number
-  sizes: SizeStock[]
+  groups: SizeGroupStock[]
 }
 
 export interface LocationStock {
@@ -30,9 +36,10 @@ export function stockByType(summary: ClothingTypeSizeSummary[]): TypeStock[] {
       typeId: type.typeId,
       typeName: type.typeName,
       totalCount: type.totalCount,
-      sizes: type.sizeGroupSummary
-        .flatMap((group) => group.sizes)
-        .sort((a, b) => compareSizes(a.size, b.size)),
+      groups: type.sizeGroupSummary.map(({ name, sizes }) => ({
+        name,
+        sizes: [...sizes].sort((a, b) => compareSizes(a.size, b.size)),
+      })),
     }))
     .sort((a, b) => a.typeName.localeCompare(b.typeName, "de"))
 }
@@ -61,9 +68,12 @@ export function stockByLocation(
         typeId: type.typeId,
         typeName: type.typeName,
         totalCount: here?.totalCount ?? 0,
-        sizes: type.sizes.map(({ size }) => ({
-          size,
-          count: counts.get(size) ?? 0,
+        groups: type.groups.map(({ name, sizes }) => ({
+          name,
+          sizes: sizes.map(({ size }) => ({
+            size,
+            count: counts.get(size) ?? 0,
+          })),
         })),
       }
     }),

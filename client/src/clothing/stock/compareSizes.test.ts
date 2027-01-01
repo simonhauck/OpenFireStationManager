@@ -21,6 +21,15 @@ describe("compareSizes", () => {
     expect(sorted("102", "98", "48")).toEqual(["48", "98", "102"])
   })
 
+  it("puts sizes with an addition after the regular ones of their letter", () => {
+    expect(sorted("M SOGR-7cm Arm", "L-0", "M-10", "M-2")).toEqual([
+      "M-2",
+      "M-10",
+      "M SOGR-7cm Arm",
+      "L-0",
+    ])
+  })
+
   it("puts letter sizes before numbers and keeps additions at their size", () => {
     expect(sorted("52", "XL", "m lang", "L/54", "M")).toEqual([
       "M",

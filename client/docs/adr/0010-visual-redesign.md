@@ -12,7 +12,7 @@ The app looked like a generic component-library demo, and firefighters had to pa
 
 - **Look.** Dark blue cloth and the yellow reflective stripe of a firefighter's jacket; Barlow and Barlow Condensed, bundled with the app. Colours live only in `src/theme/appTheme.ts`, so the blue can be exchanged for red without touching components. Yellow marks where you are and the main action of the Pool page, nothing else.
 - **Destinations named after their content.** Pool holds what everyone does and the stock; Kleidung is a menu of the clothing pages; Mitglieder is a direct link. The admin settings are in the account menu, because they are rarely needed. This replaces the dashboard tiles and the burger menu. Phones get a bottom bar.
-- **Stock as a grid.** Two-part sizes such as "L-2" are arranged by letter and number, so that a size is always in the same place and its neighbours are next to it.
+- **Stock by size group.** One row per size group of the server, one tile per size. Sizes that are out of stock stay visible, because a missing size reads like an error.
 - **Parent link instead of breadcrumbs.** The hierarchy is at most two levels deep, so one link back to the list says the same in less space.
 - **Focus mode for wizards.** One question and one primary button per step, in fixed positions, without navigation.
 - **One surface per content group.** Lists, tables and forms sit on a single bordered surface; cards are never nested.
@@ -31,5 +31,6 @@ The app looked like a generic component-library demo, and firefighters had to pa
 
 - **"Start" and "Verwaltung" as the only destinations.** "Start" says nothing about clothing once the app covers other areas, and "Verwaltung" mixed clothing, people and settings in one list.
 - **One tile per size in a running list.** With about 30 sizes per type, the same letter wraps at a different place on every screen.
+- **A table of letters and numbers** for sizes such as "L-2". It only works for that one format, and the column numbers are easily mistaken for counts.
 - **Merging the prototype.** It was written to compare looks, with mock data and duplicated components.
 - **Keeping breadcrumbs.** They repeated the page title and wrapped on phones.
