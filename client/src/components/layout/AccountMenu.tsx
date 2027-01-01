@@ -1,17 +1,14 @@
 import { Avatar } from "@astryxdesign/core/Avatar"
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu"
-import { LogOut, Moon, Sun } from "lucide-react"
+import { LogOut } from "lucide-react"
 import { useRef } from "react"
 import { LOGOUT_ENDPOINT } from "#/api/auth.utils"
 import { useCurrentUser } from "#/api/useCurrentUser"
-import { useThemeMode } from "#/theme/AppThemeProvider"
 import { accountLinksFor } from "./navigation"
 
 export default function AccountMenu() {
   const { fullName, username, roles } = useCurrentUser()
-  const { mode, toggleMode } = useThemeMode()
   const logoutForm = useRef<HTMLFormElement>(null)
-  const isDark = mode === "dark"
 
   // A form POST, because fetch cannot follow the redirect to the provider's logout page.
   function handleLogout() {
@@ -52,15 +49,6 @@ export default function AccountMenu() {
                   icon: <LinkIcon className="size-4" />,
                 }),
               ),
-              {
-                label: isDark ? "Helles Design" : "Dunkles Design",
-                icon: isDark ? (
-                  <Sun className="size-4" />
-                ) : (
-                  <Moon className="size-4" />
-                ),
-                onClick: toggleMode,
-              },
               {
                 label: "Abmelden",
                 icon: <LogOut className="size-4" />,

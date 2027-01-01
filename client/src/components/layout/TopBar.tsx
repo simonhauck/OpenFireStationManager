@@ -7,11 +7,11 @@ import {
 import { Flame } from "lucide-react"
 import type { ReactNode } from "react"
 import RenderIf from "#/components/base/RenderIf"
-import { cn } from "#/lib/utils"
 import AccountMenu from "./AccountMenu"
 import BarScope from "./BarScope"
 import GuestActions from "./GuestActions"
 import type { Destination, NavigationDestination } from "./navigation"
+import ThemeSwitch from "./ThemeSwitch"
 
 interface TopBarProps {
   isAuthenticated: boolean
@@ -37,8 +37,8 @@ export default function TopBar({
               <TopNavHeading
                 logo={<Flame className="size-7 text-(--color-stripe)" />}
                 heading="OpenFireStationManager"
-                // Guests also have "Anmelden" here, which leaves less room.
-                className={cn(!isAuthenticated && "max-sm:**:text-sm")}
+                // Leaves room for the actions on the right.
+                className="max-sm:**:text-sm"
                 headingHref="/"
               />
             }
@@ -61,7 +61,15 @@ export default function TopBar({
             }
             endContent={
               <div className="flex h-16 items-center">
-                {isAuthenticated ? <AccountMenu /> : <GuestActions />}
+                <RenderIf when={isAuthenticated}>
+                  <div className="flex items-center gap-1">
+                    <ThemeSwitch />
+                    <AccountMenu />
+                  </div>
+                </RenderIf>
+                <RenderIf when={!isAuthenticated}>
+                  <GuestActions />
+                </RenderIf>
               </div>
             }
           />

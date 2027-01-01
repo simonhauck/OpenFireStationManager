@@ -17,7 +17,7 @@ Related sizes of a type, such as everything in "XL". The server forms the groups
 
 ### Navigation
 
-The main destinations, in the top bar or in a bottom bar on phones: **Pool** for everyone, **Kleidung** (a menu with Übersicht, Kleidungsstücke, Kleidungstypen, Standorte and Historie) and **Mitglieder** for the KLEIDERWART. "Admin Einstellungen" is in the account menu. Each destination is named after its content, so that other areas of the station can be added next to it. `navigation.ts` is the single list.
+The main destinations, in the top bar or in a bottom bar on phones: **Pool** for everyone, **Kleidung** (a menu with Übersicht, Kleidungsstücke, Kleidungstypen, Standorte and Historie) and **Mitglieder** for the KLEIDERWART. "Admin Einstellungen" is in the account menu, and the switch between light and dark mode is next to it. Each destination is named after its content, so that other areas of the station can be added next to it. `navigation.ts` is the single list.
 
 ### Standort
 

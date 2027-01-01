@@ -12,6 +12,7 @@ The app looked like a generic component-library demo, and firefighters had to pa
 
 - **Look.** Dark blue cloth and the yellow reflective stripe of a firefighter's jacket; Barlow and Barlow Condensed, bundled with the app. Colours live only in `src/theme/appTheme.ts`, so the blue can be exchanged for red without touching components. Yellow marks where you are and the main action of the Pool page, nothing else.
 - **Destinations named after their content.** Pool holds what everyone does and the stock; Kleidung is a menu of the clothing pages; Mitglieder is a direct link. The admin settings are in the account menu, because they are rarely needed. This replaces the dashboard tiles and the burger menu. Phones get a bottom bar.
+- **Light and dark mode switch in the top bar**, next to the account menu, so it takes one tap.
 - **Stock by size group.** One row per size group of the server, one tile per size. Sizes that are out of stock stay visible, because a missing size reads like an error.
 - **Parent link instead of breadcrumbs.** The hierarchy is at most two levels deep, so one link back to the list says the same in less space.
 - **Focus mode for wizards.** One question and one primary button per step, in fixed positions, without navigation.
