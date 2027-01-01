@@ -6,6 +6,7 @@ import { meQuery } from "#/api/auth.queries"
 import { hasRequiredRole } from "#/api/auth.utils"
 import ErrorState from "#/components/base/ErrorState"
 import LoadingIndicator from "#/components/base/LoadingIndicator"
+import PageFrame from "#/components/base/PageFrame"
 import type { UserRole } from "#/users/model/user.ts"
 
 export interface RoleGuardProps {
@@ -60,5 +61,5 @@ export default function RoleGuard(props: RoleGuardProps) {
 function showChildOrNothing(hide: boolean, children: React.ReactNode) {
   if (hide) return null
 
-  return children
+  return <PageFrame>{children}</PageFrame>
 }

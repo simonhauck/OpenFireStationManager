@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import { RowMenu } from "./RowMenu"
 
 export class MembersPage {
   constructor(private readonly page: Page) {}
@@ -26,15 +27,11 @@ export class MembersPage {
   }
 
   async clickEditForMember(name: string) {
-    await this.page
-      .getByRole("button", { name: `Mitglied ${name} bearbeiten` })
-      .click()
+    await new RowMenu(this.page, this.memberRow(name)).clickEdit()
   }
 
   async clickDeleteForMember(name: string) {
-    await this.page
-      .getByRole("button", { name: `Mitglied ${name} löschen` })
-      .click()
+    await new RowMenu(this.page, this.memberRow(name)).clickDelete()
   }
 
   async confirmDelete() {

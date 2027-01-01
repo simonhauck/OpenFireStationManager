@@ -1,5 +1,20 @@
 @layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
 
+/* latin-ext covers names such as Yıldırım or Nováková; browsers only load it
+   when a page needs it. */
+@import "@fontsource/barlow/latin-400.css";
+@import "@fontsource/barlow/latin-ext-400.css";
+@import "@fontsource/barlow/latin-500.css";
+@import "@fontsource/barlow/latin-ext-500.css";
+@import "@fontsource/barlow/latin-600.css";
+@import "@fontsource/barlow/latin-ext-600.css";
+@import "@fontsource/barlow/latin-700.css";
+@import "@fontsource/barlow/latin-ext-700.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-ext-600.css";
+@import "@fontsource/barlow-condensed/latin-700.css";
+@import "@fontsource/barlow-condensed/latin-ext-700.css";
+
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(base);
 @import "@astryxdesign/core/reset.css";
@@ -8,117 +23,9 @@
 @import "./theme/built/open-fire-station.css";
 @import "tailwindcss/utilities.css" layer(utilities);
 
-@custom-variant dark (&:is(.dark *));
-
-:root {
-  --background: light-dark(oklch(0.9383 0.0042 236.4993), oklch(0.2178 0 0));
-  --foreground: light-dark(oklch(0.3211 0 0), oklch(0.9219 0 0));
-  --card: light-dark(oklch(1 0 0), oklch(0.271 0 0));
-  --card-foreground: light-dark(oklch(0.3211 0 0), oklch(0.9219 0 0));
-  --popover: light-dark(oklch(1 0 0), oklch(0.285 0 0));
-  --popover-foreground: light-dark(oklch(0.3211 0 0), oklch(0.9219 0 0));
-  --primary: light-dark(
-    oklch(0.642 0.1691 38.5815),
-    oklch(0.642 0.1691 38.5815)
-  );
-  --primary-foreground: light-dark(oklch(1 0 0), oklch(1 0 0));
-  --secondary: light-dark(
-    oklch(0.4138 0.0846 259.8759),
-    oklch(0.3743 0.0726 258.5213)
-  );
-  --secondary-foreground: light-dark(oklch(1 0 0), oklch(0.9219 0 0));
-  --muted: light-dark(oklch(0.9846 0.0017 247.8389), oklch(0.245 0 0));
-  --muted-foreground: light-dark(
-    oklch(0.551 0.0234 264.3637),
-    oklch(0.5999 0 0)
-  );
-  --accent: light-dark(
-    oklch(0.9119 0.0222 243.8174),
-    oklch(0.338 0.0589 267.5867)
-  );
-  --accent-foreground: light-dark(
-    oklch(0.3791 0.1378 265.5222),
-    oklch(0.8823 0.0571 254.1284)
-  );
-  /* Mirrors the theme's --color-error pair (see appTheme.ts) so Tailwind's
-     text-destructive etc. track the same light/dark tones. */
-  --destructive: light-dark(oklch(0.48 0.2 25.3313), oklch(0.8 0.12 25.3313));
-  --destructive-foreground: light-dark(oklch(1 0 0), oklch(0.145 0 0));
-  --border: light-dark(oklch(0.8452 0 0), oklch(0.329 0 0));
-  --input: light-dark(oklch(0.9 0.0029 264.542), oklch(0.3092 0 0));
-  --ring: light-dark(oklch(0.6397 0.172 36.4421), oklch(0.6397 0.172 36.4421));
-  --font-sans: Outfit, sans-serif;
-  --font-serif: Merriweather, serif;
-  --font-mono: Fira Code, monospace;
-  --radius: 0.5rem;
-  --shadow-2xs: 0px 1px 3px 0px hsl(0 0% 10.1961% / 0.05);
-  --shadow-xs: 0px 1px 3px 0px hsl(0 0% 10.1961% / 0.05);
-  --shadow-sm:
-    0px 1px 3px 0px hsl(0 0% 10.1961% / 0.1),
-    0px 1px 2px -1px hsl(0 0% 10.1961% / 0.1);
-  --shadow:
-    0px 1px 3px 0px hsl(0 0% 10.1961% / 0.1),
-    0px 1px 2px -1px hsl(0 0% 10.1961% / 0.1);
-  --shadow-md:
-    0px 1px 3px 0px hsl(0 0% 10.1961% / 0.1),
-    0px 2px 4px -1px hsl(0 0% 10.1961% / 0.1);
-  --shadow-lg:
-    0px 1px 3px 0px hsl(0 0% 10.1961% / 0.1),
-    0px 4px 6px -1px hsl(0 0% 10.1961% / 0.1);
-  --shadow-xl:
-    0px 1px 3px 0px hsl(0 0% 10.1961% / 0.1),
-    0px 8px 10px -1px hsl(0 0% 10.1961% / 0.1);
-  --shadow-2xl: 0px 1px 3px 0px hsl(0 0% 10.1961% / 0.25);
-  --tracking-normal: 0em;
-  --spacing: 0.25rem;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-
-  --shadow-2xs: var(--shadow-2xs);
-  --shadow-xs: var(--shadow-xs);
-  --shadow-sm: var(--shadow-sm);
-  --shadow: var(--shadow);
-  --shadow-md: var(--shadow-md);
-  --shadow-lg: var(--shadow-lg);
-  --shadow-xl: var(--shadow-xl);
-  --shadow-2xl: var(--shadow-2xl);
-}
-
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-body text-primary;
   }
 }
 
@@ -139,52 +46,4 @@ p.astryx-text {
    zeroes margins with :where(), so a layered rule could lose to it. */
 .astryx-alert-dialog .astryx-layout-content > .astryx-heading {
   margin-block-end: var(--spacing-2);
-}
-
-/* The mobile drawer reuses the TopNav heading slot as its header. Our custom
-   MobileNavToggle lives there so it sits at the start of the mobile bar; it
-   must not render again inside the drawer itself. */
-.astryx-mobile-nav [data-testid="mobile-nav-toggle"] {
-  display: none;
-}
-
-/* Tablet-facing routes keep Material's 48px control minimum even when the
-   primary pointer is fine (desktop preview, hybrid devices). The theme's
-   coarse-pointer adaptation covers real touch devices.
-   Unlayered on purpose: Astryx's size tokens are declared unlayered in
-   astryx.css, so a layered rule would lose to them. */
-.tablet-controls {
-  --size-element-md: 48px;
-  --size-element-lg: 48px;
-}
-
-/* Tablet-size the availability chips (Astryx component styles are unlayered,
-   so this only works unlayered with the descendant selector). */
-.tablet-controls .astryx-badge {
-  height: auto;
-  min-height: 36px;
-  padding: 6px 12px;
-  font-size: 16px;
-  line-height: 24px;
-}
-
-/* Availability chips keep a uniform width so counts line up in the grid,
-   and stay comfortably readable on desktop tables. Tablet routes enlarge
-   them further through the badge rule above. */
-.size-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 100px;
-  min-height: 32px;
-  padding: 5px 12px;
-  font-size: 15px;
-  line-height: 22px;
-}
-
-/* The management overview is a read-first table: larger text than the
-   default table density. */
-.overview-table .astryx-table-cell,
-.overview-table .astryx-table-header-cell {
-  font-size: 16px;
 }

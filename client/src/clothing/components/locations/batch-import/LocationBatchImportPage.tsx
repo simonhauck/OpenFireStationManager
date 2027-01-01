@@ -1,334 +1,149 @@
-import { Button } from "@astryxdesign/core/Button"
-import { Card } from "@astryxdesign/core/Card"
-import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { Selector } from "@astryxdesign/core/Selector"
-import {
-  pixel,
-  proportional,
-  Table,
-  type TableColumn,
-} from "@astryxdesign/core/Table"
-import { TextArea } from "@astryxdesign/core/TextArea"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
-
+import CsvInput from "#/clothing/components/shared/batch-import/CsvInput"
+import ImportPreview from "#/clothing/components/shared/batch-import/ImportPreview"
+import ImportResult from "#/clothing/components/shared/batch-import/ImportResult"
 import { parseClothingLocationsCsv } from "#/clothing/components/shared/batchImportCsv"
 import { LOCATION_TYPE_LABELS } from "#/clothing/components/shared/clothingLocationLabel"
+import LocationName from "#/clothing/components/shared/LocationName"
 import type {
-  ClothingLocation,
   CreateClothingLocationRequest,
   LocationType,
 } from "#/clothing/model/clothingLocations"
 import { batchCreateClothingLocationsMutation } from "#/clothing/service/clothingLocationsQueries"
 import ErrorState from "#/components/base/ErrorState"
 import PageSection from "#/components/base/PageSection"
+import PhoneRow from "#/components/base/PhoneRow"
 import RenderIf from "#/components/base/RenderIf"
 import RoleGuard from "#/components/base/RoleGuard"
+import { Panel } from "#/components/base/Sheet"
 
-const previewColumns: TableColumn<CreateClothingLocationRequest>[] = [
-  {
-    key: "name",
-    header: "Bezeichnung",
-    width: proportional(1),
-  },
-  {
-    key: "comment",
-    header: "Kommentar",
-    width: proportional(1),
-    renderCell: (item) => item.comment || "—",
-  },
-  {
-    key: "type",
-    header: "Typ",
-    width: pixel(160),
-    renderCell: (item) => LOCATION_TYPE_LABELS[item.type],
-  },
-]
+const OVERVIEW_HREF = "/clothing-management/locations"
 
-const resultColumns: TableColumn<ClothingLocation>[] = [
-  {
-    key: "id",
-    header: "ID",
-    width: pixel(96),
-  },
-  {
-    key: "name",
-    header: "Bezeichnung",
-    width: proportional(1),
-  },
-  {
-    key: "comment",
-    header: "Kommentar",
-    width: proportional(1),
-    renderCell: (location) => location.comment || "—",
-  },
-  {
-    key: "type",
-    header: "Typ",
-    width: pixel(160),
-    renderCell: (location) => LOCATION_TYPE_LABELS[location.type],
-  },
-]
+const TYPE_OPTIONS = Object.entries(LOCATION_TYPE_LABELS).map(
+  ([value, label]) => ({ value, label }),
+)
 
 export default function LocationBatchImportPage() {
   return (
     <RoleGuard allowedRoles={["KLEIDERWART"]}>
-      <LocationBatchImportPageContent />
+      <PageSection
+        title="Massenimport von Standorten"
+        subtitle="Lege viele Standorte einer Art auf einmal an."
+      >
+        <LocationBatchImport />
+      </PageSection>
     </RoleGuard>
   )
 }
 
-function LocationBatchImportPageContent() {
-  const queryClient = useQueryClient()
-  const navigate = useNavigate()
-  const [csvInput, setCsvInput] = useState("")
-  const [locationType, setLocationType] = useState<LocationType>("POOL")
+function LocationBatchImport() {
+  const [type, setType] = useState<LocationType>("POOL")
+  const [csv, setCsv] = useState("")
   const [parseErrors, setParseErrors] = useState<string[]>([])
-  const [preview, setPreview] = useState<
-    CreateClothingLocationRequest[] | null
-  >(null)
-  const [createdLocations, setCreatedLocations] = useState<
-    ClothingLocation[] | null
-  >(null)
+  const [preview, setPreview] = useState<CreateClothingLocationRequest[]>([])
+  const {
+    mutate: createLocations,
+    data: createdLocations,
+    isError,
+    isPending,
+    reset: resetMutation,
+  } = useMutation(batchCreateClothingLocationsMutation(useQueryClient()))
 
-  const { mutateAsync: createBatchLocations, isPending } = useMutation(
-    batchCreateClothingLocationsMutation(queryClient),
-  )
-
-  const [mutationError, setMutationError] = useState<Error | null>(null)
+  function resetPreview() {
+    setPreview([])
+    setParseErrors([])
+    resetMutation()
+  }
 
   function handlePreview() {
-    const { rows, errors } = parseClothingLocationsCsv(csvInput)
+    resetPreview()
+    const { rows, errors } = parseClothingLocationsCsv(csv)
     setParseErrors(errors)
-    setPreview(null)
-
-    if (errors.length > 0 || rows.length === 0) return
-
-    const requests: CreateClothingLocationRequest[] = rows.map((row) => ({
-      name: row.name,
-      comment: row.comment,
-      onlyVisibleForKleiderwart: false,
-      type: locationType,
-    }))
-
-    setPreview(requests)
+    if (errors.length > 0) return
+    setPreview(
+      rows.map(({ name, comment }) => ({
+        name,
+        comment,
+        onlyVisibleForKleiderwart: false,
+        type,
+      })),
+    )
   }
 
-  async function handleSubmit() {
-    if (!preview || preview.length === 0) return
-
-    setMutationError(null)
-
-    try {
-      const results = await createBatchLocations({ items: preview })
-      setCreatedLocations(results)
-      setCsvInput("")
-      setPreview(null)
-    } catch (err) {
-      setMutationError(err instanceof Error ? err : new Error(String(err)))
-    }
-  }
-
-  return (
-    <PageSection
-      title="Massenimport von Standorten"
-      subtitle="Erstelle mehrere Standorte in einem Schritt. Die Daten werden im CSV-Format angegeben."
-    >
-      <Card maxWidth={768} className="mx-auto w-full">
-        <div className="space-y-6">
-          <RenderIf when={createdLocations === null}>
-            <CsvInputSection
-              value={csvInput}
-              locationType={locationType}
-              onLocationTypeChange={setLocationType}
-              onChange={(val) => {
-                setCsvInput(val)
-                setPreview(null)
-                setParseErrors([])
-              }}
-              onPreview={handlePreview}
-              disabled={!csvInput.trim()}
-            />
-          </RenderIf>
-
-          <RenderIf when={parseErrors.length > 0}>
-            <ErrorState
-              message={`Fehler in der Eingabe:\n${parseErrors.join("\n")}`}
-            />
-          </RenderIf>
-
-          <RenderIf
-            when={
-              preview !== null &&
-              preview.length > 0 &&
-              createdLocations === null
+  if (createdLocations !== undefined) {
+    return (
+      <ImportResult
+        message={`${createdLocations.length} Standort(e) erfolgreich erstellt.`}
+        overviewHref={OVERVIEW_HREF}
+      >
+        {createdLocations.map((location) => (
+          <PhoneRow
+            key={location.id}
+            title={
+              <LocationName locationId={location.id} name={location.name} />
             }
-          >
-            <BatchPreviewSection
-              items={preview ?? []}
-              isPending={isPending}
-              hasError={mutationError !== null}
-              onSubmit={() => void handleSubmit()}
-              onCancel={() =>
-                void navigate({ to: "/clothing-management/locations" })
-              }
-            />
-          </RenderIf>
+            details={[LOCATION_TYPE_LABELS[location.type], location.comment]}
+          />
+        ))}
+      </ImportResult>
+    )
+  }
 
-          <RenderIf when={createdLocations !== null}>
-            <ImportSuccessResult
-              locations={createdLocations ?? []}
-              onDone={() =>
-                void navigate({ to: "/clothing-management/locations" })
-              }
-            />
-          </RenderIf>
-        </div>
-      </Card>
-    </PageSection>
-  )
-}
-
-interface CsvInputSectionProps {
-  value: string
-  locationType: LocationType
-  onLocationTypeChange: (type: LocationType) => void
-  onChange: (value: string) => void
-  onPreview: () => void
-  disabled: boolean
-}
-
-function CsvInputSection({
-  value,
-  locationType,
-  onLocationTypeChange,
-  onChange,
-  onPreview,
-  disabled,
-}: CsvInputSectionProps) {
   return (
-    <>
-      <Selector
-        label="Standorttyp"
-        options={Object.entries(LOCATION_TYPE_LABELS).map(([type, label]) => ({
-          value: type,
-          label,
-        }))}
-        value={locationType}
-        onChange={(type) => onLocationTypeChange(type as LocationType)}
-        width="100%"
-      />
-
-      <div className="space-y-1.5">
-        <p className="text-sm font-medium">CSV-Daten eingeben</p>
-        <p className="text-muted-foreground text-sm">
-          Gib die weiteren Parameter im CSV-Format ein. Werte mit{" "}
-          <code>
-            <sup>*</sup>
-          </code>{" "}
-          sind Pflichtfelder. <br />
-          Format:{" "}
-          <code>
-            Bezeichnung<sup>*</sup>,Kommentar
-          </code>
-          <br />
-        </p>
-        <p className="text-sm italic">Beispiel: Schrank A,Hauptgebäude EG</p>
-        <TextArea
-          label="CSV-Daten"
+    <div className="flex max-w-2xl flex-col gap-8">
+      <Panel className="flex flex-col gap-8">
+        <Selector
+          label="Standorttyp"
+          options={TYPE_OPTIONS}
+          value={type}
+          onChange={(value) => {
+            setType(value as LocationType)
+            resetPreview()
+          }}
+          width="100%"
+        />
+        <CsvInput
+          title="CSV-Daten eingeben"
+          format="Bezeichnung*, Kommentar"
+          example="Schrank A,Hauptgebäude EG"
           placeholder={"Schrank A,Hauptgebäude EG\nRegal B\nSpind 3,Umkleide"}
-          rows={8}
-          value={value}
-          onChange={onChange}
+          value={csv}
+          onChange={(value) => {
+            setCsv(value)
+            resetPreview()
+          }}
+          onPreview={handlePreview}
         />
-      </div>
+      </Panel>
 
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          label="Vorschau"
-          variant="secondary"
-          onClick={onPreview}
-          isDisabled={disabled}
+      <RenderIf when={parseErrors.length > 0}>
+        <ErrorState
+          message={`Fehler in der Eingabe:\n${parseErrors.join("\n")}`}
         />
-      </div>
-    </>
-  )
-}
-
-interface BatchPreviewSectionProps {
-  items: CreateClothingLocationRequest[]
-  isPending: boolean
-  hasError: boolean
-  onSubmit: () => void
-  onCancel: () => void
-}
-
-function BatchPreviewSection({
-  items,
-  isPending,
-  hasError,
-  onSubmit,
-  onCancel,
-}: BatchPreviewSectionProps) {
-  return (
-    <>
-      <p className="text-sm font-medium">Vorschau ({items.length} Einträge)</p>
-      <Table
-        data={items}
-        columns={previewColumns}
-        emptyState={<EmptyState title="Keine Einträge vorhanden." isCompact />}
-      />
-
-      <RenderIf when={hasError}>
-        <ErrorState message="Die Standorte konnten nicht erstellt werden." />
       </RenderIf>
 
-      <div className="flex flex-wrap justify-end gap-2 pt-2">
-        <Button
-          type="button"
-          label="Abbrechen"
-          variant="secondary"
-          onClick={onCancel}
-        />
-        <Button
-          type="button"
-          label={isPending ? "Wird importiert..." : "Importieren"}
-          variant="primary"
-          onClick={onSubmit}
-          isLoading={isPending}
-        />
-      </div>
-    </>
-  )
-}
-
-interface ImportSuccessResultProps {
-  locations: ClothingLocation[]
-  onDone: () => void
-}
-
-function ImportSuccessResult({ locations, onDone }: ImportSuccessResultProps) {
-  return (
-    <div className="space-y-4">
-      <p className="text-sm font-medium text-green-600">
-        {locations.length} Standort(e) erfolgreich erstellt.
-      </p>
-      <Table
-        data={locations}
-        columns={resultColumns}
-        idKey="id"
-        emptyState={<EmptyState title="Keine Standorte erstellt." isCompact />}
-      />
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          label="Zur Übersicht"
-          variant="primary"
-          onClick={onDone}
-        />
-      </div>
+      <RenderIf when={preview.length > 0}>
+        <ImportPreview
+          count={preview.length}
+          isPending={isPending}
+          errorMessage={
+            isError ? "Die Standorte konnten nicht erstellt werden." : undefined
+          }
+          cancelHref={OVERVIEW_HREF}
+          onSubmit={() => createLocations({ items: preview })}
+        >
+          {preview.map((location, index) => (
+            <PhoneRow
+              // biome-ignore lint/suspicious/noArrayIndexKey: entries have no ID before they are created and never change order.
+              key={index}
+              title={location.name}
+              details={[LOCATION_TYPE_LABELS[location.type], location.comment]}
+            />
+          ))}
+        </ImportPreview>
+      </RenderIf>
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import { clothingItemRow } from "./clothingItemRow"
 
 export class RelocationPage {
   constructor(private readonly page: Page) {}
@@ -28,13 +29,13 @@ export class RelocationPage {
     await this.page.keyboard.press("Enter")
   }
 
-  /** The list entry for a scanned item (matched by type+size label). */
-  scannedItem(label: string) {
-    return this.page.locator(".rounded-lg.border").filter({ hasText: label })
+  /** The list entry for a scanned item (matched by type and size). */
+  scannedItem(typeName: string, size: string) {
+    return clothingItemRow(this.page, typeName, size)
   }
 
   async clickWeiter() {
-    await this.page.getByRole("button", { name: "Weiter →" }).click()
+    await this.page.getByRole("button", { name: "Weiter", exact: true }).click()
   }
 
   // ─── Step 3: Überprüfen ─────────────────────────────────────────────────────
@@ -44,6 +45,10 @@ export class RelocationPage {
   }
 
   // ─── Step 4: Success ────────────────────────────────────────────────────────
+
+  question(text: string) {
+    return this.page.getByRole("heading", { name: text, level: 1 })
+  }
 
   successHeading() {
     return this.page.getByText("Umlagerung abgeschlossen")

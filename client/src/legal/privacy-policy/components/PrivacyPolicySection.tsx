@@ -11,6 +11,7 @@ import FormattedDate from "#/components/base/FormattedDate"
 import LoadingIndicator from "#/components/base/LoadingIndicator"
 import PageSubSection from "#/components/base/PageSubSection"
 import RenderIf from "#/components/base/RenderIf"
+import { Panel } from "#/components/base/Sheet"
 import {
   deletePrivacyPolicyMutation,
   privacyPolicyQuery,
@@ -81,7 +82,6 @@ export default function PrivacyPolicySection() {
           label="Datenschutzerklärung aufrufen"
           icon={<ExternalLink className="size-4" />}
           variant="secondary"
-          size="sm"
           href="/privacy-policy"
           target="_blank"
           rel="noopener noreferrer"
@@ -99,27 +99,25 @@ export default function PrivacyPolicySection() {
       <RenderIf when={!isLoading && !isError}>
         <div className="flex flex-col gap-4">
           <RenderIf when={!!metadata}>
-            <div
-              data-testid="privacy-policy-current"
-              className="border-border bg-card flex flex-wrap items-center justify-between gap-3 rounded-md border px-3 py-2"
-            >
-              <div>
-                <Text weight="medium">{metadata?.fileName}</Text>
-                <Text type="supporting">
-                  Hochgeladen am{" "}
-                  <RenderIf when={data?.exists === true}>
-                    <FormattedDate value={metadata?.uploadedAt ?? ""} />
-                  </RenderIf>
-                </Text>
-              </div>
-              <Button
-                label="Löschen"
-                icon={<Trash2 className="size-4" />}
-                variant="destructive"
-                size="sm"
-                isDisabled={isDeleting}
-                onClick={() => setIsDeleteDialogOpen(true)}
-              />
+            <div data-testid="privacy-policy-current">
+              <Panel className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex min-w-0 flex-col wrap-anywhere">
+                  <Text weight="medium">{metadata?.fileName}</Text>
+                  <Text type="supporting">
+                    Hochgeladen am{" "}
+                    <RenderIf when={data?.exists === true}>
+                      <FormattedDate value={metadata?.uploadedAt ?? ""} />
+                    </RenderIf>
+                  </Text>
+                </div>
+                <Button
+                  label="Löschen"
+                  icon={<Trash2 className="size-4" />}
+                  variant="secondary"
+                  isDisabled={isDeleting}
+                  onClick={() => setIsDeleteDialogOpen(true)}
+                />
+              </Panel>
             </div>
           </RenderIf>
 

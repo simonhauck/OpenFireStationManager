@@ -1,98 +1,97 @@
-import { Card } from "@astryxdesign/core/Card"
+import { ClickableCard } from "@astryxdesign/core/ClickableCard"
 import { Heading } from "@astryxdesign/core/Heading"
-import { HStack } from "@astryxdesign/core/HStack"
 import { Text } from "@astryxdesign/core/Text"
-import { VStack } from "@astryxdesign/core/VStack"
-import { useQuery } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
-import { Settings, ShieldCheck, Shirt, UserRound } from "lucide-react"
-import type React from "react"
+import {
+  ArrowRight,
+  type LucideIcon,
+  Shirt,
+  WashingMachine,
+} from "lucide-react"
+import { useCurrentUser } from "#/api/useCurrentUser"
+import PoolStock from "#/clothing/components/pool-klamotten/PoolStock"
+import PageSubSection from "#/components/base/PageSubSection"
 
-import { meQuery } from "#/api/auth.queries"
-import { hasRequiredRole } from "#/api/auth.utils"
-import PageSection from "#/components/base/PageSection"
-import type { UserRole } from "#/users/model/user.ts"
-
-type DashboardItem = {
-  title: string
-  description: string
-  href: string
-  icon: React.ElementType
-  allowedRoles?: UserRole[]
-}
-
-const DASHBOARD_ITEMS: DashboardItem[] = [
-  {
-    title: "Pool Klamotten",
-    description: "Klamotten im Pool einsehen, ausgeben und zurückgeben.",
-    href: "/pool-clothing",
-    icon: Shirt,
-  },
-  {
-    title: "Klamotten Management",
-    description: "Schutzkleidungstypen, Standorte und Bestände verwalten.",
-    href: "/clothing-management",
-    icon: ShieldCheck,
-    allowedRoles: ["KLEIDERWART"],
-  },
-  {
-    title: "Mitglieder",
-    description: "Personen der Feuerwehr verwalten.",
-    href: "/members",
-    icon: UserRound,
-    allowedRoles: ["KLEIDERWART"],
-  },
-  {
-    title: "Admin Einstellungen",
-    description: "Anwendungsweite Konfiguration und Datenschutzerklärung.",
-    href: "/admin/settings",
-    icon: Settings,
-    allowedRoles: ["ADMIN"],
-  },
-]
-
+/** Start and pool in one page: the actions, then the stock without a click. */
 export default function Dashboard() {
-  const { data } = useQuery(meQuery())
-
-  const userRoles: UserRole[] = data?.user?.roles ?? []
-  const userName = data?.user?.firstName ?? data?.user?.username ?? ""
-
-  const visibleItems = DASHBOARD_ITEMS.filter(
-    (item) =>
-      !item.allowedRoles || hasRequiredRole(userRoles, item.allowedRoles),
-  )
-
-  const title = userName ? `Willkommen, ${userName}` : "Willkommen"
+  const { firstName } = useCurrentUser()
 
   return (
-    <PageSection title={title} subtitle="Wähle einen Bereich, um fortzufahren.">
-      <div className="mb-6 flex justify-center">
-        <Text size="2xl" weight="semibold">
-          Was möchtest du tun?
-        </Text>
+    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-8 px-4 py-6 sm:px-6 sm:py-10">
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1">
+          <Text color="secondary">
+            {firstName ? `Hallo ${firstName}` : "Hallo"}
+          </Text>
+          <Heading level={1}>Was möchtest du tun?</Heading>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-[3fr_2fr]">
+          <CheckoutAction />
+          <div className="grid gap-3 md:grid-rows-2">
+            <ReturnAction
+              title="In die Wäsche geben"
+              href="/pool-clothing/return?returnTarget=WAESCHE"
+              icon={WashingMachine}
+            />
+            <ReturnAction
+              title="Zurück in den Pool geben"
+              href="/pool-clothing/return?returnTarget=POOL"
+              icon={Shirt}
+            />
+          </div>
+        </div>
       </div>
-      <div className="mx-auto grid max-w-3xl gap-4 md:grid-cols-2">
-        {visibleItems.map((item) => (
-          <Link
-            key={item.href}
-            to={item.href}
-            className="group block cursor-pointer no-underline"
-          >
-            <Card className="h-full transition-transform duration-200 group-hover:-translate-y-1">
-              <HStack gap={4} vAlign="start">
-                <item.icon
-                  className="mt-1 size-8 shrink-0"
-                  aria-hidden="true"
-                />
-                <VStack gap={1}>
-                  <Heading level={3}>{item.title}</Heading>
-                  <Text type="supporting">{item.description}</Text>
-                </VStack>
-              </HStack>
-            </Card>
-          </Link>
-        ))}
+
+      <PageSubSection title="Was ist da?">
+        <PoolStock />
+      </PageSubSection>
+    </div>
+  )
+}
+
+function CheckoutAction() {
+  return (
+    <ClickableCard
+      label="Klamotten tauschen"
+      href="/pool-clothing/checkout"
+      padding={6}
+      height="100%"
+      className="border-transparent bg-(--color-bar)"
+    >
+      <div className="flex h-full min-h-44 flex-col items-start justify-between gap-5 text-(--color-on-bar)">
+        <div className="flex flex-col gap-1">
+          <span className="font-heading text-4xl leading-none font-bold">
+            Klamotten tauschen
+          </span>
+          <span className="text-(--color-on-bar-soft)">
+            Frische Kleidung nehmen, getragene abgeben
+          </span>
+        </div>
+        <span className="flex h-14 w-full items-center justify-center gap-3 rounded-md bg-(--color-stripe) px-8 text-lg font-bold text-(--color-on-stripe) sm:w-auto">
+          Starten
+          <ArrowRight className="size-6" aria-hidden="true" />
+        </span>
       </div>
-    </PageSection>
+    </ClickableCard>
+  )
+}
+
+interface ReturnActionProps {
+  title: string
+  href: string
+  icon: LucideIcon
+}
+
+function ReturnAction({ title, href, icon: ActionIcon }: ReturnActionProps) {
+  return (
+    <ClickableCard label={title} href={href} padding={4} height="100%">
+      <div className="flex h-full min-h-14 items-center gap-4">
+        <ActionIcon className="size-8 shrink-0" aria-hidden="true" />
+        <span className="font-heading min-w-0 flex-1 text-2xl leading-tight font-bold">
+          {title}
+        </span>
+        <ArrowRight className="size-6 shrink-0" aria-hidden="true" />
+      </div>
+    </ClickableCard>
   )
 }

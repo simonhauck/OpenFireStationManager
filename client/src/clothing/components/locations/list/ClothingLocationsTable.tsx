@@ -1,270 +1,203 @@
 import { Badge } from "@astryxdesign/core/Badge"
-import { EmptyState } from "@astryxdesign/core/EmptyState"
-import { HStack } from "@astryxdesign/core/HStack"
-import { IconButton } from "@astryxdesign/core/IconButton"
-import {
-  pixel,
-  proportional,
-  Table,
-  type TableColumn,
-  useTableColumnSettings,
-  useTableColumnSettingsState,
-  useTableSortable,
-  useTableSortableState,
-} from "@astryxdesign/core/Table"
-import { useNavigate } from "@tanstack/react-router"
-import { Pencil, Trash2 } from "lucide-react"
+import { pixel, proportional } from "@astryxdesign/core/Table"
 import { useMemo, useState } from "react"
 import DeleteClothingLocationDialog from "#/clothing/components/locations/shared/DeleteClothingLocationDialog"
 import { LOCATION_TYPE_LABELS } from "#/clothing/components/shared/clothingLocationLabel"
 import LocationName from "#/clothing/components/shared/LocationName"
 import type { ClothingLocation } from "#/clothing/service/clothingLocationsQueries"
+import DataTable, { type DataColumn } from "#/components/base/DataTable"
 import FormattedDate from "#/components/base/FormattedDate"
-import TableToolbar from "#/components/base/TableToolbar"
-import { useClientPagination } from "#/components/base/useClientPagination"
+import PhoneRow from "#/components/base/PhoneRow"
+import RowMenu from "#/components/base/RowMenu"
+import { matchesSearch } from "#/lib/searchTerms"
 import MemberName from "#/members/components/shared/MemberName"
 import { useMemberNameLookup } from "#/members/service/memberQueries"
-
-interface ClothingLocationsTableProps {
-  locations: ClothingLocation[]
-}
 
 type ClothingLocationRow = ClothingLocation & {
   memberName?: string
 }
 
-const LOCATION_COLUMN_OPTIONS = [
-  { key: "id", label: "ID" },
-  { key: "name", label: "Ort", isAlwaysVisible: true },
-  { key: "member", label: "Mitglied" },
-  { key: "type", label: "Typ" },
-  { key: "comment", label: "Kommentar" },
-  { key: "onlyVisibleForKleiderwart", label: "Nur Kleiderwart" },
-  { key: "createdAt", label: "Erstellt am" },
-  { key: "actions", label: "Aktionen", isAlwaysVisible: true },
-]
+const byText = (a = "", b = "") => a.localeCompare(b, "de", { numeric: true })
 
-const LOCATION_COLUMN_KEYS = LOCATION_COLUMN_OPTIONS.map((option) => option.key)
+const COLUMNS: DataColumn<ClothingLocationRow>[] = [
+  {
+    key: "name",
+    label: "Ort",
+    width: proportional(3, { minWidth: 160 }),
+    isAlwaysVisible: true,
+    compare: (a, b) => byText(a.name, b.name),
+    renderCell: (location) => (
+      <span className="font-semibold hyphens-auto">
+        <LocationName locationId={location.id} name={location.name} />
+      </span>
+    ),
+  },
+  {
+    key: "member",
+    label: "Mitglied",
+    width: proportional(3, { minWidth: 150 }),
+    compare: (a, b) => byText(a.memberName, b.memberName),
+    renderCell: (location) => (
+      <MemberName memberId={location.memberId} name={location.memberName} />
+    ),
+  },
+  {
+    key: "type",
+    label: "Typ",
+    width: pixel(210),
+    compare: (a, b) =>
+      byText(LOCATION_TYPE_LABELS[a.type], LOCATION_TYPE_LABELS[b.type]),
+    renderCell: (location) => <LocationType location={location} />,
+  },
+  {
+    key: "comment",
+    label: "Kommentar",
+    width: proportional(2, { minWidth: 120 }),
+    compare: (a, b) => byText(a.comment, b.comment),
+    renderCell: (location) => location.comment || "–",
+  },
+  {
+    key: "onlyVisibleForKleiderwart",
+    label: "Nur Kleiderwart",
+    width: pixel(160),
+    isHiddenByDefault: true,
+    compare: (a, b) =>
+      Number(a.onlyVisibleForKleiderwart) - Number(b.onlyVisibleForKleiderwart),
+    renderCell: (location) =>
+      location.onlyVisibleForKleiderwart ? "Ja" : "Nein",
+  },
+  {
+    key: "createdAt",
+    label: "Erstellt am",
+    width: pixel(150),
+    isHiddenByDefault: true,
+    compare: (a, b) => a.metaData.createdAt.localeCompare(b.metaData.createdAt),
+    renderCell: (location) => (
+      <FormattedDate value={location.metaData.createdAt} />
+    ),
+  },
+  {
+    key: "id",
+    label: "ID",
+    width: pixel(88),
+    align: "end",
+    isHiddenByDefault: true,
+    compare: (a, b) => a.id - b.id,
+    renderCell: (location) => (
+      <span className="tabular-nums">{location.id}</span>
+    ),
+  },
+  {
+    key: "actions",
+    label: "Aktionen",
+    width: pixel(72),
+    align: "end",
+    isAlwaysVisible: true,
+    isLabelHidden: true,
+    renderCell: (location) => <ClothingLocationActions location={location} />,
+  },
+]
 
 export default function ClothingLocationsTable({
   locations,
-}: ClothingLocationsTableProps) {
+}: {
+  locations: ClothingLocation[]
+}) {
   const [searchTerm, setSearchTerm] = useState("")
-  const [activeColumnKeys, setActiveColumnKeys] = useState<string[]>([
-    ...LOCATION_COLUMN_KEYS,
-  ])
   const lookupMemberName = useMemberNameLookup()
-
-  const columnSettings = useTableColumnSettingsState({
-    columns: LOCATION_COLUMN_OPTIONS,
-    activeColumnKeys,
-    onChangeActiveColumnKeys: (keys) => setActiveColumnKeys([...keys]),
-  })
-  const columnSettingsPlugin = useTableColumnSettings<ClothingLocationRow>(
-    columnSettings.columnSettingsConfig,
-  )
 
   const rows = useMemo<ClothingLocationRow[]>(
     () =>
-      locations.map((location) => ({
-        ...location,
-        memberName: lookupMemberName(location.memberId),
-      })),
-    [locations, lookupMemberName],
+      locations
+        .map((location) => ({
+          ...location,
+          memberName: lookupMemberName(location.memberId),
+        }))
+        .filter((location) =>
+          matchesSearch(searchTerm, [
+            String(location.id),
+            location.name,
+            location.memberName,
+            LOCATION_TYPE_LABELS[location.type],
+            location.comment,
+            location.onlyVisibleForKleiderwart ? "Ja" : "Nein",
+          ]),
+        ),
+    [locations, lookupMemberName, searchTerm],
   )
-
-  const filteredLocations = useMemo(() => {
-    const terms = searchTerm
-      .toLowerCase()
-      .split(",")
-      .map((term) => term.trim())
-      .filter((term) => term.length > 0)
-
-    if (terms.length === 0) {
-      return rows
-    }
-
-    return rows.filter((location) => {
-      const haystack = [
-        String(location.id),
-        location.name,
-        location.memberName ?? "",
-        LOCATION_TYPE_LABELS[location.type],
-        location.comment,
-        location.onlyVisibleForKleiderwart ? "Ja" : "Nein",
-      ]
-        .join(" ")
-        .toLowerCase()
-
-      return terms.every((term) => haystack.includes(term))
-    })
-  }, [rows, searchTerm])
-
-  const { sortedData, sortConfig } = useTableSortableState<ClothingLocationRow>(
-    {
-      data: filteredLocations,
-      defaultSort: [{ sortKey: "id", direction: "descending" }],
-      allowUnsortedState: false,
-      comparators: {
-        id: (a, b) => a.id - b.id,
-        member: (a, b) =>
-          (a.memberName ?? "").localeCompare(b.memberName ?? ""),
-        onlyVisibleForKleiderwart: (a, b) =>
-          Number(a.onlyVisibleForKleiderwart) -
-          Number(b.onlyVisibleForKleiderwart),
-        createdAt: (a, b) =>
-          new Date(a.metaData.createdAt).getTime() -
-          new Date(b.metaData.createdAt).getTime(),
-      },
-    },
-  )
-  const sortPlugin = useTableSortable<ClothingLocationRow>(sortConfig)
-
-  const { pageData, paginationPlugin, rowIndexStart, rowCount, resetPage } =
-    useClientPagination(sortedData)
-
-  const columns: TableColumn<ClothingLocationRow>[] = [
-    {
-      key: "id",
-      header: "ID",
-      width: pixel(72),
-      sortable: true,
-      resizable: false,
-    },
-    {
-      key: "name",
-      header: "Ort",
-      width: proportional(1),
-      sortable: true,
-      resizable: false,
-      renderCell: (location) => (
-        <LocationName locationId={location.id} name={location.name} />
-      ),
-    },
-    {
-      key: "member",
-      header: "Mitglied",
-      width: proportional(1),
-      sortable: true,
-      resizable: false,
-      renderCell: (location) => (
-        <MemberName memberId={location.memberId} name={location.memberName} />
-      ),
-    },
-    {
-      key: "type",
-      header: "Typ",
-      width: proportional(1),
-      sortable: true,
-      resizable: false,
-      renderCell: (location) => (
-        <Badge label={LOCATION_TYPE_LABELS[location.type]} variant="neutral" />
-      ),
-    },
-    {
-      key: "comment",
-      header: "Kommentar",
-      width: proportional(1),
-      sortable: true,
-      resizable: false,
-      renderCell: (location) => location.comment || "-",
-    },
-    {
-      key: "onlyVisibleForKleiderwart",
-      header: "Nur Kleiderwart",
-      width: pixel(130),
-      sortable: true,
-      resizable: false,
-      renderCell: (location) =>
-        location.onlyVisibleForKleiderwart ? "Ja" : "Nein",
-    },
-    {
-      key: "createdAt",
-      header: "Erstellt am",
-      width: pixel(130),
-      sortable: true,
-      resizable: false,
-      renderCell: (location) => (
-        <FormattedDate value={location.metaData.createdAt} />
-      ),
-    },
-    {
-      key: "actions",
-      header: "Aktionen",
-      width: pixel(112),
-      align: "end",
-      resizable: false,
-      renderCell: (location) => <ClothingLocationActions location={location} />,
-    },
-  ]
 
   return (
-    <div className="space-y-3">
-      <TableToolbar
-        searchLabel="Standorte suchen"
-        searchPlaceholder="Standorte suchen..."
-        searchValue={searchTerm}
-        onSearchChange={(term) => {
-          setSearchTerm(term)
-          resetPage()
-        }}
-        columnOptions={LOCATION_COLUMN_OPTIONS}
-        activeColumnKeys={columnSettings.activeColumnKeys}
-        onChangeActiveColumnKeys={columnSettings.setActiveColumnKeys}
-      />
-      <Table
-        data={pageData}
-        columns={columns}
-        idKey="id"
-        rowIndexStart={rowIndexStart}
-        rowCount={rowCount}
-        plugins={{
-          sort: sortPlugin,
-          columnSettings: columnSettingsPlugin,
-          pagination: paginationPlugin,
-        }}
-        emptyState={<EmptyState title="Keine Standorte gefunden." isCompact />}
-      />
-    </div>
+    <DataTable
+      rows={rows}
+      columns={COLUMNS}
+      getRowId={(location) => location.id}
+      renderPhoneRow={(location, isShown) => (
+        <ClothingLocationPhoneRow location={location} isShown={isShown} />
+      )}
+      defaultSort={[{ sortKey: "id", direction: "descending" }]}
+      noun={{ singular: "Standort", plural: "Standorte" }}
+      emptyStateTitle="Keine Standorte gefunden."
+      search={{
+        label: "Standorte suchen",
+        value: searchTerm,
+        onChange: setSearchTerm,
+      }}
+    />
   )
 }
 
-interface ClothingLocationActionsProps {
-  location: ClothingLocation
+interface ClothingLocationPhoneRowProps {
+  location: ClothingLocationRow
+  isShown: (columnKey: string) => boolean
 }
 
-function ClothingLocationActions({ location }: ClothingLocationActionsProps) {
-  const navigate = useNavigate()
+function ClothingLocationPhoneRow({
+  location,
+  isShown,
+}: ClothingLocationPhoneRowProps) {
+  return (
+    <PhoneRow
+      title={<LocationName locationId={location.id} name={location.name} />}
+      details={[
+        isShown("type") && LOCATION_TYPE_LABELS[location.type],
+        isShown("member") && location.memberName !== undefined && (
+          <MemberName memberId={location.memberId} name={location.memberName} />
+        ),
+        isShown("comment") && location.comment,
+        isShown("onlyVisibleForKleiderwart") &&
+          location.onlyVisibleForKleiderwart &&
+          "Nur für den Kleiderwart sichtbar",
+        isShown("createdAt") && (
+          <>
+            Erstellt am <FormattedDate value={location.metaData.createdAt} />
+          </>
+        ),
+        isShown("id") && `ID ${location.id}`,
+      ]}
+      trailing={<ClothingLocationActions location={location} />}
+    />
+  )
+}
+
+function LocationType({ location }: { location: ClothingLocation }) {
+  return <Badge label={LOCATION_TYPE_LABELS[location.type]} variant="neutral" />
+}
+
+function ClothingLocationActions({ location }: { location: ClothingLocation }) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
 
   return (
-    <HStack gap={1} hAlign="end">
-      <IconButton
-        label={`Standort ${location.name} bearbeiten`}
-        tooltip="Bearbeiten"
-        icon={<Pencil className="size-4" />}
-        variant="secondary"
-        size="lg"
-        onClick={() => {
-          void navigate({
-            to: "/clothing-management/locations/$clothingLocationId/edit",
-            params: { clothingLocationId: String(location.id) },
-          })
-        }}
-      />
-      <IconButton
-        label={`Standort ${location.name} löschen`}
-        tooltip="Löschen"
-        icon={<Trash2 className="size-4" />}
-        variant="destructive"
-        size="lg"
-        onClick={() => setIsDeleteDialogOpen(true)}
+    <>
+      <RowMenu
+        subject={`Standort ${location.name}`}
+        editHref={`/clothing-management/locations/${location.id}/edit`}
+        onDelete={() => setIsDeleteDialogOpen(true)}
       />
       <DeleteClothingLocationDialog
         location={location}
         isOpen={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
       />
-    </HStack>
+    </>
   )
 }

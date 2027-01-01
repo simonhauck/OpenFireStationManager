@@ -1,8 +1,9 @@
 import { Button } from "@astryxdesign/core/Button"
+import { Plus } from "lucide-react"
 import ClothingTypesTable from "#/clothing/components/types/list/ClothingTypesTable"
 import { useClothingTypes } from "#/clothing/service/clothingTypesQueries"
 import ErrorState from "#/components/base/ErrorState"
-import LoadingIndicator from "#/components/base/LoadingIndicator"
+import ListSkeleton from "#/components/base/ListSkeleton"
 import PageSection from "#/components/base/PageSection"
 import RenderIf from "#/components/base/RenderIf"
 import RoleGuard from "#/components/base/RoleGuard"
@@ -22,17 +23,18 @@ function ClothingTypesPageContent() {
   return (
     <PageSection
       title="Kleidungstypen"
-      subtitle="Alle vorhandenen Kleidungstypen"
       buttons={
         <Button
           label="Kleidungstyp erstellen"
           variant="primary"
+          size="lg"
+          icon={<Plus className="size-5" />}
           href="/clothing-management/types/new"
         />
       }
     >
       <RenderIf when={isLoading}>
-        <LoadingIndicator label="Kleidungstypen werden geladen..." />
+        <ListSkeleton label="Kleidungstypen werden geladen..." />
       </RenderIf>
 
       <RenderIf when={isError}>

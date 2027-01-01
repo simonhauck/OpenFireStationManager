@@ -22,8 +22,10 @@ export default function ClothingHistoryPage({
         title="Historie"
         subtitle="Alle Standortwechsel für die Ausrüstung."
       >
-        <HistoryFilterBar filter={filter} onChange={onFilterChange} />
-        <MovementHistoryTable filter={toMovementFilter(filter)} />
+        <div className="flex flex-col gap-4">
+          <HistoryFilterBar filter={filter} onChange={onFilterChange} />
+          <MovementHistoryTable filter={toMovementFilter(filter)} />
+        </div>
       </PageSection>
     </RoleGuard>
   )

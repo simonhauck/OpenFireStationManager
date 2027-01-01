@@ -1,5 +1,4 @@
 import { Button } from "@astryxdesign/core/Button"
-import { Card } from "@astryxdesign/core/Card"
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput"
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList"
 import { TextInput } from "@astryxdesign/core/TextInput"
@@ -16,6 +15,7 @@ import {
 import ErrorState from "#/components/base/ErrorState"
 import PageSection from "#/components/base/PageSection"
 import RenderIf from "#/components/base/RenderIf"
+import { Panel } from "#/components/base/Sheet"
 import MemberSelect from "#/members/components/shared/MemberSelect"
 
 type LocationType = "POOL" | "WAESCHE" | "PERSONAL" | "OTHER"
@@ -68,8 +68,8 @@ export default function ClothingLocationForm({
 
   const title = isEditing ? "Standort bearbeiten" : "Standort erstellen"
   const description = isEditing
-    ? "Bearbeiten Sie die Daten des Standorts."
-    : "Erfassen Sie die Daten für einen neuen Standort."
+    ? "Bearbeite die Daten des Standorts."
+    : "Erfasse die Daten für einen neuen Standort."
   const cancelHref =
     existingLocation !== undefined
       ? `/clothing-management/locations/${existingLocation.id}`
@@ -114,8 +114,8 @@ export default function ClothingLocationForm({
 
   return (
     <PageSection title={title} subtitle={description}>
-      <Card maxWidth={672} className="mx-auto w-full">
-        <form onSubmit={handleSubmit} className="space-y-4">
+      <Panel className="w-full max-w-2xl">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <RadioList
             label="Typ"
             isRequired
@@ -158,7 +158,7 @@ export default function ClothingLocationForm({
           </RenderIf>
 
           <RenderIf when={isOwnedTypeChange}>
-            <ErrorState message="Dieser Standort ist einem Mitglied zugewiesen. Wechseln Sie zurück zu 'Persönlicher Standort' und entfernen Sie das Mitglied, bevor Sie den Typ ändern." />
+            <ErrorState message="Dieser Standort ist einem Mitglied zugewiesen. Wechsle zurück zu „Persönlicher Standort“ und entferne das Mitglied, bevor du den Typ änderst." />
           </RenderIf>
 
           <div className="flex flex-wrap justify-end gap-2 pt-2">
@@ -172,7 +172,7 @@ export default function ClothingLocationForm({
             />
           </div>
         </form>
-      </Card>
+      </Panel>
     </PageSection>
   )
 }

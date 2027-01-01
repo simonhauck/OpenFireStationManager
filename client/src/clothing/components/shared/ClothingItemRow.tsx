@@ -1,65 +1,37 @@
-import { HStack } from "@astryxdesign/core/HStack"
-import { StackItem, VStack } from "@astryxdesign/core/Stack"
-import { Text } from "@astryxdesign/core/Text"
 import type { ReactNode } from "react"
 import { displayBarcode } from "#/clothing/components/shared/barcodeDisplay"
+import SizeMark from "#/clothing/components/shared/SizeMark"
 import type { ResolvedClothingItem } from "#/clothing/model/clothingItems.ts"
-import RenderIf from "#/components/base/RenderIf"
 
 interface ClothingItemRowProps {
   item: ResolvedClothingItem
-  leading?: ReactNode
-  trailing?: ReactNode
-  /** Render the row as a <label> element (e.g. for checkbox rows). */
-  asLabel?: boolean
-  labelFor?: string
+  /** An extra line below the barcode. */
+  note?: ReactNode
+  actions?: ReactNode
 }
 
+/** One piece in a Sheet: size first, then what it is. */
 export default function ClothingItemRow({
   item,
-  leading,
-  trailing,
-  asLabel = false,
-  labelFor,
+  note,
+  actions,
 }: ClothingItemRowProps) {
-  const content = (
-    <HStack
-      gap={3}
-      vAlign="center"
-      padding={3}
-      width="100%"
-      className="min-h-12 rounded-lg border"
+  return (
+    <div
+      data-testid="clothing-item-row"
+      className="flex items-center gap-3 px-3 py-2.5"
     >
-      <RenderIf when={leading !== undefined}>
-        <StackItem size="static">{leading}</StackItem>
-      </RenderIf>
-
-      <StackItem size="fill">
-        <VStack gap={0}>
-          <Text as="p">
-            {item.clothingType.name} – {item.clothingItem.size}
-          </Text>
-          <RenderIf when={displayBarcode(item.clothingItem) !== undefined}>
-            <Text as="p" type="supporting">
-              {displayBarcode(item.clothingItem)}
-            </Text>
-          </RenderIf>
-        </VStack>
-      </StackItem>
-
-      <RenderIf when={trailing !== undefined}>
-        <StackItem size="static">{trailing}</StackItem>
-      </RenderIf>
-    </HStack>
+      <SizeMark size={item.clothingItem.size} />
+      <div className="flex min-w-0 flex-1 flex-col items-start">
+        <span className="leading-snug font-semibold hyphens-auto">
+          {item.clothingType.name}
+        </span>
+        <span className="text-secondary text-sm tabular-nums">
+          {displayBarcode(item.clothingItem) ?? "Ohne Barcode"}
+        </span>
+        {note}
+      </div>
+      <div className="flex shrink-0">{actions}</div>
+    </div>
   )
-
-  if (asLabel) {
-    return (
-      <label htmlFor={labelFor} className="block cursor-pointer">
-        {content}
-      </label>
-    )
-  }
-
-  return content
 }

@@ -10,6 +10,7 @@ import {
 } from "#/clothing/service/clothingTypesQueries"
 import ErrorState from "#/components/base/ErrorState"
 import LoadingIndicator from "#/components/base/LoadingIndicator"
+import PageFrame from "#/components/base/PageFrame"
 import RoleGuard from "#/components/base/RoleGuard"
 
 export default function EditClothingTypePage() {
@@ -67,21 +68,33 @@ function EditClothingTypePageContent() {
   }
 
   if (!Number.isFinite(numericClothingTypeId)) {
-    return <ErrorState message="Ungültige Kleidungstyp-ID." />
+    return (
+      <PageFrame>
+        <ErrorState message="Ungültige Kleidungstyp-ID." />
+      </PageFrame>
+    )
   }
 
   if (isLoading) {
-    return <LoadingIndicator label="Kleidungstyp wird geladen..." />
+    return (
+      <PageFrame>
+        <LoadingIndicator label="Kleidungstyp wird geladen..." />
+      </PageFrame>
+    )
   }
 
   if (isError || !clothingType) {
-    return <ErrorState message="Kleidungstyp konnte nicht geladen werden." />
+    return (
+      <PageFrame>
+        <ErrorState message="Kleidungstyp konnte nicht geladen werden." />
+      </PageFrame>
+    )
   }
 
   return (
     <ClothingTypeForm
       title="Kleidungstyp bearbeiten"
-      description="Bearbeiten Sie die Bezeichnung des Kleidungstyps."
+      description="Bearbeite die Bezeichnung des Kleidungstyps."
       name={name}
       onNameChange={setName}
       onSubmit={handleSubmit}

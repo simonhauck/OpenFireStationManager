@@ -19,60 +19,60 @@ export const openFireStationTheme = {
   name: 'open-fire-station',
   __built: true,
   tokens: {
-    "--font-size-4xs": "0.375rem",
-    "--font-size-3xs": "0.4375rem",
-    "--font-size-2xs": "0.5rem",
-    "--font-size-xs": "0.625rem",
-    "--font-size-sm": "0.75rem",
-    "--font-size-base": "0.875rem",
-    "--font-size-lg": "1.0625rem",
-    "--font-size-xl": "1.25rem",
-    "--font-size-2xl": "1.5rem",
-    "--font-size-3xl": "1.8125rem",
-    "--font-size-4xl": "2.1875rem",
-    "--font-size-5xl": "2.625rem",
-    "--text-heading-1-size": "var(--font-size-2xl)",
-    "--text-heading-1-weight": "var(--font-weight-semibold)",
-    "--text-heading-1-leading": "1.3333",
+    "--font-size-4xs": "0.4375rem",
+    "--font-size-3xs": "0.5rem",
+    "--font-size-2xs": "0.625rem",
+    "--font-size-xs": "0.75rem",
+    "--font-size-sm": "0.875rem",
+    "--font-size-base": "1.0625rem",
+    "--font-size-lg": "1.25rem",
+    "--font-size-xl": "1.5rem",
+    "--font-size-2xl": "1.8125rem",
+    "--font-size-3xl": "2.1875rem",
+    "--font-size-4xl": "2.625rem",
+    "--font-size-5xl": "3.1875rem",
+    "--text-heading-1-size": "clamp(2rem, 1.6rem + 1.6vw, 2.75rem)",
+    "--text-heading-1-weight": "var(--font-weight-bold)",
+    "--text-heading-1-leading": "1.1",
     "--text-heading-2-size": "var(--font-size-xl)",
-    "--text-heading-2-weight": "var(--font-weight-semibold)",
-    "--text-heading-2-leading": "1.4",
+    "--text-heading-2-weight": "var(--font-weight-bold)",
+    "--text-heading-2-leading": "1.3333",
     "--text-heading-3-size": "var(--font-size-lg)",
     "--text-heading-3-weight": "var(--font-weight-bold)",
-    "--text-heading-3-leading": "1.4118",
+    "--text-heading-3-leading": "1.4",
     "--text-heading-4-size": "var(--font-size-base)",
     "--text-heading-4-weight": "var(--font-weight-bold)",
-    "--text-heading-4-leading": "1.4286",
+    "--text-heading-4-leading": "1.4118",
     "--text-heading-5-size": "var(--font-size-sm)",
-    "--text-heading-5-weight": "var(--font-weight-semibold)",
-    "--text-heading-5-leading": "1.6667",
+    "--text-heading-5-weight": "var(--font-weight-bold)",
+    "--text-heading-5-leading": "1.4286",
     "--text-heading-6-size": "var(--font-size-xs)",
-    "--text-heading-6-weight": "var(--font-weight-semibold)",
-    "--text-heading-6-leading": "1.6",
+    "--text-heading-6-weight": "var(--font-weight-bold)",
+    "--text-heading-6-leading": "1.6667",
     "--text-body-size": "var(--font-size-base)",
     "--text-body-weight": "var(--font-weight-normal)",
-    "--text-body-leading": "1.4286",
+    "--text-body-leading": "1.4118",
     "--text-large-size": "var(--font-size-lg)",
     "--text-large-weight": "var(--font-weight-semibold)",
-    "--text-large-leading": "1.4118",
+    "--text-large-leading": "1.4",
     "--text-label-size": "var(--font-size-base)",
     "--text-label-weight": "var(--font-weight-medium)",
-    "--text-label-leading": "1.4286",
+    "--text-label-leading": "1.4118",
     "--text-code-size": "var(--font-size-base)",
     "--text-code-weight": "var(--font-weight-normal)",
-    "--text-code-leading": "1.4286",
+    "--text-code-leading": "1.4118",
     "--text-supporting-size": "var(--font-size-sm)",
     "--text-supporting-weight": "var(--font-weight-normal)",
-    "--text-supporting-leading": "1.6667",
+    "--text-supporting-leading": "1.4286",
     "--text-display-1-size": "var(--font-size-5xl)",
     "--text-display-1-weight": "var(--font-weight-normal)",
-    "--text-display-1-leading": "1.2381",
+    "--text-display-1-leading": "1.2549",
     "--text-display-2-size": "var(--font-size-4xl)",
     "--text-display-2-weight": "var(--font-weight-normal)",
-    "--text-display-2-leading": "1.2571",
+    "--text-display-2-leading": "1.2381",
     "--text-display-3-size": "var(--font-size-3xl)",
     "--text-display-3-weight": "var(--font-weight-normal)",
-    "--text-display-3-leading": "1.3793",
+    "--text-display-3-leading": "1.2571",
     "--duration-fast-min": "95ms",
     "--duration-fast": "125ms",
     "--duration-fast-max": "165ms",
@@ -92,9 +92,9 @@ export const openFireStationTheme = {
     "--_astryx-pre-tempo-duration-slow": "700ms",
     "--_astryx-pre-tempo-duration-slow-max": "935ms",
     "--_astryx-motion-tempo": "1",
-    "--font-family-body": "Outfit, ui-sans-serif, system-ui, sans-serif",
-    "--font-family-heading": "Outfit, ui-sans-serif, system-ui, sans-serif",
-    "--font-family-code": "\"Fira Code\", ui-monospace, monospace",
+    "--font-family-body": "Barlow, system-ui, sans-serif",
+    "--font-family-heading": "\"Barlow Condensed\", Barlow, system-ui, sans-serif",
+    "--font-family-code": "Barlow, ui-monospace, monospace",
     "--color-syntax-keyword": "light-dark(#6b187c, #efa8ff)",
     "--color-syntax-string": "light-dark(#0b5615, #a4d6a3)",
     "--color-syntax-comment": "light-dark(#525252, #b9b9b9)",
@@ -170,26 +170,26 @@ export const openFireStationTheme = {
     "--color-data-gray-3": "light-dark(#919191, #919191)",
     "--color-data-gray-4": "light-dark(#6a6a6a, #6a6a6a)",
     "--color-data-gray-5": "light-dark(#474747, #474747)",
-    "--color-background-surface": "light-dark(oklch(1 0 0), oklch(0.253 0 0))",
-    "--color-background-body": "light-dark(oklch(0.9383 0.0042 236.4993), oklch(0.2178 0 0))",
-    "--color-background-card": "light-dark(oklch(1 0 0), oklch(0.271 0 0))",
-    "--color-background-popover": "light-dark(oklch(1 0 0), oklch(0.285 0 0))",
-    "--color-background-muted": "light-dark(oklch(0.9846 0.0017 247.8389), oklch(0.245 0 0))",
+    "--color-background-surface": "light-dark(oklch(1 0 0), oklch(0.225 0.035 258))",
+    "--color-background-body": "light-dark(oklch(0.955 0.007 258), oklch(0.18 0.03 258))",
+    "--color-background-card": "light-dark(oklch(1 0 0), oklch(0.245 0.038 258))",
+    "--color-background-popover": "light-dark(oklch(1 0 0), oklch(0.27 0.04 258))",
+    "--color-background-muted": "light-dark(oklch(0.93 0.012 258), oklch(0.29 0.042 258))",
     "--color-background-inverted": "light-dark(#1b1b1b, #ffffff)",
     "--color-background-error-inverted": "light-dark(#af1320, #be4e49)",
-    "--color-accent": "light-dark(oklch(0.642 0.1691 38.5815), oklch(0.642 0.1691 38.5815))",
-    "--color-accent-muted": "light-dark(oklch(0.642 0.1691 38.5815 / 0.14), oklch(0.642 0.1691 38.5815 / 0.22))",
-    "--color-neutral": "light-dark(#0000000F, #ffffff1A)",
+    "--color-accent": "light-dark(oklch(0.28 0.065 258), oklch(0.9 0.185 108))",
+    "--color-accent-muted": "light-dark(oklch(0.28 0.065 258 / 0.1), oklch(0.9 0.185 108 / 0.16))",
+    "--color-neutral": "light-dark(oklch(0.28 0.065 258 / 0.1), oklch(0.8 0.06 258 / 0.16))",
     "--color-overlay": "light-dark(#00000080, #000000CC)",
     "--color-overlay-hover": "light-dark(#0000000D, #ffffff0D)",
     "--color-overlay-pressed": "light-dark(#0000001A, #ffffff1A)",
-    "--color-text-primary": "light-dark(oklch(0.3211 0 0), oklch(0.9219 0 0))",
-    "--color-text-secondary": "light-dark(oklch(0.551 0.0234 264.3637), oklch(0.5999 0 0))",
+    "--color-text-primary": "light-dark(oklch(0.23 0.045 258), oklch(0.96 0.008 258))",
+    "--color-text-secondary": "light-dark(oklch(0.46 0.035 258), oklch(0.77 0.025 258))",
     "--color-text-disabled": "light-dark(#919191, #525252)",
-    "--color-text-accent": "light-dark(oklch(0.6397 0.172 36.4421), oklch(0.7859 0.1342 83.6986))",
+    "--color-text-accent": "light-dark(oklch(0.4 0.13 258), oklch(0.9 0.185 108))",
     "--color-on-dark": "#ffffff",
     "--color-on-light": "#111111",
-    "--color-on-accent": "light-dark(oklch(1 0 0), oklch(1 0 0))",
+    "--color-on-accent": "light-dark(oklch(1 0 0), oklch(0.2 0.05 258))",
     "--color-on-success": "light-dark(#ffffff, #111111)",
     "--color-on-error": "light-dark(#ffffff, #111111)",
     "--color-on-warning": "#111111",
@@ -204,9 +204,9 @@ export const openFireStationTheme = {
     "--color-on-success-muted": "light-dark(#00490b, #90ca90)",
     "--color-on-warning-muted": "light-dark(#4b3900, #eec448)",
     "--color-on-error-muted": "light-dark(#76000c, #ffaea7)",
-    "--color-icon-accent": "light-dark(#1b1b1b, #f1f1f1)",
-    "--color-icon-primary": "light-dark(#000000, #ffffff)",
-    "--color-icon-secondary": "light-dark(#6a6a6a, #9e9e9e)",
+    "--color-icon-accent": "light-dark(oklch(0.4 0.13 258), oklch(0.9 0.185 108))",
+    "--color-icon-primary": "light-dark(oklch(0.23 0.045 258), oklch(0.96 0.008 258))",
+    "--color-icon-secondary": "light-dark(oklch(0.46 0.035 258), oklch(0.77 0.025 258))",
     "--color-icon-disabled": "light-dark(#919191, #525252)",
     "--color-success": "light-dark(#198100, #64af4c)",
     "--color-warning": "#ffce2f",
@@ -214,8 +214,8 @@ export const openFireStationTheme = {
     "--color-success-muted": "light-dark(#bce0bb, #90ca903D)",
     "--color-error-muted": "light-dark(#ffc4be, #ff98903D)",
     "--color-warning-muted": "light-dark(#fae19e, #e2b6233D)",
-    "--color-border": "light-dark(oklch(0.8452 0 0), oklch(0.329 0 0))",
-    "--color-border-emphasized": "light-dark(oklch(0.8452 0 0), oklch(0.329 0 0))",
+    "--color-border": "light-dark(oklch(0.88 0.014 258), oklch(0.35 0.04 258))",
+    "--color-border-emphasized": "light-dark(oklch(0.74 0.025 258), oklch(0.48 0.045 258))",
     "--color-border-control": "light-dark(#848484, #777777)",
     "--color-skeleton": "light-dark(#d4d4d4, #525252)",
     "--color-track": "light-dark(#c6c6c6, #5e5e5e)",
@@ -262,10 +262,10 @@ export const openFireStationTheme = {
     "--color-icon-gray": "light-dark(#474747, #9e9e9e)",
     "--color-text-gray": "light-dark(#1b1b1b, #d4d4d4)",
     "--radius-none": "0px",
-    "--radius-inner": "0.375rem",
-    "--radius-element": "0.625rem",
-    "--radius-container": "0.75rem",
-    "--radius-page": "1.75rem",
+    "--radius-inner": "4px",
+    "--radius-element": "8px",
+    "--radius-container": "12px",
+    "--radius-page": "28px",
     "--radius-chat": "28px",
     "--radius-full": "9999px",
     "--shadow-low": "0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)), 0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%))",
@@ -275,10 +275,19 @@ export const openFireStationTheme = {
     "--shadow-inset-selected": "inset 0px 0px 0px 2px #0074e280",
     "--shadow-inset-success": "inset 0px 0px 0px 2px #2f7d334D",
     "--shadow-inset-warning": "inset 0px 0px 0px 2px #f8d36a4D",
-    "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D"
+    "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
+    "--focus-outline-color": "light-dark(oklch(0.55 0.19 258), oklch(0.9 0.185 108))",
+    "--size-element-sm": "40px",
+    "--size-element-md": "48px",
+    "--size-element-lg": "60px"
   },
   localTokens: {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)",
+    "--color-bar": "oklch(0.28 0.065 258)",
+    "--color-on-bar": "oklch(0.98 0.005 258)",
+    "--color-on-bar-soft": "oklch(0.82 0.03 258)",
+    "--color-stripe": "oklch(0.9 0.185 108)",
+    "--color-on-stripe": "oklch(0.28 0.065 258)",
     "--color-destructive-solid": "oklch(0.58 0.22 25.3313)",
     "--color-on-destructive-solid": "oklch(1 0 0)",
     "--color-destructive-solid-overlay-hover": "oklch(1 0 0 / 0.08)",
@@ -286,6 +295,11 @@ export const openFireStationTheme = {
   },
   __localTokenOwners: {
     "--astryx-theme-neutral-color-status-fill-accent": "neutral",
+    "--color-bar": "open-fire-station",
+    "--color-on-bar": "open-fire-station",
+    "--color-on-bar-soft": "open-fire-station",
+    "--color-stripe": "open-fire-station",
+    "--color-on-stripe": "open-fire-station",
     "--color-destructive-solid": "open-fire-station",
     "--color-on-destructive-solid": "open-fire-station",
     "--color-destructive-solid-overlay-hover": "open-fire-station",
@@ -417,6 +431,15 @@ export const openFireStationTheme = {
         "color": "var(--color-on-destructive-solid)",
         "--color-overlay-hover": "var(--color-destructive-solid-overlay-hover)",
         "--color-overlay-pressed": "var(--color-destructive-solid-overlay-pressed)"
+      },
+      "base": {
+        "fontWeight": "600"
+      },
+      "size:md": {
+        "paddingInline": "14px"
+      },
+      "size:lg": {
+        "paddingInline": "20px"
       }
     },
     "badge": {
@@ -468,7 +491,7 @@ export const openFireStationTheme = {
         "color": "var(--color-text-gray)"
       },
       "base": {
-        "borderRadius": "6px"
+        "borderRadius": "4px"
       }
     },
     "segmented-control": {
@@ -547,6 +570,17 @@ export const openFireStationTheme = {
       "base": {
         "padding": "var(--spacing-3)"
       }
+    },
+    "checkbox-label": {
+      "base": {
+        "color": "var(--color-text-primary)"
+      }
+    },
+    "top-nav": {
+      "base": {
+        "backgroundColor": "var(--color-bar)",
+        "color": "var(--color-on-bar)"
+      }
     }
   },
   __onDark: {
@@ -596,9 +630,7 @@ export const openFireStationTheme = {
         },
         "value": {
           "tokens": {
-            "--size-element-sm": "36px",
-            "--size-element-md": "48px",
-            "--size-element-lg": "48px"
+            "--size-element-sm": "44px"
           }
         }
       }
@@ -607,23 +639,31 @@ export const openFireStationTheme = {
   __axes: {
     "typography": {
       "scale": {
-        "base": 14,
+        "base": 17,
         "ratio": 1.2
       },
       "body": {
-        "family": "Outfit",
-        "fallbacks": "ui-sans-serif, system-ui, sans-serif"
+        "family": "Barlow",
+        "fallbacks": "system-ui, sans-serif"
       },
       "heading": {
+        "family": "Barlow Condensed",
+        "fallbacks": "Barlow, system-ui, sans-serif",
         "weights": {
-          "3": "bold",
-          "4": "bold"
-        }
+          "1": "bold",
+          "2": "bold",
+          "3": "bold"
+        },
+        "weight": "bold"
       },
       "code": {
-        "family": "Fira Code",
+        "family": "Barlow",
         "fallbacks": "ui-monospace, monospace"
       }
+    },
+    "radius": {
+      "base": 4,
+      "multiplier": 1
     },
     "motion": {
       "fast": 125,

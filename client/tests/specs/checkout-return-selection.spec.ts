@@ -76,10 +76,10 @@ test.describe("Checkout – return selection (regression #323)", () => {
 
     // A return is selected → wizard goes to the wash step (step 3).
     await checkoutPage.clickWeiter()
-    await expect(page.getByText("Schritt 3: Wäsche-Ziel wählen")).toBeVisible()
+    await expect(checkoutPage.question("In welchen Wäschekorb?")).toBeVisible()
     await page.getByText(washLocationName, { exact: true }).click()
 
-    await expect(page.getByText("Schritt 4: Überprüfen")).toBeVisible()
-    await expect(page.getByText(`${scannedTypeName} – L`)).toBeVisible()
+    await expect(checkoutPage.question("Alles richtig?")).toBeVisible()
+    await expect(checkoutPage.rueckgabeRow(scannedTypeName, "L")).toBeVisible()
   })
 })

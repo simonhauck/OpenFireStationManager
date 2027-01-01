@@ -17,23 +17,19 @@ export class PoolKlamottenPage {
     )
   }
 
-  /**
-   * Returns a locator scoped to the PageSubSection for the given pool location.
-   * Use this to assert presence/absence of content within a specific location,
-   * avoiding false matches from other locations accumulated in the shared DB.
-   */
+  /** The locations share the page as tabs; only the chosen one is shown. */
+  async selectLocation(locationName: string) {
+    await this.page.getByRole("button", { name: locationName }).click()
+  }
+
   locationSection(locationName: string) {
     return this.page.getByTestId(`section-${locationName}`)
   }
 
-  /**
-   * Returns a locator for the type panel header within a given pool location section.
-   * The header renders `typeName (count)` via LabelWithCount — use this to assert
-   * the count after a checkout, e.g. `.getByText("(0)")`.
-   */
-  typePanel(locationName: string, typeName: string) {
-    return this.locationSection(locationName).locator("p", {
-      hasText: typeName,
+  /** The stock of one Kleidungstyp at a location. */
+  typeStock(locationName: string, typeName: string) {
+    return this.locationSection(locationName).getByRole("region", {
+      name: typeName,
     })
   }
 

@@ -23,6 +23,8 @@
   "dependencies": {
     "@astryxdesign/core": "^0.7.0",
     "@astryxdesign/theme-neutral": "^0.7.0",
+    "@fontsource/barlow": "^6.0.3",
+    "@fontsource/barlow-condensed": "^6.0.3",
     "@stylexjs/stylex": "^0.19.1",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/react-devtools": "latest",

@@ -8,6 +8,8 @@ import { useMemberNameLookup } from "#/members/service/memberQueries"
 
 type MovementLocationNameProps = {
   location?: MovementLocation
+  /** Puts the owner on its own line, for narrow table columns. */
+  isStacked?: boolean
 }
 
 /**
@@ -16,6 +18,7 @@ type MovementLocationNameProps = {
  */
 export default function MovementLocationName({
   location,
+  isStacked = false,
 }: MovementLocationNameProps) {
   const lookupMemberName = useMemberNameLookup()
 
@@ -24,6 +27,19 @@ export default function MovementLocationName({
   }
 
   const memberName = lookupMemberName(location.memberId)
+
+  if (isStacked) {
+    return (
+      <span className="flex flex-col">
+        <LocationName locationId={location.locationId} name={location.name} />
+        <RenderIf when={memberName !== undefined}>
+          <span className="text-sm">
+            <MemberName memberId={location.memberId} name={memberName} />
+          </span>
+        </RenderIf>
+      </span>
+    )
+  }
 
   return (
     <>

@@ -65,7 +65,7 @@ describe("MovementHistoryTable", () => {
       "14.12.2026, 18:42",
       "Einsatzjacke · 52 · 100234",
       "Pool Halle",
-      "Spind 12 (Hans Müller)",
+      "Spind 12Hans Müller",
       "Ausgabe",
       "tablet-halle",
     ])

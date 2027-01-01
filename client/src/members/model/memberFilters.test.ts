@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { ClothingLocation } from "#/clothing/model/clothingLocations.ts"
 import type { Member } from "#/members/model/member.ts"
-import {
-  filterMembers,
-  formatCount,
-  hasDuplicateMemberName,
-} from "./memberFilters"
+import { filterMembers, hasDuplicateMemberName } from "./memberFilters"
 
 const META_DATA = {
   createdAt: "2026-01-02T00:00:00Z",
@@ -68,18 +64,5 @@ describe("hasDuplicateMemberName", () => {
 
   it("returns false when no member has the name", () => {
     expect(hasDuplicateMemberName(members, "Anna Schmidt")).toBe(false)
-  })
-})
-
-describe("formatCount", () => {
-  it("uses the singular noun for exactly one", () => {
-    expect(formatCount(1, "Standort", "Standorte")).toBe("1 Standort")
-  })
-
-  it("uses the plural noun for any other count", () => {
-    expect(formatCount(0, "Kleidungsstück", "Kleidungsstücke")).toBe(
-      "0 Kleidungsstücke",
-    )
-    expect(formatCount(2, "Standort", "Standorte")).toBe("2 Standorte")
   })
 })

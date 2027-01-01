@@ -1,5 +1,6 @@
 import type { ClothingLocation } from "#/clothing/model/clothingLocations.ts"
 import { formatDate } from "#/lib/date"
+import { matchesSearch } from "#/lib/searchTerms"
 import type { Member } from "#/members/model/member.ts"
 
 /**
@@ -11,27 +12,13 @@ export function filterMembers(
   locationsByMember: Map<number, ClothingLocation[]>,
   searchTerm: string,
 ): Member[] {
-  const terms = searchTerm
-    .toLowerCase()
-    .split(",")
-    .map((term) => term.trim())
-    .filter((term) => term.length > 0)
-
-  if (terms.length === 0) {
-    return members
-  }
-
   return members.filter((member) => {
     const memberLocations = locationsByMember.get(member.id) ?? []
-    const haystack = [
+    return matchesSearch(searchTerm, [
       member.name,
       ...memberLocations.map((location) => location.name),
       formatDate(member.metaData.createdAt) ?? "",
-    ]
-      .join(" ")
-      .toLowerCase()
-
-    return terms.every((term) => haystack.includes(term))
+    ])
   })
 }
 
@@ -46,13 +33,4 @@ export function hasDuplicateMemberName(
   return members.some(
     (member) => member.name.trim().toLowerCase() === normalizedName,
   )
-}
-
-/** Formats a count with the correct German singular/plural noun. */
-export function formatCount(
-  count: number,
-  singular: string,
-  plural: string,
-): string {
-  return `${count} ${count === 1 ? singular : plural}`
 }

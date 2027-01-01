@@ -4,6 +4,7 @@ import ClothingLocationForm from "#/clothing/components/shared/ClothingLocationF
 import { useClothingLocationById } from "#/clothing/service/clothingLocationsQueries"
 import ErrorState from "#/components/base/ErrorState"
 import LoadingIndicator from "#/components/base/LoadingIndicator"
+import PageFrame from "#/components/base/PageFrame"
 import RoleGuard from "#/components/base/RoleGuard"
 
 export default function EditClothingLocationPage() {
@@ -27,15 +28,27 @@ function EditClothingLocationPageContent() {
   } = useClothingLocationById(numericLocationId)
 
   if (!Number.isFinite(numericLocationId)) {
-    return <ErrorState message="Ungültige Standort-ID." />
+    return (
+      <PageFrame>
+        <ErrorState message="Ungültige Standort-ID." />
+      </PageFrame>
+    )
   }
 
   if (isLoading) {
-    return <LoadingIndicator label="Standort wird geladen..." />
+    return (
+      <PageFrame>
+        <LoadingIndicator label="Standort wird geladen..." />
+      </PageFrame>
+    )
   }
 
   if (isError || !location) {
-    return <ErrorState message="Standort konnte nicht geladen werden." />
+    return (
+      <PageFrame>
+        <ErrorState message="Standort konnte nicht geladen werden." />
+      </PageFrame>
+    )
   }
 
   return <ClothingLocationForm existingLocation={location} />

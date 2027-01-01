@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import { clothingItemRow } from "./clothingItemRow"
 
 export class ReturnPage {
   constructor(private readonly page: Page) {}
@@ -13,8 +14,8 @@ export class ReturnPage {
     await this.page.keyboard.press("Enter")
   }
 
-  scannedItem(label: string) {
-    return this.page.locator(".rounded-lg.border").filter({ hasText: label })
+  scannedItem(typeName: string, size: string) {
+    return clothingItemRow(this.page, typeName, size)
   }
 
   weiterButton() {
@@ -26,10 +27,7 @@ export class ReturnPage {
   }
 
   submitButton() {
-    // Anchored: the wizard's "Zu Schritt 4: Bestätigen" step is a button too.
-    return this.page.getByRole("button", {
-      name: /^(Bestätigen|Wird gesendet…)$/,
-    })
+    return this.page.getByRole("button", { name: "Bestätigen" })
   }
 
   successHeading() {

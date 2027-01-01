@@ -1,6 +1,5 @@
 import { AlertDialog } from "@astryxdesign/core/AlertDialog"
 import { Button } from "@astryxdesign/core/Button"
-import { Card } from "@astryxdesign/core/Card"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
@@ -10,6 +9,7 @@ import ErrorState from "#/components/base/ErrorState"
 import LoadingIndicator from "#/components/base/LoadingIndicator"
 import PageSection from "#/components/base/PageSection"
 import RenderIf from "#/components/base/RenderIf"
+import { Panel } from "#/components/base/Sheet"
 import type { Member } from "#/members/model/member.ts"
 import { hasDuplicateMemberName } from "#/members/model/memberFilters.ts"
 import {
@@ -47,8 +47,8 @@ export default function MemberForm({ existingMember }: MemberFormProps) {
   const error = createError ?? updateError
   const title = isEditing ? "Mitglied bearbeiten" : "Mitglied erstellen"
   const description = isEditing
-    ? "Bearbeiten Sie den Namen des Mitglieds."
-    : "Erfassen Sie die Daten für ein neues Mitglied."
+    ? "Bearbeite den Namen des Mitglieds."
+    : "Erfasse die Daten für ein neues Mitglied."
 
   function saveMember() {
     if (isEditing) {
@@ -93,8 +93,8 @@ export default function MemberForm({ existingMember }: MemberFormProps) {
   return (
     <>
       <PageSection title={title} subtitle={description}>
-        <Card maxWidth={672} className="mx-auto w-full">
-          <form onSubmit={handleSubmit} className="space-y-4">
+        <Panel className="w-full max-w-2xl">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <TextInput
               label="Name"
               isRequired
@@ -121,14 +121,14 @@ export default function MemberForm({ existingMember }: MemberFormProps) {
               />
             </div>
           </form>
-        </Card>
+        </Panel>
       </PageSection>
 
       <AlertDialog
         isOpen={duplicateWarningOpen}
         onOpenChange={setDuplicateWarningOpen}
         title="Doppelter Name"
-        description="Ein Mitglied mit diesem Namen existiert bereits. Möchten Sie das Mitglied trotzdem erstellen?"
+        description="Ein Mitglied mit diesem Namen existiert bereits. Möchtest du das Mitglied trotzdem erstellen?"
         actionLabel="Trotzdem erstellen"
         onAction={saveMember}
         cancelLabel="Abbrechen"

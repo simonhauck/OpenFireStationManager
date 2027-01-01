@@ -1,67 +1,46 @@
 import { Heading } from "@astryxdesign/core/Heading"
-import { Section } from "@astryxdesign/core/Section"
 import { Text } from "@astryxdesign/core/Text"
 import type { ReactNode } from "react"
+import PageFrame from "#/components/base/PageFrame"
+import RenderIf from "#/components/base/RenderIf"
+import ParentLink from "#/components/layout/ParentLink"
 
 interface PageSectionProps {
   title: string
   subtitle?: string
+  /** At most one primary button; it belongs last. */
   buttons?: ReactNode
-  buttonPosition?: "right" | "center"
-  className?: string
   children?: ReactNode
 }
 
+/** The frame of every regular page: way back, title, actions, content. */
 export default function PageSection({
   title,
   subtitle,
   buttons,
-  buttonPosition = "right",
-  className,
   children,
 }: PageSectionProps) {
   return (
-    <Section
-      variant="muted"
-      padding={0}
-      className={["min-h-full overflow-hidden", className].join(" ")}
-    >
-      {/* Header */}
-      <div
-        className={[
-          "bg-card border-border border-b px-4 py-4 sm:px-6",
-          buttonPosition === "center"
-            ? "flex flex-col items-center gap-3 text-center"
-            : "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
-        ].join(" ")}
-      >
-        {/* Title + subtitle */}
-        <div>
-          <Heading level={1}>{title}</Heading>
-          {subtitle && (
-            <Text type="supporting" as="p" className="mt-0.5">
+    <PageFrame>
+      <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end md:justify-between">
+        <div className="flex min-w-0 max-w-3xl flex-col items-start gap-1">
+          <ParentLink />
+          <Heading level={1} className="hyphens-auto">
+            {title}
+          </Heading>
+          <RenderIf when={subtitle !== undefined}>
+            <Text as="p" color="secondary">
               {subtitle}
             </Text>
-          )}
+          </RenderIf>
         </div>
-
-        {/* Buttons */}
-        {buttons && (
-          <div
-            className={[
-              "flex flex-wrap gap-3",
-              buttonPosition === "center"
-                ? "justify-center"
-                : "justify-start sm:justify-end",
-            ].join(" ")}
-          >
-            {buttons}
-          </div>
-        )}
+        <RenderIf when={buttons !== undefined}>
+          <div className="flex flex-wrap gap-2">{buttons}</div>
+        </RenderIf>
       </div>
-
-      {/* Page body */}
-      {children && <div className="p-4 sm:p-6">{children}</div>}
-    </Section>
+      <RenderIf when={children !== undefined}>
+        <div className="flex flex-col gap-10">{children}</div>
+      </RenderIf>
+    </PageFrame>
   )
 }

@@ -1,5 +1,6 @@
 import { Button } from "@astryxdesign/core/Button"
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog"
+import { Layout, LayoutContent, LayoutFooter } from "@astryxdesign/core/Layout"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -55,38 +56,49 @@ export default function DeleteClothingTypeDialog({
       width={448}
       purpose="required"
     >
-      <VStack gap={3}>
-        <DialogHeader
-          title="Kleidungstyp löschen"
-          onOpenChange={handleOpenChange}
-        />
-
-        <Text as="p" type="body">
-          Möchten Sie den Kleidungstyp „{type.name}" wirklich löschen? Diese
-          Aktion kann nicht rückgängig gemacht werden.
-        </Text>
-
-        <RenderIf when={errorMessage !== null}>
-          <Text as="p" type="body" color="error">
-            {errorMessage}
-          </Text>
-        </RenderIf>
-
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button
-            label="Abbrechen"
-            variant="secondary"
-            onClick={() => handleOpenChange(false)}
-            isDisabled={isPending}
+      <Layout
+        header={
+          <DialogHeader
+            title="Kleidungstyp löschen"
+            onOpenChange={handleOpenChange}
           />
-          <Button
-            label="Löschen"
-            variant="destructive"
-            onClick={handleConfirm}
-            isLoading={isPending}
-          />
-        </div>
-      </VStack>
+        }
+        content={
+          <LayoutContent>
+            <VStack gap={3}>
+              <Text as="p" type="body">
+                Möchtest du den Kleidungstyp „{type.name}“ wirklich löschen?
+                Diese Aktion kann nicht rückgängig gemacht werden.
+              </Text>
+
+              <RenderIf when={errorMessage !== null}>
+                <Text as="p" type="body" color="error">
+                  {errorMessage}
+                </Text>
+              </RenderIf>
+            </VStack>
+          </LayoutContent>
+        }
+        footer={
+          <LayoutFooter>
+            {" "}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button
+                label="Abbrechen"
+                variant="secondary"
+                onClick={() => handleOpenChange(false)}
+                isDisabled={isPending}
+              />
+              <Button
+                label="Löschen"
+                variant="destructive"
+                onClick={handleConfirm}
+                isLoading={isPending}
+              />
+            </div>
+          </LayoutFooter>
+        }
+      />
     </Dialog>
   )
 }

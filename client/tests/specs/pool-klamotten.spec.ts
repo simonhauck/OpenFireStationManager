@@ -16,6 +16,7 @@ test.describe("Pool Klamotten – Standort details access", () => {
 
       const poolPage = new PoolKlamottenPage(page)
       await poolPage.goto()
+      await poolPage.selectLocation(locationName)
 
       await expect(poolPage.locationSection(locationName)).toBeVisible()
       await expect(poolPage.detailsLink(locationName)).toHaveCount(0)
@@ -34,6 +35,7 @@ test.describe("Pool Klamotten – Standort details access", () => {
 
       const poolPage = new PoolKlamottenPage(page)
       await poolPage.goto()
+      await poolPage.selectLocation(locationName)
 
       await expect(poolPage.locationSection(locationName)).toBeVisible()
       await expect(poolPage.detailsLink(locationName)).toBeVisible()

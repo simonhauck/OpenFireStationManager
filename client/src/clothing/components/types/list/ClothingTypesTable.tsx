@@ -1,153 +1,96 @@
-import { EmptyState } from "@astryxdesign/core/EmptyState"
-import { HStack } from "@astryxdesign/core/HStack"
-import { IconButton } from "@astryxdesign/core/IconButton"
-import {
-  pixel,
-  proportional,
-  Table,
-  type TableColumn,
-  useTableColumnSettings,
-  useTableColumnSettingsState,
-  useTableSortable,
-  useTableSortableState,
-} from "@astryxdesign/core/Table"
-import { useNavigate } from "@tanstack/react-router"
-import { Pencil, Trash2 } from "lucide-react"
+import { pixel, proportional } from "@astryxdesign/core/Table"
 import { useState } from "react"
 
 import DeleteClothingTypeDialog from "#/clothing/components/types/list/DeleteClothingTypeDialog"
 import type { ClothingType } from "#/clothing/model/clothingType"
+import DataTable, { type DataColumn } from "#/components/base/DataTable"
 import FormattedDate from "#/components/base/FormattedDate"
-import TableToolbar from "#/components/base/TableToolbar"
+import PhoneRow from "#/components/base/PhoneRow"
+import RowMenu from "#/components/base/RowMenu"
 
-interface ClothingTypesTableProps {
-  types: ClothingType[]
-}
-
-const TYPE_COLUMN_OPTIONS = [
-  { key: "id", label: "ID" },
-  { key: "name", label: "Typ", isAlwaysVisible: true },
-  { key: "createdAt", label: "Erstellt am" },
-  { key: "actions", label: "Aktionen", isAlwaysVisible: true },
+const COLUMNS: DataColumn<ClothingType>[] = [
+  {
+    key: "name",
+    label: "Typ",
+    width: proportional(1, { minWidth: 190 }),
+    isAlwaysVisible: true,
+    compare: (a, b) => a.name.localeCompare(b.name, "de"),
+    renderCell: (type) => (
+      <span className="font-semibold hyphens-auto">{type.name}</span>
+    ),
+  },
+  {
+    key: "createdAt",
+    label: "Erstellt am",
+    width: pixel(150),
+    compare: (a, b) => a.metaData.createdAt.localeCompare(b.metaData.createdAt),
+    renderCell: (type) => <FormattedDate value={type.metaData.createdAt} />,
+  },
+  {
+    key: "id",
+    label: "ID",
+    width: pixel(88),
+    align: "end",
+    compare: (a, b) => a.id - b.id,
+    renderCell: (type) => <span className="tabular-nums">{type.id}</span>,
+  },
+  {
+    key: "actions",
+    label: "Aktionen",
+    width: pixel(72),
+    align: "end",
+    isAlwaysVisible: true,
+    isLabelHidden: true,
+    renderCell: (type) => <ClothingTypeActions type={type} />,
+  },
 ]
 
-const TYPE_COLUMN_KEYS = TYPE_COLUMN_OPTIONS.map((option) => option.key)
-
-export default function ClothingTypesTable({ types }: ClothingTypesTableProps) {
-  const [activeColumnKeys, setActiveColumnKeys] = useState<string[]>([
-    ...TYPE_COLUMN_KEYS,
-  ])
-
-  const columnSettings = useTableColumnSettingsState({
-    columns: TYPE_COLUMN_OPTIONS,
-    activeColumnKeys,
-    onChangeActiveColumnKeys: (keys) => setActiveColumnKeys([...keys]),
-  })
-  const columnSettingsPlugin = useTableColumnSettings<ClothingType>(
-    columnSettings.columnSettingsConfig,
-  )
-  const { sortedData, sortConfig } = useTableSortableState<ClothingType>({
-    data: types,
-    defaultSort: [{ sortKey: "id", direction: "ascending" }],
-    allowUnsortedState: false,
-    comparators: {
-      id: (a, b) => a.id - b.id,
-      createdAt: (a, b) =>
-        new Date(a.metaData.createdAt).getTime() -
-        new Date(b.metaData.createdAt).getTime(),
-    },
-  })
-  const sortPlugin = useTableSortable<ClothingType>(sortConfig)
-
-  const columns: TableColumn<ClothingType>[] = [
-    {
-      key: "id",
-      header: "ID",
-      width: pixel(72),
-      sortable: true,
-      resizable: false,
-    },
-    {
-      key: "name",
-      header: "Typ",
-      width: proportional(1),
-      sortable: true,
-      resizable: false,
-    },
-    {
-      key: "createdAt",
-      header: "Erstellt am",
-      width: pixel(130),
-      sortable: true,
-      resizable: false,
-      renderCell: (type) => <FormattedDate value={type.metaData.createdAt} />,
-    },
-    {
-      key: "actions",
-      header: "Aktionen",
-      width: pixel(112),
-      align: "end",
-      resizable: false,
-      renderCell: (type) => <ClothingTypeActions type={type} />,
-    },
-  ]
-
+export default function ClothingTypesTable({
+  types,
+}: {
+  types: ClothingType[]
+}) {
   return (
-    <div className="space-y-3">
-      <TableToolbar
-        columnOptions={TYPE_COLUMN_OPTIONS}
-        activeColumnKeys={columnSettings.activeColumnKeys}
-        onChangeActiveColumnKeys={columnSettings.setActiveColumnKeys}
-      />
-      <Table
-        data={sortedData}
-        columns={columns}
-        idKey="id"
-        plugins={{ sort: sortPlugin, columnSettings: columnSettingsPlugin }}
-        emptyState={
-          <EmptyState title="Keine Kleidungstypen gefunden." isCompact />
-        }
-      />
-    </div>
+    <DataTable
+      rows={types}
+      columns={COLUMNS}
+      getRowId={(type) => type.id}
+      renderPhoneRow={(type, isShown) => (
+        <PhoneRow
+          title={type.name}
+          details={[
+            isShown("createdAt") && (
+              <>
+                Erstellt am <FormattedDate value={type.metaData.createdAt} />
+              </>
+            ),
+            isShown("id") && `ID ${type.id}`,
+          ]}
+          trailing={<ClothingTypeActions type={type} />}
+        />
+      )}
+      defaultSort={[{ sortKey: "name", direction: "ascending" }]}
+      noun={{ singular: "Kleidungstyp", plural: "Kleidungstypen" }}
+      emptyStateTitle="Keine Kleidungstypen gefunden."
+    />
   )
 }
 
-interface ClothingTypeActionsProps {
-  type: ClothingType
-}
-
-function ClothingTypeActions({ type }: ClothingTypeActionsProps) {
-  const navigate = useNavigate()
+function ClothingTypeActions({ type }: { type: ClothingType }) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
 
   return (
-    <HStack gap={1} hAlign="end">
-      <IconButton
-        label={`Kleidungstyp ${type.name} bearbeiten`}
-        tooltip="Bearbeiten"
-        icon={<Pencil className="size-4" />}
-        variant="secondary"
-        size="lg"
-        onClick={() => {
-          void navigate({
-            to: "/clothing-management/types/$clothingTypeId/edit",
-            params: { clothingTypeId: String(type.id) },
-          })
-        }}
-      />
-      <IconButton
-        label={`Kleidungstyp ${type.name} löschen`}
-        tooltip="Löschen"
-        icon={<Trash2 className="size-4" />}
-        variant="destructive"
-        size="lg"
-        onClick={() => setIsDeleteDialogOpen(true)}
+    <>
+      <RowMenu
+        subject={`Kleidungstyp ${type.name}`}
+        editHref={`/clothing-management/types/${type.id}/edit`}
+        onDelete={() => setIsDeleteDialogOpen(true)}
       />
       <DeleteClothingTypeDialog
         type={type}
         isOpen={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
       />
-    </HStack>
+    </>
   )
 }

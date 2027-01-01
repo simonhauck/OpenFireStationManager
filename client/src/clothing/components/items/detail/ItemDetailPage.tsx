@@ -12,9 +12,11 @@ import DetailList, { DetailRow } from "#/components/base/DetailList"
 import ErrorState from "#/components/base/ErrorState"
 import FormattedDate from "#/components/base/FormattedDate"
 import LoadingIndicator from "#/components/base/LoadingIndicator"
+import PageFrame from "#/components/base/PageFrame"
 import PageSection from "#/components/base/PageSection"
 import PageSubSection from "#/components/base/PageSubSection"
 import RoleGuard from "#/components/base/RoleGuard"
+import { Panel } from "#/components/base/Sheet"
 import MemberName from "#/members/components/shared/MemberName"
 
 export default function ItemDetailPage() {
@@ -38,15 +40,27 @@ function ItemDetailPageContent() {
   } = useClothingItemById(numericItemId)
 
   if (!Number.isFinite(numericItemId)) {
-    return <ErrorState message="Ungültige Kleidungsstück-ID." />
+    return (
+      <PageFrame>
+        <ErrorState message="Ungültige Kleidungsstück-ID." />
+      </PageFrame>
+    )
   }
 
   if (isLoading) {
-    return <LoadingIndicator label="Kleidungsstück wird geladen..." />
+    return (
+      <PageFrame>
+        <LoadingIndicator label="Kleidungsstück wird geladen..." />
+      </PageFrame>
+    )
   }
 
   if (isError || !resolvedItem) {
-    return <ErrorState message="Kleidungsstück konnte nicht geladen werden." />
+    return (
+      <PageFrame>
+        <ErrorState message="Kleidungsstück konnte nicht geladen werden." />
+      </PageFrame>
+    )
   }
 
   return <ItemDetailContent resolvedItem={resolvedItem} />
@@ -77,7 +91,7 @@ function ItemDetailContent({ resolvedItem }: ItemDetailProps) {
             <Button
               label="Löschen"
               icon={<Trash2 className="size-4" />}
-              variant="destructive"
+              variant="secondary"
               onClick={() => setIsDeleteDialogOpen(true)}
             />
           </>
@@ -106,27 +120,30 @@ function ItemDetailsSection({ resolvedItem }: ItemDetailProps) {
 
   return (
     <PageSubSection title="Details">
-      <DetailList>
-        <DetailRow label="Typ">{clothingType.name}</DetailRow>
-        <DetailRow label="Größe">{clothingItem.size}</DetailRow>
-        <DetailRow label="Barcode">{clothingItem.barcode || "–"}</DetailRow>
-        <DetailRow label="Hersteller-Barcode">
-          {clothingItem.manufacturerBarcode || "–"}
-        </DetailRow>
-        <DetailRow label="Standort">
-          <LocationName locationId={location?.id} name={location?.name} />
-        </DetailRow>
-        <DetailRow label="Mitglied">
-          <MemberName memberId={location?.memberId} />
-        </DetailRow>
-        <DetailRow label="Erstellt am">
-          <FormattedDate value={metaData.createdAt} /> von {metaData.createdBy}
-        </DetailRow>
-        <DetailRow label="Zuletzt geändert am">
-          <FormattedDate value={metaData.lastModifiedAt} /> von{" "}
-          {metaData.lastModifiedBy}
-        </DetailRow>
-      </DetailList>
+      <Panel>
+        <DetailList>
+          <DetailRow label="Typ">{clothingType.name}</DetailRow>
+          <DetailRow label="Größe">{clothingItem.size}</DetailRow>
+          <DetailRow label="Barcode">{clothingItem.barcode || "–"}</DetailRow>
+          <DetailRow label="Hersteller-Barcode">
+            {clothingItem.manufacturerBarcode || "–"}
+          </DetailRow>
+          <DetailRow label="Standort">
+            <LocationName locationId={location?.id} name={location?.name} />
+          </DetailRow>
+          <DetailRow label="Mitglied">
+            <MemberName memberId={location?.memberId} />
+          </DetailRow>
+          <DetailRow label="Erstellt am">
+            <FormattedDate value={metaData.createdAt} /> von{" "}
+            {metaData.createdBy}
+          </DetailRow>
+          <DetailRow label="Zuletzt geändert am">
+            <FormattedDate value={metaData.lastModifiedAt} /> von{" "}
+            {metaData.lastModifiedBy}
+          </DetailRow>
+        </DetailList>
+      </Panel>
     </PageSubSection>
   )
 }

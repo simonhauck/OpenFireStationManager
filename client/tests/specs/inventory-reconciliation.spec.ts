@@ -60,37 +60,38 @@ test.describe("Inventarisierung (Inventory Reconciliation)", () => {
     const poolPage = new PoolKlamottenPage(page)
 
     await reconciliationPage.goto()
-    await expect(page.getByText("Schritt 1: Standort wählen")).toBeVisible()
+    await expect(
+      reconciliationPage.question("Welchen Standort prüfen?"),
+    ).toBeVisible()
     await reconciliationPage.selectLocation(locationName)
 
-    await expect(page.getByText("Schritt 2: Kleidung scannen")).toBeVisible()
-    await reconciliationPage.scanBarcode(barcodeAtLocation)
     await expect(
-      reconciliationPage.scannedItem(`${typeName} – L`),
+      reconciliationPage.question("Alles scannen, was hier liegt"),
     ).toBeVisible()
+    await reconciliationPage.scanBarcode(barcodeAtLocation)
+    await expect(reconciliationPage.scannedItem(typeName, "L")).toBeVisible()
     await expect(
-      reconciliationPage.scannedItem(`${typeName} – L`).getByText(locationName),
+      reconciliationPage.scannedItem(typeName, "L").getByText(locationName),
     ).not.toBeVisible()
 
     await reconciliationPage.scanBarcode(barcodeElsewhere)
-    await expect(
-      reconciliationPage.scannedItem(`${typeName} – XL`),
-    ).toBeVisible()
+    await expect(reconciliationPage.scannedItem(typeName, "XL")).toBeVisible()
     await expect(
       reconciliationPage
-        .scannedItem(`${typeName} – XL`)
+        .scannedItem(typeName, "XL")
         .getByText(otherLocationName),
     ).toBeVisible()
 
     await reconciliationPage.clickWeiter()
 
-    await expect(
-      page.getByText("Schritt 3: Differenzen & Bestätigen"),
-    ).toBeVisible()
+    await expect(reconciliationPage.question("Alles richtig?")).toBeVisible()
 
-    await expect(reconciliationPage.diffSection("Unverändert")).toBeVisible()
-    await expect(page.getByText(`${typeName} – L`)).toBeVisible()
-    await expect(reconciliationPage.diffSection("Gefunden")).toBeVisible()
+    await expect(
+      reconciliationPage.diffItem("Unverändert", typeName, "L"),
+    ).toBeVisible()
+    await expect(
+      reconciliationPage.diffItem("Gefunden", typeName, "XL"),
+    ).toBeVisible()
 
     await reconciliationPage.submitReconciliation()
 

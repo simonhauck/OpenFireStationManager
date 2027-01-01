@@ -1,9 +1,7 @@
 import { Badge } from "@astryxdesign/core/Badge"
-import { EmptyState } from "@astryxdesign/core/EmptyState"
 import {
   pixel,
   proportional,
-  Table,
   type TableColumn,
   useTablePagination,
 } from "@astryxdesign/core/Table"
@@ -11,6 +9,7 @@ import { hashKey, useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 
 import MovementLocationName from "#/clothing/components/history/MovementLocationName"
+import MovementPhoneRow from "#/clothing/components/history/MovementPhoneRow"
 import {
   formatMovedItemLabel,
   MOVEMENT_REASON_LABELS,
@@ -23,7 +22,8 @@ import type {
 import { getClothingMovementsQuery } from "#/clothing/service/clothingMovementsQueries"
 import ErrorState from "#/components/base/ErrorState"
 import FormattedDate from "#/components/base/FormattedDate"
-import LoadingIndicator from "#/components/base/LoadingIndicator"
+import ListSkeleton from "#/components/base/ListSkeleton"
+import ResponsiveTable from "#/components/base/ResponsiveTable"
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100]
 const DEFAULT_PAGE_SIZE = 25
@@ -40,7 +40,7 @@ const COLUMNS: TableColumn<ClothingMovement>[] = [
   {
     key: "item",
     header: "Kleidungsstück",
-    width: proportional(2),
+    width: proportional(2, { minWidth: 180 }),
     renderCell: (movement) => (
       <ClothingItemLink clothingItemId={movement.item.id}>
         {formatMovedItemLabel(movement.item)}
@@ -50,19 +50,23 @@ const COLUMNS: TableColumn<ClothingMovement>[] = [
   {
     key: "from",
     header: "Von",
-    width: proportional(2),
-    renderCell: (movement) => <MovementLocationName location={movement.from} />,
+    width: proportional(2, { minWidth: 140 }),
+    renderCell: (movement) => (
+      <MovementLocationName location={movement.from} isStacked />
+    ),
   },
   {
     key: "to",
     header: "Nach",
-    width: proportional(2),
-    renderCell: (movement) => <MovementLocationName location={movement.to} />,
+    width: proportional(2, { minWidth: 140 }),
+    renderCell: (movement) => (
+      <MovementLocationName location={movement.to} isStacked />
+    ),
   },
   {
     key: "reason",
     header: "Vorgang",
-    width: pixel(180),
+    width: pixel(160),
     renderCell: (movement) => (
       <Badge
         label={MOVEMENT_REASON_LABELS[movement.reason]}
@@ -73,7 +77,7 @@ const COLUMNS: TableColumn<ClothingMovement>[] = [
   {
     key: "performedBy",
     header: "Erfasst von",
-    width: proportional(1),
+    width: proportional(1.5, { minWidth: 110 }),
     renderCell: (movement) => movement.performedBy,
   },
 ]
@@ -126,18 +130,25 @@ export default function MovementHistoryTable({
   }
 
   if (data === undefined) {
-    return <LoadingIndicator label="Historie wird geladen..." />
+    return <ListSkeleton label="Historie wird geladen..." />
   }
 
   return (
-    <Table
-      data={data.items}
+    <ResponsiveTable
+      rows={data.items}
       columns={COLUMNS.filter((column) => showItem || column.key !== "item")}
-      idKey="id"
+      getRowId={(movement) => movement.id}
+      renderPhoneRow={(movement) => (
+        <MovementPhoneRow movement={movement} showItem={showItem} />
+      )}
+      plugins={{ pagination: paginationPlugin }}
+      emptyStateTitle={emptyStateTitle}
+      isWide
       rowIndexStart={(page - 1) * pageSize + 1}
       rowCount={totalItems}
-      plugins={{ pagination: paginationPlugin }}
-      emptyState={<EmptyState title={emptyStateTitle} isCompact />}
+      page={page}
+      totalPages={lastPage}
+      onPageChange={setPage}
     />
   )
 }

@@ -1,5 +1,4 @@
 import { Button } from "@astryxdesign/core/Button"
-import { Card } from "@astryxdesign/core/Card"
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -16,6 +15,7 @@ import { useClothingTypes } from "#/clothing/service/clothingTypesQueries"
 import ErrorState from "#/components/base/ErrorState"
 import PageSection from "#/components/base/PageSection"
 import RenderIf from "#/components/base/RenderIf"
+import { Panel } from "#/components/base/Sheet"
 
 type ClothingItemFormProps = {
   existingItem?: ClothingItem
@@ -62,8 +62,8 @@ export default function ClothingItemForm({
     ? "Kleidungsstück bearbeiten"
     : "Kleidungsstück erstellen"
   const description = isEditing
-    ? "Bearbeiten Sie die Daten des Kleidungsstücks."
-    : "Erfassen Sie die Daten für ein neues Kleidungsstück."
+    ? "Bearbeite die Daten des Kleidungsstücks."
+    : "Erfasse die Daten für ein neues Kleidungsstück."
   const submitLabel = "Speichern"
   const pendingLabel = "Wird gespeichert..."
   const errorMessage = error
@@ -110,10 +110,10 @@ export default function ClothingItemForm({
 
   return (
     <PageSection title={title} subtitle={description}>
-      <Card maxWidth={672} className="mx-auto w-full">
-        <form onSubmit={handleSubmit} className="space-y-4">
+      <Panel className="w-full max-w-2xl">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <RenderIf when={types.length === 0}>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-secondary text-sm">
               Keine Kleidungstypen vorhanden.
             </p>
           </RenderIf>
@@ -173,7 +173,7 @@ export default function ClothingItemForm({
             />
           </div>
         </form>
-      </Card>
+      </Panel>
     </PageSection>
   )
 }

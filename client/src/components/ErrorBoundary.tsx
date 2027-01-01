@@ -32,7 +32,7 @@ export default class ErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="flex items-center justify-center p-4">
-          <ErrorState message="Ein unerwarteter Fehler ist aufgetreten. Bitte laden Sie die Seite neu." />
+          <ErrorState message="Ein unerwarteter Fehler ist aufgetreten. Bitte lade die Seite neu." />
         </div>
       )
     }
