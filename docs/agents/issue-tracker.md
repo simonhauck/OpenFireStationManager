@@ -18,7 +18,7 @@ Infer the repo from `git remote -v` — `gh` does this automatically when run in
 
 ## When a skill says "publish to the issue tracker"
 
-Create a GitHub issue. If the skill is breaking an existing issue (a spec) into tickets, create every ticket with `--parent <spec-number>` so the spec becomes their parent. Never close or modify the spec.
+Create a GitHub issue. If the skill is breaking an existing issue (a spec) into tickets, create every ticket with `--parent <spec-number>` so the spec becomes their parent. Never modify the spec, and close it only with its last ticket (see "Issues and pull requests" in `AGENTS.md`).
 
 ## When a skill says "fetch the relevant ticket"
 
