@@ -44,7 +44,7 @@ const COLUMNS: DataColumn<ClothingLocationRow>[] = [
   {
     key: "type",
     label: "Typ",
-    width: pixel(210),
+    width: pixel(190),
     compare: (a, b) =>
       byText(LOCATION_TYPE_LABELS[a.type], LOCATION_TYPE_LABELS[b.type]),
     renderCell: (location) => <LocationType location={location} />,
