@@ -8,6 +8,9 @@ import viteReact from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 import { VitePWA } from "vite-plugin-pwa"
 
+// The screenshot run has a server of its own.
+const apiTarget = process.env.API_PROXY_TARGET ?? "http://localhost:8080"
+
 const config = defineConfig({
   resolve: {
     alias: [
@@ -22,17 +25,17 @@ const config = defineConfig({
     // that the server builds its OpenID Connect redirect URIs for port 3000.
     proxy: {
       "/api": {
-        target: "http://localhost:8080",
+        target: apiTarget,
       },
       "/privacy-policy": {
-        target: "http://localhost:8080",
+        target: apiTarget,
         changeOrigin: true,
       },
       "/oauth2": {
-        target: "http://localhost:8080",
+        target: apiTarget,
       },
       "/login/oauth2": {
-        target: "http://localhost:8080",
+        target: apiTarget,
       },
     },
   },
