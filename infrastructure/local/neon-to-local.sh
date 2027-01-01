@@ -5,7 +5,7 @@
 # Dumps a Neon (or any remote) PostgreSQL database and restores it into the
 # local Docker-Compose postgres instance defined in this directory.
 #
-# Requirements: Docker and Terraform (no local psql / pg_dump needed)
+# Requirements: Docker, Terraform and jq (no local psql / pg_dump needed)
 #
 # Usage:
 #   ./neon-to-local.sh
@@ -38,21 +38,24 @@ else
     exit 1
   fi
 
+  if ! command -v jq >/dev/null 2>&1; then
+    echo "jq is required when no connection string is supplied." >&2
+    exit 1
+  fi
+
   echo "▶ Reading the development export connection from Terraform…"
   if ! terraform -chdir="$TERRAFORM_DIR" init -input=false -no-color; then
     echo "✖ Terraform initialization failed. Make sure you are logged in with 'terraform login'." >&2
     exit 1
   fi
 
-  if ! NEON_URL="$(printf '%s\n' 'nonsensitive(local.db_urls.develop.data_export)' | terraform -chdir="$TERRAFORM_DIR" console -var='arm_portainer_api_token=unused' -var='ofsm_github_token=unused')"; then
+  # Outputs come from the state, so no variable values are needed. `terraform console` would print
+  # warnings for sensitive workspace variables to stdout.
+  if ! NEON_URL="$(terraform -chdir="$TERRAFORM_DIR" output -json db_urls | jq -er '.develop.data_export')"; then
     echo "✖ Could not read the development export connection from Terraform." >&2
     echo "  Make sure you are logged in with 'terraform login' and can access the workspace." >&2
     exit 1
   fi
-
-  # terraform console renders string values with surrounding quotes.
-  NEON_URL="${NEON_URL#\"}"
-  NEON_URL="${NEON_URL%\"}"
 fi
 
 if [[ "$NEON_URL" != postgresql://* && "$NEON_URL" != postgres://* ]]; then

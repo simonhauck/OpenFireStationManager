@@ -8,6 +8,7 @@ script for importing the development database from Neon.
 
 - Docker with Compose support
 - Terraform CLI
+- `jq`
 - Access to the `OpenFireStationManager` Terraform Cloud workspace
 
 Authenticate Terraform once on your machine if necessary:
@@ -99,8 +100,8 @@ Run the import script:
 ```
 
 Without an argument, the script reads the current direct development database connection from the
-`db_urls.develop.data_export` Terraform value. It uses a direct Neon connection because Neon does
-not support `pg_dump` reliably through its pooled connection.
+`develop.data_export` value of the `db_urls` Terraform output. It uses a direct Neon connection
+because Neon does not support `pg_dump` reliably through its pooled connection.
 
 The import replaces the local database contents. The script uses `pg_dump --clean --if-exists`, so
 existing local tables and data are removed before the development database is restored.
