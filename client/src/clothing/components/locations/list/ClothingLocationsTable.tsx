@@ -52,7 +52,7 @@ const COLUMNS: DataColumn<ClothingLocationRow>[] = [
   {
     key: "comment",
     label: "Kommentar",
-    width: proportional(2, { minWidth: 120 }),
+    width: proportional(2.5, { minWidth: 120 }),
     compare: (a, b) => byText(a.comment, b.comment),
     renderCell: (location) => location.comment || "–",
   },
