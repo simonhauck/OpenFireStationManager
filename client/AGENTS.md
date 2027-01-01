@@ -105,6 +105,26 @@ The backend is started with `SPRING_PROFILES_ACTIVE=test`, which enables the `/a
 endpoints used to create test personas and seed fixtures. These endpoints do **not** exist in
 the production profile.
 
+### Screenshots
+
+Look at the result of every visible change. `npm run screenshots` saves a picture of every page
+and wizard step to `screenshots/<project>/<name>.png` (gitignored). It needs Docker and a
+downloaded Chromium (`npx playwright install chromium`), nothing else has to be running.
+
+```bash
+npm run screenshots -- --project=desktop --project=phone   # fewer screens
+npm run screenshots -- --project=phone -g "item|checkout"  # fewer pages
+```
+
+- **Projects:** `desktop`, `desktop-dark`, `tablet`, `phone`, `phone-dark`, `phone-small`.
+- **Output:** lines starting with `⚠` report crashes, console errors and sideways scrolling. They
+  do not fail the run; a failed run means that a picture is missing.
+- **Data:** every run starts its own server (ports 8090 and 3010) on the database
+  `ofsm_screenshots`, which it drops and fills with the same sample station. Development data is
+  never touched, and development servers can keep running.
+- **New route:** add it to `tests/screenshots/pages.shots.ts`. New wizard steps go to
+  `wizards.shots.ts`, which uses the page objects of the E2E tests.
+
 ### Folder structure
 
 ```text
@@ -112,6 +132,7 @@ tests/
 ├── global-setup.ts     ← creates personas, saves auth state to playwright/.auth/
 ├── api/                ← `/api/test` seeding helpers (generated types, no browser)
 ├── pages/              ← page objects (one per route/feature)
+├── screenshots/        ← `npm run screenshots`: sample data, pages, wizards
 └── specs/              ← Playwright specs, `<feature>.spec.ts`
 playwright.config.ts
 playwright/.auth/       ← gitignored session state files written by global-setup

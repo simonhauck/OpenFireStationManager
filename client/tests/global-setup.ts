@@ -1,70 +1,10 @@
 import { randomUUID } from "node:crypto"
-import { mkdirSync, writeFileSync } from "node:fs"
 import path from "node:path"
-import { request } from "@playwright/test"
+import { type Persona, saveSession } from "./api/session"
 import { backupDatabase } from "./db-backup.js"
 
 const BASE_URL = "http://localhost:8080"
 const CLIENT_URL = "http://localhost:3000"
-
-interface Persona {
-  username: string
-  firstName: string
-  lastName: string
-  roles: string[]
-  authFile: string
-}
-
-async function saveSession(
-  apiContext: Awaited<ReturnType<typeof request.newContext>>,
-  persona: Persona,
-) {
-  const response = await apiContext.post(`${BASE_URL}/api/test/session`, {
-    data: {
-      username: persona.username,
-      firstName: persona.firstName,
-      lastName: persona.lastName,
-      roles: persona.roles,
-    },
-  })
-
-  if (!response.ok()) {
-    throw new Error(
-      `Failed to create test session for ${persona.username}: ${response.status()} ${await response.text()}`,
-    )
-  }
-
-  const sessionCookie = response
-    .headersArray()
-    .filter((header) => header.name.toLowerCase() === "set-cookie")
-    .map((header) => header.value)
-    .find((value) => value.startsWith("OFSM_AUTH="))
-
-  if (!sessionCookie) {
-    throw new Error(`No OFSM_AUTH cookie returned for ${persona.username}`)
-  }
-
-  const cookieValue = sessionCookie.split(";")[0].slice("OFSM_AUTH=".length)
-
-  const storageState = {
-    cookies: [
-      {
-        name: "OFSM_AUTH",
-        value: cookieValue,
-        domain: new URL(CLIENT_URL).hostname,
-        path: "/",
-        expires: -1,
-        httpOnly: true,
-        secure: true,
-        sameSite: "Lax" as const,
-      },
-    ],
-    origins: [],
-  }
-
-  mkdirSync(path.dirname(persona.authFile), { recursive: true })
-  writeFileSync(persona.authFile, JSON.stringify(storageState, null, 2))
-}
 
 export default async function globalSetup() {
   // ── DB backup ─────────────────────────────────────────────────────────────
@@ -98,10 +38,7 @@ export default async function globalSetup() {
     },
   ]
 
-  // A shared context would send the previous persona's cookie along.
   for (const persona of personas) {
-    const apiContext = await request.newContext()
-    await saveSession(apiContext, persona)
-    await apiContext.dispose()
+    await saveSession(BASE_URL, CLIENT_URL, persona)
   }
 }

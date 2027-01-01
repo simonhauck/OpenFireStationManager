@@ -100,6 +100,7 @@ if you have one — it will not start a second copy.
 | Lint and format auto-fix | `npm run format:fix`   |
 | Unit tests               | `npm run test`         |
 | End-to-end tests         | `npm run test:e2e`     |
+| Pictures of every page   | `npm run screenshots`  |
 
 ---
 
