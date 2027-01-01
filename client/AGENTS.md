@@ -125,11 +125,10 @@ npm run screenshots -- --project=phone -g "item|checkout"  # fewer pages
 - **New route:** add it to `tests/screenshots/pages.shots.ts`. New wizard steps go to
   `wizards.shots.ts`, which uses the page objects of the E2E tests.
 
-#### Reproducing a problem in a running app
+#### Pictures of a running app
 
-`npm run screenshots:live` opens pages of an app that is already running, with the data that is in
-it. Use it when somebody reports a problem they see. `PAGES` takes paths or addresses copied from
-the browser, separated by spaces.
+`npm run screenshots:live` takes the same pictures of an app that is already running, with the
+data that is in it. `PAGES` takes paths or addresses copied from the browser, separated by spaces.
 
 ```bash
 PAGES="http://localhost:3000/clothing-management/items/42" npm run screenshots:live
@@ -140,20 +139,41 @@ PAGES="/members /dashboard" APP_USER=user npm run screenshots:live -- --project=
 - **Sign-in:** through Keycloak as `APP_USER` (`admin`, `kleiderwart` or `user`; default `admin`).
   `APP_PASSWORD` defaults to the user name, as in the local realm.
 - **Other address:** `APP_URL`, default `http://localhost:3000`.
-- **Data is safe:** requests that would change something are blocked and reported.
-  `ALLOW_CHANGES=1` lifts this; only use it when the person agreed to it.
-- **Problems that need clicks:** write the steps to `tests/screenshots/repro.live.ts` (gitignored)
-  and run the command without `PAGES`:
 
-```ts
-import { test } from "./live"
+### Reproducing a problem
 
-test("repro", async ({ page, capture }) => {
-  await page.goto("/clothing-management/items")
-  await page.getByPlaceholder("Suchen").fill("Jacke")
-  await capture("search")
-})
+When somebody reports a problem they see, reproduce it in the running app before you change code.
+Use `npx playwright cli` from `client/`: it keeps a browser open between commands, so you can look,
+click and look again. `.playwright/cli.config.json` selects the right browser.
+
+```bash
+npx playwright cli open http://localhost:3000/clothing-management/items   # leads to the sign-in
+npx playwright cli fill "#username" admin
+npx playwright cli fill "#password" admin --submit                       # returns to the page
+npx playwright cli find "Einsatzjacke"                                   # part of the page as text, with refs
+npx playwright cli click "getByRole('button', { name: 'Neues Kleidungsstück' })"  # or a ref, e.g. e15
+npx playwright cli screenshot --filename=screenshots/cli/problem.png
+npx playwright cli console error
+npx playwright cli requests
+npx playwright cli close
 ```
+
+1. **Ask for what is missing:** the address, the user's role, the steps, and the screen size if the
+   layout is affected. If no app is running, ask; its data is part of the problem.
+2. **See the problem yourself.** Take a picture, and check `console error` and `requests` for the
+   cause. If it does not show up, say so instead of guessing.
+3. **Fix it, then repeat the same steps** and compare the pictures. Add a test that fails without the
+   fix.
+
+- **Screen and colors:** `resize 390 844`, `set-color-scheme dark`.
+- **Server errors:** `route "**/api/members" --status=500` simulates one, `unroute` ends it.
+- **Problem only in the person's own browser** (a half-filled form, for example): if that browser was
+  started with `--remote-debugging-port=9222`, `attach --cdp=http://localhost:9222` shows the open
+  tab without reloading it. End with `detach`.
+- **Changes are real:** clicking "Löschen" deletes. That is fine for local data; on any other system,
+  only look.
+- **All commands:** `npx playwright cli --help`, or the guide in
+  `node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md`.
 
 ### Folder structure
 

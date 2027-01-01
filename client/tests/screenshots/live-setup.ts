@@ -1,6 +1,6 @@
 import { chromium } from "@playwright/test"
 import { KeycloakLoginPage } from "../pages/KeycloakLoginPage"
-import { APP_URL, LIVE_AUTH_FILE } from "./live"
+import { AUTH_FILES, LIVE_URL } from "./environment"
 
 const TIMEOUT_MS = 15_000
 
@@ -13,17 +13,17 @@ export default async function liveSetup() {
   try {
     const page = await browser.newPage()
     page.setDefaultTimeout(TIMEOUT_MS)
-    await page.goto(`${APP_URL}/dashboard`).catch(() => {
-      throw new Error(`No app is running at ${APP_URL}.`)
+    await page.goto(`${LIVE_URL}/dashboard`).catch(() => {
+      throw new Error(`No app is running at ${LIVE_URL}.`)
     })
 
     await new KeycloakLoginPage(page).login(username, password)
-    await page.waitForURL(`${APP_URL}/dashboard`).catch(() => {
+    await page.waitForURL(`${LIVE_URL}/dashboard`).catch(() => {
       throw new Error(
         `Could not sign in as "${username}" at ${new URL(page.url()).origin}.`,
       )
     })
-    await page.context().storageState({ path: LIVE_AUTH_FILE })
+    await page.context().storageState({ path: AUTH_FILES.live })
   } finally {
     await browser.close()
   }

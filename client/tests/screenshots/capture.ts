@@ -5,7 +5,7 @@ import type { Station } from "./station"
 /** Two of these fit into the time limit of one test. */
 const LOADING_LIMIT_MS = 12_000
 
-interface Fixtures {
+export interface Fixtures {
   /** Where pictures go, with one folder per screen in it. */
   pictureDir: string
   station: Station
